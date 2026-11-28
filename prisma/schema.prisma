@@ -89,6 +89,7 @@ model Utilisateur {
   documents         Document[]
   versionsDeposees  DocumentVersion[]
   accesDocuments    AccesDocument[]
+  invitations       Invitation[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
@@ -299,4 +300,30 @@ model JournalActivite {
 
   @@index([entite, entiteId])
   @@index([le])
+}
+
+enum StatutInvitation {
+  ENVOYEE
+  ACCEPTEE
+  ANNULEE
+}
+
+// Une invitation à rejoindre un ou plusieurs centres. « Expirée » n'est pas stocké : c'est une invitation
+// ENVOYEE dont la date limite est passée (voir statutEffectif).
+model Invitation {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  email       String
+  role        RoleCentre
+  centreIds   String[]         @db.Uuid
+  inviteParId String           @db.Uuid
+  invitePar   Utilisateur      @relation(fields: [inviteParId], references: [id], onDelete: Cascade)
+  // Empreinte SHA-256 du jeton : le jeton lui-même n'est jamais stocké.
+  jetonHash   String           @unique
+  statut      StatutInvitation @default(ENVOYEE)
+  expireLe    DateTime
+  accepteeLe  DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([email])
+  @@index([inviteParId])
 }
