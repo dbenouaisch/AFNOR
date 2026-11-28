@@ -4,6 +4,7 @@ import { hacherMotDePasse, verifierPolitique } from '../auth/mot-de-passe';
 import { normaliserEmail } from '../auth/email';
 import { peut, type Acteur } from '../droits';
 import { journaliser } from '../journal';
+import { notifier } from '../notifications/service';
 import { dateExpiration, empreinteJeton, genererJeton, statutEffectif } from './jeton-invitation';
 
 export class ErreurEquipe extends Error {
@@ -87,6 +88,14 @@ export async function creerInvitation(
     entiteId: inv.id,
     apres: { role, centreIds: ids },
   });
+  if (existant) {
+    await notifier(db, {
+      utilisateurId: existant.id,
+      type: 'INVITATION_RECUE',
+      titre: 'Nouvelle invitation',
+      message: 'Vous êtes invité à rejoindre d’autres centres. Utilisez le lien reçu par e-mail.',
+    });
+  }
   return { id: inv.id, email, jeton, expireLe };
 }
 
@@ -224,6 +233,15 @@ export async function accepterInvitation(
     entite: 'Invitation',
     entiteId: inv.id,
     apres: { compteCree: resultat.compteCree, centreIds: inv.centreIds },
+  });
+  const accepte = await db.utilisateur.findUnique({ where: { id: resultat.utilisateurId } });
+  await notifier(db, {
+    utilisateurId: inv.inviteParId,
+    type: 'INVITATION_ACCEPTEE',
+    titre: 'Invitation acceptée',
+    message:
+      `${accepte?.prenom ?? ''} ${accepte?.nom ?? ''} (${inv.email}) a rejoint votre équipe.`.trim(),
+    lien: '/equipe',
   });
   return resultat;
 }

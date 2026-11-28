@@ -167,6 +167,19 @@ describe('invitations en base', () => {
     expect(await apercuInvitation(db, inv.jeton)).toBeNull();
   });
 
+  it('notifie le gérant à l’acceptation', async () => {
+    const inv = await creerInvitation(db, gerant, {
+      email: mail('n5b'),
+      role: 'COLLABORATEUR',
+      centreIds: [centreA],
+    });
+    await accepterInvitation(db, { jeton: inv.jeton, nom: 'Petit', prenom: 'Zoé', motDePasse });
+    const n = await db.notification.findMany({
+      where: { utilisateurId: gerant.id, type: 'INVITATION_ACCEPTEE' },
+    });
+    expect(n.some((x) => x.message.includes('Zoé Petit'))).toBe(true);
+  });
+
   it('exige un mot de passe conforme pour un nouveau compte', async () => {
     const inv = await creerInvitation(db, gerant, {
       email: mail('n6'),

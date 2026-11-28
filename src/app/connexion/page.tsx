@@ -7,7 +7,12 @@ import { FormulaireConnexion } from './formulaire';
 
 export const metadata: Metadata = { title: 'Connexion · Idéal Audition Qualité' };
 
-export default async function PageConnexion() {
+export default async function PageConnexion({
+  searchParams,
+}: {
+  searchParams: Promise<{ invitation?: string }>;
+}) {
+  const { invitation } = await searchParams;
   const acteur = await sessionCourante();
   if (acteur) redirect(destinationApresConnexion(acteur));
   return (
@@ -28,6 +33,11 @@ export default async function PageConnexion() {
         </div>
       </section>
       <section className={styles.panneau}>
+        {invitation === 'acceptee' ? (
+          <p role="status">
+            Invitation acceptée : connectez-vous avec votre mot de passe habituel.
+          </p>
+        ) : null}
         <FormulaireConnexion />
       </section>
     </div>

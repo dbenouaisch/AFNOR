@@ -90,6 +90,7 @@ model Utilisateur {
   versionsDeposees  DocumentVersion[]
   accesDocuments    AccesDocument[]
   invitations       Invitation[]
+  notifications     Notification[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
@@ -326,4 +327,26 @@ model Invitation {
 
   @@index([email])
   @@index([inviteParId])
+}
+
+enum TypeNotification {
+  INVITATION_RECUE
+  INVITATION_ACCEPTEE
+  ACCES_MODIFIE
+}
+
+// Notification dans l'application. Le texte ne contient jamais de donnée de patient.
+model Notification {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  utilisateurId String           @db.Uuid
+  utilisateur   Utilisateur      @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  type          TypeNotification
+  titre         String
+  message       String
+  lien          String?
+  luLe          DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([utilisateurId, luLe])
+  @@index([utilisateurId, createdAt])
 }
