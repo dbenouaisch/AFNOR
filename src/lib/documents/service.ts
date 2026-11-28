@@ -64,6 +64,11 @@ export interface DepotEntree {
   visibilite?: 'CENTRE' | 'PRIVE_QUALITE';
   /** Tâche à laquelle la preuve est jointe : un collaborateur assigné à cette tâche peut alors déposer. */
   actionId?: string;
+  /**
+   * Usage interne uniquement (jamais lu depuis une requête) : dépôt du rapport d'audit par son contrôleur, dont le droit
+   * a déjà été vérifié par `deposerRapportAudit`. Remplace le droit `FICHIER_DEPOSER`.
+   */
+  autoriseParAudit?: boolean;
 }
 
 const lectureDroits = (d: {
@@ -75,20 +80,25 @@ const lectureDroits = (d: {
 /** Dépose un fichier : nouveau document ou nouvelle version. Écrit les octets, puis la base ; nettoie si la base échoue. */
 export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entree: DepotEntree) {
   const { db, stockage } = deps;
-  const assignee = entree.actionId
-    ? !!(await db.action.findFirst({
+  const actionLiee = entree.actionId
+    ? await db.action.findFirst({
         where: {
           id: entree.actionId,
           centreId: entree.centreId,
-          responsableId: acteur.id,
           statut: { in: ['OUVERTE', 'EN_COURS'] },
         },
-        select: { id: true },
-      }))
-    : false;
-  const centre = await trouverCentre(db, acteur, 'FICHIER_DEPOSER', entree.centreId, {
-    assigneAActeur: assignee,
-  });
+        select: { id: true, responsableId: true },
+      })
+    : null;
+  if (entree.actionId && !actionLiee) {
+    throw new ErreurDocument('INTROUVABLE', 'Tâche introuvable ou terminée.');
+  }
+  const assignee = !!actionLiee && actionLiee.responsableId === acteur.id;
+  const centre = entree.autoriseParAudit
+    ? await db.centre.findUnique({ where: { id: entree.centreId } })
+    : await trouverCentre(db, acteur, 'FICHIER_DEPOSER', entree.centreId, {
+        assigneAActeur: assignee,
+      });
   if (!centre) throw new ErreurDocument('INTROUVABLE', 'Centre introuvable.');
 
   const p = DepotSchema.safeParse({
@@ -189,6 +199,7 @@ export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entre
             engagementId: p.data.engagementId,
             echeance: p.data.echeance,
             visibilite: p.data.visibilite,
+            actionId: actionLiee?.id,
             deposePar: acteur.id,
           },
         });

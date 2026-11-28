@@ -26,3 +26,14 @@ Le DPO a donné son accord (28/11/2026) à la décision du client : pas d'héber
 - Écran de tâche pour téléphone non dessiné ; pas d'enregistrement automatique pendant la frappe (boutons « Continuer plus tard » et « Valider »).
 - Pas de séances M3 et M12 à l'écran, pas de source Wizzville pour les séances.
 - Contrôle de la note libre limité aux motifs listés ci-dessus.
+
+## Mise à jour : écarts comblés
+
+- **Audit ciblé automatique.** À l'ouverture d'une Escalade, un audit `CIBLE` est planifié à J+21 (échéance de 30 jours moins une marge) avec le contrôleur actif le moins chargé. Sans contrôleur, ou si un audit est déjà ouvert pour le centre, le siège est prévenu et planifie à la main. Le créateur enregistré est le contrôleur (traitement automatique). **Hypothèses à valider avec la direction qualité** : délai de 21 jours, choix du contrôleur.
+- **Étalonnage échu.** Un centre dont le dernier certificat d'étalonnage (document non refusé, non supprimé, rattaché à l'engagement de la règle `ETALONNAGE`) a une échéance passée passe directement en Escalade, quel que soit son score. Un centre sans certificat n'est pas concerné (le score de l'exigence s'en charge). L'escalade se résout comme les autres, par un audit ciblé clôturé.
+- **Carte de chaleur sur 12 semaines** (écran « Alertes ») : score global moyen par centre et par semaine, les plus bas en premier. Le chiffre est toujours affiché en plus de la couleur.
+- **Tâche sur téléphone** : formulaire en colonne, champs de 16 px et cibles de 44 px ; **enregistrement automatique** (partiel, sans validation) 1,5 s après la dernière saisie.
+- **Séances de 3, 6 et 12 mois** affichées (une section par séance existante ; à défaut, 6 mois).
+- **Preuve liée à la tâche** : `Document.actionId` conserve le lien ; la tâche liste les preuves que l'utilisateur a le droit de lire, et un dépôt est possible depuis l'écran.
+
+Limites restantes : séances M3 et M12 jamais créées automatiquement ; pas de mode hors-ligne.

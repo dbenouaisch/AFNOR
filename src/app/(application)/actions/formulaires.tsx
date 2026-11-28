@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import styles from '../coquille.module.css';
 import { annuler, creer, enregistrerSeance, rouvrir, valider, type EtatAction } from './actions';
 
@@ -129,15 +130,20 @@ export function FormulaireReouverture({ id }: { id: string }) {
   );
 }
 
+const LIBELLE_SEANCE = { M3: '3 mois', M6: '6 mois', M12: '12 mois' } as const;
+const DELAI_AUTOSAVE_MS = 1500;
+
 export function FormulaireSeance({
   actionId,
   dossierId,
+  type,
   code,
   initial,
   modifiable,
 }: {
   actionId: string;
   dossierId: string;
+  type: 'M3' | 'M6' | 'M12';
   code: string;
   initial: {
     realisee: boolean;
@@ -150,13 +156,44 @@ export function FormulaireSeance({
   modifiable: boolean;
 }) {
   const [etat, action, enCours] = useActionState(
-    enregistrerSeance.bind(null, actionId, dossierId),
+    enregistrerSeance.bind(null, actionId, dossierId, type),
     {} as EtatAction,
   );
+  // Enregistrement automatique (partiel, sans validation) après une pause de saisie : on ne perd rien si l'écran se ferme.
+  const formulaire = useRef<HTMLFormElement>(null);
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [, demarrer] = useTransition();
+  const [auto, setAuto] = useState('');
+  useEffect(
+    () => () => {
+      if (minuteur.current) clearTimeout(minuteur.current);
+    },
+    [],
+  );
+  function planifierSauvegarde() {
+    if (!modifiable) return;
+    if (minuteur.current) clearTimeout(minuteur.current);
+    setAuto('Modifications en attente…');
+    minuteur.current = setTimeout(() => {
+      if (!formulaire.current) return;
+      const donnees = new FormData(formulaire.current);
+      demarrer(async () => {
+        const r = await enregistrerSeance(actionId, dossierId, type, {}, donnees);
+        setAuto(r.erreur ? `Non enregistré : ${r.erreur}` : 'Enregistré automatiquement.');
+      });
+    }, DELAI_AUTOSAVE_MS);
+  }
   return (
-    <form action={action} className={styles.formulaire}>
+    <form
+      action={action}
+      ref={formulaire}
+      onChange={planifierSauvegarde}
+      className={styles.formulaire}
+    >
       <fieldset disabled={!modifiable}>
-        <legend>Dossier {code}</legend>
+        <legend>
+          Dossier {code} · séance à {LIBELLE_SEANCE[type]}
+        </legend>
         <label className={styles.champ}>
           Séance faite ?
           <select name="realisee" defaultValue={initial.realisee ? 'oui' : 'non'}>
@@ -218,8 +255,70 @@ export function FormulaireSeance({
             </button>
           </>
         ) : null}
+        {auto ? (
+          <p role="status" className={styles.autosave}>
+            {auto}
+          </p>
+        ) : null}
         <Retour etat={etat} />
       </fieldset>
+    </form>
+  );
+}
+
+/** Dépôt d'une preuve rattachée à la tâche (PDF, image, document ; 25 Mo maximum). Le nom du fichier ne doit pas contenir de nom de patient. */
+export function DepotPreuve({ actionId, centreId }: { actionId: string; centreId: string }) {
+  const routeur = useRouter();
+  const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
+  const [, demarrer] = useTransition();
+  const [enCours, setEnCours] = useState(false);
+  async function envoyer(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formulaire = e.currentTarget;
+    const donnees = new FormData(formulaire);
+    donnees.set('actionId', actionId);
+    setEnCours(true);
+    setMessage(null);
+    try {
+      const r = await fetch(`/api/centres/${centreId}/documents`, {
+        method: 'POST',
+        body: donnees,
+      });
+      const corps = (await r.json().catch(() => ({}))) as { erreur?: string };
+      if (!r.ok) {
+        setMessage({ ok: false, texte: corps.erreur ?? 'Le dépôt a échoué.' });
+      } else {
+        setMessage({ ok: true, texte: 'Preuve déposée.' });
+        formulaire.reset();
+        demarrer(() => routeur.refresh());
+      }
+    } catch {
+      setMessage({ ok: false, texte: 'Réseau indisponible : réessayez.' });
+    } finally {
+      setEnCours(false);
+    }
+  }
+  return (
+    <form onSubmit={envoyer} className={styles.formulaire}>
+      <label className={styles.champ}>
+        Titre de la preuve
+        <input type="text" name="titre" required maxLength={160} />
+      </label>
+      <label className={styles.champ}>
+        Fichier
+        <input type="file" name="fichier" required accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv" />
+      </label>
+      <button type="submit" disabled={enCours} className={styles.bouton}>
+        Déposer la preuve
+      </button>
+      {message ? (
+        <p
+          role={message.ok ? 'status' : 'alert'}
+          className={message.ok ? styles.succes : styles.erreur}
+        >
+          {message.texte}
+        </p>
+      ) : null}
     </form>
   );
 }

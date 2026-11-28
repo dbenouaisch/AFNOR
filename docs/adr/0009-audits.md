@@ -18,3 +18,11 @@
 - Pas de bouton « Valider et passer à la suivante » : chaque point s'enregistre séparément.
 - Escalade et audit ciblé sous 30 jours : le type « ciblé » existe mais aucune escalade n'est modélisée (lot 7).
 - Pas de génération automatique du rapport.
+
+## Mise à jour : écarts comblés
+
+- **Dépôt direct du rapport** : le contrôleur de l'audit (ou la qualité du siège), sur un audit en cours ou clôturé, dépose le fichier depuis l'écran d'audit (`POST /api/audits/{id}/rapport`). Le document est créé au type « Rapport », visible du centre, et rattaché à l'audit ; l'étape « Rapport » du parcours est synchronisée pour un audit programmé. Le droit de dépôt du contrôleur ne passe pas par `FICHIER_DEPOSER` : il est vérifié par `deposerRapportAudit` (paramètre interne `autoriseParAudit`, jamais lu depuis une requête).
+- **« Valider et passer à la suivante »** : enregistre le point puis amène le point suivant à l'écran.
+- Format, contenu, signature et destinataires du rapport restent à définir (question Q29 de la SPEC).
+
+Limites restantes : mode hors-ligne (lot 11, optionnel).

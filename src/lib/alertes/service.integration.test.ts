@@ -88,6 +88,18 @@ describe('alertes de score en base', () => {
       .deleteMany({ where: { utilisateurId: null, entite: 'Alerte' } })
       .catch(() => {});
     await db.notification.deleteMany({ where: { utilisateurId: { in: u } } });
+    const auditsCentre = await db.audit.findMany({
+      where: { centreId: ids.centre },
+      select: { id: true, controleurId: true },
+    });
+    await db.notification.deleteMany({
+      where: { lien: { in: auditsCentre.map((a) => `/audits/${a.id}`) } },
+    });
+    await db.journalActivite
+      .deleteMany({ where: { entiteId: { in: auditsCentre.map((a) => a.id) } } })
+      .catch(() => {});
+    await db.document.deleteMany({ where: { centreId: ids.centre } });
+    if (ids.regleCreee) await db.regle.deleteMany({ where: { id: ids.regleCreee } });
     await db.action.deleteMany({ where: { centreId: ids.centre } });
     await db.alerte.deleteMany({ where: { centreId: ids.centre } });
     await db.score.deleteMany({ where: { centreId: ids.centre } });
@@ -180,5 +192,76 @@ describe('alertes de score en base', () => {
     await db.import.deleteMany({ where: { centreId: ids.centre } });
     await evaluer();
     expect((await t())[0]!.statut).toBe('RESOLUE');
+  });
+
+  it('planifie automatiquement un audit ciblé à l’escalade quand un contrôleur existe', async () => {
+    await db.audit.deleteMany({ where: { centreId: ids.centre } });
+    await db.alerte.deleteMany({ where: { centreId: ids.centre } });
+    await scores(28, 60);
+    await evaluer();
+    const audits = await db.audit.findMany({ where: { centreId: ids.centre } });
+    const controleurs = await db.utilisateur.count({
+      where: { roleGlobal: 'CONTROLEUR', actif: true },
+    });
+    expect(audits).toHaveLength(controleurs > 0 ? 1 : 0);
+    if (audits[0]) {
+      expect(audits[0].type).toBe('CIBLE');
+      expect(audits[0].statut).toBe('PLANIFIE');
+      expect(audits[0].dateAudit.getTime()).toBe(J0.getTime() + 21 * 86_400_000);
+    }
+    // Idempotent : aucune seconde planification.
+    await evaluer();
+    expect(await db.audit.count({ where: { centreId: ids.centre } })).toBe(audits.length);
+  });
+
+  it('un certificat d’étalonnage échu déclenche l’escalade malgré de bons scores', async () => {
+    await db.audit.deleteMany({ where: { centreId: ids.centre } });
+    await db.alerte.deleteMany({ where: { centreId: ids.centre } });
+    await scores(28, 95);
+    let regle = await db.regle.findUnique({ where: { code: 'ETALONNAGE' } });
+    if (!regle) {
+      regle = await db.regle.create({
+        data: {
+          code: 'ETALONNAGE',
+          engagementId: ids.eng!,
+          libelle: 'Étalonnage',
+          source: 'DECLARATIF',
+          donneeUtilisee: 'Certificat',
+          seuil: 100,
+          unite: 'POURCENT',
+        },
+      });
+      ids.regleCreee = regle.id;
+    }
+    const doc = await db.document.create({
+      data: {
+        centreId: ids.centre!,
+        titre: 'Certificat',
+        engagementId: regle.engagementId,
+        statut: 'VALIDE',
+        echeance: new Date(J0.getTime() - 10 * 86_400_000),
+        deposePar: ids.gerant!,
+      },
+    });
+    await evaluer();
+    const e = await db.alerte.findMany({
+      where: { centreId: ids.centre, engagementId: regle.engagementId, famille: 'SCORE' },
+    });
+    expect(e).toHaveLength(1);
+    expect(e[0]!.niveau).toBe('ESCALADE');
+    // Certificat renouvelé : le certificat récent masque l'ancien (l'escalade, elle, attend l'audit).
+    await db.document.create({
+      data: {
+        centreId: ids.centre!,
+        titre: 'Certificat 2',
+        engagementId: regle.engagementId,
+        statut: 'VALIDE',
+        echeance: new Date(J0.getTime() + 300 * 86_400_000),
+        deposePar: ids.gerant!,
+      },
+    });
+    const { etalonnagesEchus } = await import('./service');
+    expect((await etalonnagesEchus(db, J0, [ids.centre!])).size).toBe(0);
+    expect(doc.id).toBeTruthy();
   });
 });

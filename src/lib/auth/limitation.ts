@@ -1,8 +1,16 @@
+/** Compteur d'échecs par clé (e-mail, adresse IP, utilisateur) sur une fenêtre glissante. */
+export interface Limiteur {
+  /** Vrai si la clé a atteint le nombre maximal d'échecs dans la fenêtre. */
+  bloque(cle: string): Promise<boolean>;
+  echec(cle: string): Promise<void>;
+  succes(cle: string): Promise<void>;
+}
+
 /**
- * Limiteur de tentatives de connexion, en mémoire : l'application tourne dans un seul conteneur
- * (voir ADR 0001). Si elle passe à plusieurs instances, déplacer ce compteur en base ou dans Redis.
+ * Limiteur en mémoire : pour les tests et le développement. En production, `LimiteurBase` (partagé entre
+ * redémarrages et instances) est utilisé.
  */
-export class LimiteurTentatives {
+export class LimiteurTentatives implements Limiteur {
   private readonly echecs = new Map<string, number[]>();
 
   constructor(
@@ -19,16 +27,15 @@ export class LimiteurTentatives {
     return liste;
   }
 
-  /** Vrai si la clé a atteint le nombre maximal d'échecs dans la fenêtre. */
-  bloque(cle: string): boolean {
+  async bloque(cle: string): Promise<boolean> {
     return this.recents(cle).length >= this.max;
   }
 
-  echec(cle: string): void {
+  async echec(cle: string): Promise<void> {
     this.echecs.set(cle, [...this.recents(cle), this.horloge()]);
   }
 
-  succes(cle: string): void {
+  async succes(cle: string): Promise<void> {
     this.echecs.delete(cle);
   }
 }

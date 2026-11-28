@@ -1,0 +1,47 @@
+/* Carte de chaleur hebdomadaire : teinte + chiffre. */
+.titre {
+  margin: 2rem 0 0.25rem;
+  font-size: 1.125rem;
+}
+.defilement {
+  overflow-x: auto;
+}
+.grille {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.grille th {
+  font-weight: 600;
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+  color: var(--color-text-2);
+}
+.grille thead th {
+  text-align: center;
+  font-size: 0.75rem;
+}
+.grille td {
+  min-width: 3.25rem;
+  text-align: center;
+  padding: 0.3rem 0.25rem;
+  border-radius: 4px;
+}
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.attention {
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
+}
+.ok {
+  background: var(--color-ok-bg);
+  color: var(--color-ok);
+}
+.vide {
+  background: transparent;
+  color: var(--color-muted);
+}

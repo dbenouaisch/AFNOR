@@ -12,6 +12,7 @@ import {
 } from '@/lib/auth/mfa';
 import { mfaObligatoire } from '@/lib/auth/mfa-regle';
 import { sessionBrute } from '@/lib/auth/session';
+import QRCode from 'qrcode';
 import { getDb } from '@/lib/db';
 import { getSessionSecret } from '@/lib/env';
 
@@ -19,6 +20,8 @@ export interface EtatSecurite {
   erreur?: string;
   secret?: string;
   uri?: string;
+  /** QR code (SVG) de l'URI d'activation, à scanner avec l'application d'authentification. */
+  qrSvg?: string;
   codesSecours?: string[];
 }
 
@@ -31,7 +34,9 @@ async function acteur() {
 export async function commencer(): Promise<EtatSecurite> {
   const a = await acteur();
   try {
-    return await demarrerActivation(getDb(), getSessionSecret(), a.id);
+    const r = await demarrerActivation(getDb(), getSessionSecret(), a.id);
+    const qrSvg = r.uri ? await QRCode.toString(r.uri, { type: 'svg', margin: 1 }) : undefined;
+    return { ...r, qrSvg };
   } catch (e) {
     if (e instanceof ErreurMfa) return { erreur: e.message };
     throw e;

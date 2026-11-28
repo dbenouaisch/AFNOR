@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { journaliser } from '../journal';
 import { chiffrer, dechiffrer } from './chiffrement';
-import type { LimiteurTentatives } from './limitation';
+import type { Limiteur } from './limitation';
 import { genererSecretTotp, uriOtpauth, verifierTotp } from './totp';
 
 export const NB_CODES_SECOURS = 8;
@@ -39,23 +39,23 @@ export async function demarrerActivation(
 /** Confirme avec un premier code ; renvoie les codes de secours, affichés une seule fois. */
 export async function confirmerActivation(
   db: PrismaClient,
-  limiteur: LimiteurTentatives,
+  limiteur: Limiteur,
   secretApp: string,
   utilisateurId: string,
   code: string,
   maintenant: number = Date.now(),
 ): Promise<string[]> {
   const cle = `mfa:${utilisateurId}`;
-  if (limiteur.bloque(cle))
+  if (await limiteur.bloque(cle))
     throw new ErreurMfa('Trop de tentatives. Réessayez dans quelques minutes.');
   const u = await db.utilisateur.findUniqueOrThrow({ where: { id: utilisateurId } });
   if (u.mfaActifLe || !u.mfaSecret) throw new ErreurMfa('Aucune activation en cours.');
   const pas = verifierTotp(dechiffrer(u.mfaSecret, secretApp), code, maintenant);
   if (pas === null) {
-    limiteur.echec(cle);
+    await limiteur.echec(cle);
     throw new ErreurMfa('Code incorrect. Vérifiez l’heure de votre téléphone et réessayez.');
   }
-  limiteur.succes(cle);
+  await limiteur.succes(cle);
   const codes = nouveauxCodesSecours();
   await db.utilisateur.update({
     where: { id: u.id },
@@ -81,14 +81,14 @@ export type ResultatSecondFacteur = 'OK' | 'CODE_INVALIDE' | 'TROP_DE_TENTATIVES
 /** Vérifie un code TOTP ou un code de secours (à usage unique) à la connexion. */
 export async function verifierSecondFacteur(
   db: PrismaClient,
-  limiteur: LimiteurTentatives,
+  limiteur: Limiteur,
   secretApp: string,
   utilisateurId: string,
   code: string,
   maintenant: number = Date.now(),
 ): Promise<ResultatSecondFacteur> {
   const cle = `mfa:${utilisateurId}`;
-  if (limiteur.bloque(cle)) return 'TROP_DE_TENTATIVES';
+  if (await limiteur.bloque(cle)) return 'TROP_DE_TENTATIVES';
   const u = await db.utilisateur.findUnique({ where: { id: utilisateurId } });
   if (!u?.actif || !u.mfaActifLe || !u.mfaSecret) return 'CODE_INVALIDE';
 
@@ -103,7 +103,7 @@ export async function verifierSecondFacteur(
       data: { mfaDernierPas: pas },
     });
     if (m.count === 1) {
-      limiteur.succes(cle);
+      await limiteur.succes(cle);
       return 'OK';
     }
   } else {
@@ -114,7 +114,7 @@ export async function verifierSecondFacteur(
         data: { mfaCodesSecours: u.mfaCodesSecours.filter((x) => x !== h) },
       });
       if (m.count === 1) {
-        limiteur.succes(cle);
+        await limiteur.succes(cle);
         await journaliser(db, {
           utilisateurId: u.id,
           action: 'MFA_CODE_SECOURS_UTILISE',
@@ -126,7 +126,7 @@ export async function verifierSecondFacteur(
       }
     }
   }
-  limiteur.echec(cle);
+  await limiteur.echec(cle);
   await journaliser(db, {
     utilisateurId: u.id,
     action: 'MFA_ECHEC',

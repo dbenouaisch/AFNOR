@@ -8,7 +8,7 @@ import { peut } from '@/lib/droits';
 import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../../coquille.module.css';
 import { annuler, cloturer, ouvrir } from '../actions';
-import { FormulaireNote, FormulairePoint, FormulaireRapport } from './formulaires';
+import { DepotRapport, FormulaireNote, FormulairePoint, FormulaireRapport } from './formulaires';
 
 export const metadata = { title: 'Audit · Idéal Audition Qualité' };
 
@@ -59,6 +59,11 @@ export default async function PageAudit({ params }: { params: Promise<{ id: stri
   }
   const groupes = [...parEngagement.entries()].sort((a, b) => a[1].ordre - b[1].ordre);
   const traites = groupes.filter(([, g]) => g.points.every((p) => p.statut !== 'A_TRAITER')).length;
+  const pointsOrdonnes = groupes.flatMap(([, g]) =>
+    [...g.points]
+      .sort((a, b) => a.pointAudit.ordre - b.pointAudit.ordre)
+      .map((c) => c.pointAuditId),
+  );
   const nomEngagement = new Map(groupes.map(([i, g]) => [i, g.libelle]));
 
   return (
@@ -114,7 +119,7 @@ export default async function PageAudit({ params }: { params: Promise<{ id: stri
               {g.points
                 .sort((a, b) => a.pointAudit.ordre - b.pointAudit.ordre)
                 .map((c) => (
-                  <div key={c.id}>
+                  <div key={c.id} id={`point-${c.pointAuditId}`}>
                     <p>
                       <Pastille variante={VARIANTE[c.statut] ?? 'neutre'}>
                         {LIBELLE_CONSTAT[c.statut]}
@@ -129,6 +134,11 @@ export default async function PageAudit({ params }: { params: Promise<{ id: stri
                       tacheLibelle={c.tacheLibelle ?? ''}
                       tacheEcheance={c.tacheEcheance?.toISOString().slice(0, 10) ?? ''}
                       modifiable={modifiable}
+                      suivantId={
+                        pointsOrdonnes[pointsOrdonnes.indexOf(c.pointAuditId) + 1]
+                          ? `point-${pointsOrdonnes[pointsOrdonnes.indexOf(c.pointAuditId) + 1]}`
+                          : undefined
+                      }
                     />
                   </div>
                 ))}
@@ -148,6 +158,18 @@ export default async function PageAudit({ params }: { params: Promise<{ id: stri
       ) : (
         <p className={styles.note}>Aucun rapport rattaché.</p>
       )}
+      {peutRapport ? (
+        <>
+          <h3>Déposer le rapport</h3>
+          <p className={styles.note}>
+            Sans nom de patient. Le centre pourra consulter ce document dans ses fichiers.
+          </p>
+          <DepotRapport auditId={audit.id} />
+        </>
+      ) : null}
+      {peutRapport && documentsCentre.length > 0 ? (
+        <h3>Ou rattacher un document déjà déposé</h3>
+      ) : null}
       {peutRapport && documentsCentre.length > 0 ? (
         <FormulaireRapport auditId={audit.id} documents={documentsCentre} />
       ) : null}

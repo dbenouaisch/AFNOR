@@ -12,6 +12,7 @@ import {
   envoyerRappels,
   ErreurAction,
   listerActions,
+  lireAction,
   rouvrirAction,
 } from './service';
 
@@ -267,5 +268,14 @@ describe('actions et séances de contrôle en base', () => {
     await expect(deposerDocument(deps, collab2, { ...base, actionId: a1 })).rejects.toThrow();
     const r = await deposerDocument(deps, collab, { ...base, actionId: a1 });
     expect(r).toBeTruthy();
+    // Le lien est conservé : la preuve apparaît dans la tâche.
+    const doc = await db.document.findUnique({ where: { id: r.documentId } });
+    expect(doc?.actionId).toBe(a1);
+    const lue = await lireAction(db, collab, a1!);
+    expect(lue?.preuves.map((p) => p.id)).toContain(r.documentId);
+    // Une tâche inconnue est refusée, même pour un gérant.
+    await expect(
+      deposerDocument(deps, collab, { ...base, actionId: '00000000-0000-7000-8000-000000000000' }),
+    ).rejects.toThrow();
   });
 });

@@ -48,3 +48,39 @@ export function niveauCible(
   if (tenuDepuis(JOURS_ALERTE, SEUIL_ALERTE)) return 'ALERTE';
   return 'INFORMATION';
 }
+
+export const SEMAINES_HEATMAP = 12;
+
+/**
+ * Moyenne hebdomadaire des scores d'un centre sur `semaines` semaines glissantes se terminant à `aujourdhui`
+ * (la dernière case couvre les 7 derniers jours). Une semaine sans score vaut `null`.
+ */
+export function moyennesHebdomadaires(
+  historique: readonly { jour: Date; pct: number }[],
+  aujourdhui: Date,
+  semaines: number = SEMAINES_HEATMAP,
+): (number | null)[] {
+  const fin = Date.UTC(
+    aujourdhui.getUTCFullYear(),
+    aujourdhui.getUTCMonth(),
+    aujourdhui.getUTCDate(),
+  );
+  const somme = new Array<number>(semaines).fill(0);
+  const nb = new Array<number>(semaines).fill(0);
+  for (const h of historique) {
+    const age = Math.floor((fin - h.jour.getTime()) / JOUR_MS);
+    if (age < 0 || age >= semaines * 7) continue;
+    const i = semaines - 1 - Math.floor(age / 7);
+    somme[i]! += h.pct;
+    nb[i]! += 1;
+  }
+  return somme.map((s, i) => (nb[i]! === 0 ? null : Math.round((s / nb[i]!) * 10) / 10));
+}
+
+export type TeinteHeatmap = 'danger' | 'attention' | 'ok' | 'vide';
+export function teinteScore(pct: number | null): TeinteHeatmap {
+  if (pct === null) return 'vide';
+  if (pct < SEUIL_ESCALADE) return 'danger';
+  if (pct < SEUIL_INFORMATION) return 'attention';
+  return 'ok';
+}

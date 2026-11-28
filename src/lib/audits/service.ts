@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Audit, PrismaClient } from '@/generated/prisma/client';
 import { trouverCentre } from '../acces/centres';
 import { actionDepuisConstat } from '../actions/service';
+import { type DepsDocuments, deposerDocument } from '../documents/service';
 import { clauseCentres } from '../acces/perimetre';
 import type { Acteur } from '../droits';
 import { peut, perimetre } from '../droits';
@@ -51,6 +52,74 @@ const Planification = z.object({
   dateAudit: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   controleurId: z.string().uuid(),
 });
+
+/**
+ * Audit ciblé automatique après une escalade (SPEC 4.5) : date à J+21 (échéance de 30 jours moins une marge,
+ * hypothèse à valider), contrôleur actif le moins chargé. Sans effet s'il n'y a aucun contrôleur ou si un audit est
+ * déjà ouvert pour le centre. Le créateur enregistré est le contrôleur lui-même (traitement automatique).
+ */
+export async function planifierAuditCibleAuto(
+  db: PrismaClient,
+  centreId: string,
+  jour: Date,
+): Promise<Audit | null> {
+  const ouvert = await db.audit.findFirst({
+    where: { centreId, statut: { in: ['PLANIFIE', 'EN_COURS'] } },
+    select: { id: true },
+  });
+  if (ouvert) return null;
+  const controleurs = await db.utilisateur.findMany({
+    where: { roleGlobal: 'CONTROLEUR', actif: true },
+    select: {
+      id: true,
+      _count: {
+        select: { auditsControles: { where: { statut: { in: ['PLANIFIE', 'EN_COURS'] } } } },
+      },
+    },
+  });
+  if (controleurs.length === 0) return null;
+  controleurs.sort(
+    (a, b) => a._count.auditsControles - b._count.auditsControles || a.id.localeCompare(b.id),
+  );
+  const controleur = controleurs[0]!;
+  const centre = await db.centre.findUnique({ where: { id: centreId }, select: { nom: true } });
+  if (!centre) return null;
+  const date = new Date(jourUtc(jour).getTime() + 21 * 86_400_000);
+  const audit = await db.audit.create({
+    data: {
+      centreId,
+      type: 'CIBLE',
+      dateAudit: date,
+      controleurId: controleur.id,
+      creePar: controleur.id,
+    },
+  });
+  await journaliser(db, {
+    utilisateurId: null,
+    action: 'audit.planifie',
+    entite: 'Audit',
+    entiteId: audit.id,
+    apres: { centreId, type: 'CIBLE', automatique: true, controleurId: controleur.id },
+  });
+  const quand = date.toLocaleDateString('fr-FR', { timeZone: 'UTC' });
+  for (const id of await destinatairesCentre(db, centreId)) {
+    await notifier(db, {
+      utilisateurId: id,
+      type: 'AUDIT_PLANIFIE',
+      titre: 'Audit planifié',
+      message: `Un audit de votre centre est prévu le ${quand}.`,
+      lien: `/audits/${audit.id}`,
+    });
+  }
+  await notifier(db, {
+    utilisateurId: controleur.id,
+    type: 'AUDIT_PLANIFIE',
+    titre: 'Audit à mener',
+    message: `Un audit ciblé vous est assigné le ${quand} (${centre.nom}).`,
+    lien: `/audits/${audit.id}`,
+  });
+  return audit;
+}
 
 /** Planifie un audit : droit `AUDIT_PLANIFIER`, un seul audit ouvert par centre, contrôleur actif. Notifie centre et contrôleur. */
 export async function planifierAudit(
@@ -481,4 +550,36 @@ export async function rattacherRapport(
   if (audit.type === 'PROGRAMME') {
     await synchroniserEtape(db, audit.centreId, 'RAPPORT', 'FAIT', jourUtc(maintenant), maintenant);
   }
+}
+
+/**
+ * Dépose le rapport d'audit directement (un fichier) puis le rattache à l'audit. Droit : le contrôleur de l'audit ou la
+ * qualité du siège, audit en cours ou clôturé. Le document déposé est visible du centre (visibilité « Centre »).
+ */
+export async function deposerRapportAudit(
+  deps: DepsDocuments,
+  acteur: Acteur,
+  auditId: string,
+  fichier: { nomFichier: string; contenu: Buffer; titre?: string },
+  maintenant: Date = new Date(),
+): Promise<{ documentId: string }> {
+  const { db } = deps;
+  const audit = await db.audit.findUnique({ where: { id: auditId } });
+  if (!audit) throw new ErreurAudit('Audit introuvable.');
+  const estControleur = peut(acteur, 'AUDIT_MENER') && audit.controleurId === acteur.id;
+  const estQualite = !!(await trouverCentre(db, acteur, 'AUDIT_PLANIFIER', audit.centreId));
+  if (!estControleur && !estQualite) throw new ErreurAudit('Audit introuvable.');
+  if (audit.statut !== 'EN_COURS' && audit.statut !== 'CLOTURE') {
+    throw new ErreurAudit('Le rapport se dépose sur un audit en cours ou clôturé.');
+  }
+  const r = await deposerDocument(deps, acteur, {
+    centreId: audit.centreId,
+    nomFichier: fichier.nomFichier,
+    contenu: fichier.contenu,
+    titre:
+      fichier.titre?.trim() || `Rapport d’audit du ${audit.dateAudit.toISOString().slice(0, 10)}`,
+    autoriseParAudit: true,
+  });
+  await rattacherRapport(db, acteur, auditId, r.documentId, maintenant);
+  return { documentId: r.documentId };
 }

@@ -61,23 +61,23 @@ describe('jeton de session', () => {
 });
 
 describe('limiteur de tentatives', () => {
-  it('bloque après 5 échecs puis libère après la fenêtre', () => {
+  it('bloque après 5 échecs puis libère après la fenêtre', async () => {
     let t = 0;
     const l = new LimiteurTentatives(5, 1000, () => t);
-    for (let i = 0; i < 4; i++) l.echec('k');
-    expect(l.bloque('k')).toBe(false);
-    l.echec('k');
-    expect(l.bloque('k')).toBe(true);
-    expect(l.bloque('autre')).toBe(false);
+    for (let i = 0; i < 4; i++) await l.echec('k');
+    expect(await l.bloque('k')).toBe(false);
+    await l.echec('k');
+    expect(await l.bloque('k')).toBe(true);
+    expect(await l.bloque('autre')).toBe(false);
     t = 1001;
-    expect(l.bloque('k')).toBe(false);
+    expect(await l.bloque('k')).toBe(false);
   });
 
-  it('un succès remet le compteur à zéro', () => {
+  it('un succès remet le compteur à zéro', async () => {
     const l = new LimiteurTentatives(2, 1000, () => 0);
-    l.echec('k');
-    l.succes('k');
-    l.echec('k');
-    expect(l.bloque('k')).toBe(false);
+    await l.echec('k');
+    await l.succes('k');
+    await l.echec('k');
+    expect(await l.bloque('k')).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { niveauCible } from './regles';
+import { moyennesHebdomadaires, niveauCible, teinteScore } from './regles';
 
 const AUJ = new Date('2026-12-31T00:00:00Z');
 const serie = (jours: number, pct: number, finPct = pct) =>
@@ -31,5 +31,31 @@ describe('niveau d’alerte selon l’historique des scores', () => {
     const h = serie(28, 60);
     h[10] = { ...h[10]!, pct: 85 };
     expect(niveauCible(h, AUJ)).toBe('ALERTE');
+  });
+});
+
+describe('carte de chaleur hebdomadaire', () => {
+  const J = new Date('2027-03-01T00:00:00Z');
+  const jMoins = (n: number) => new Date(J.getTime() - n * 86_400_000);
+  it('moyenne par semaine glissante, null sans score', () => {
+    const m = moyennesHebdomadaires(
+      [
+        { jour: jMoins(0), pct: 80 },
+        { jour: jMoins(6), pct: 60 },
+        { jour: jMoins(7), pct: 50 },
+        { jour: jMoins(200), pct: 10 },
+      ],
+      J,
+    );
+    expect(m).toHaveLength(12);
+    expect(m[11]).toBe(70);
+    expect(m[10]).toBe(50);
+    expect(m[0]).toBeNull();
+  });
+  it('teintes', () => {
+    expect(teinteScore(null)).toBe('vide');
+    expect(teinteScore(69.9)).toBe('danger');
+    expect(teinteScore(70)).toBe('attention');
+    expect(teinteScore(90)).toBe('ok');
   });
 });

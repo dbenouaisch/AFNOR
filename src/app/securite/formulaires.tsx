@@ -39,8 +39,18 @@ export function ActivationMfa() {
   return (
     <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <p>
-        1. Dans votre application d’authentification, ajoutez un compte et saisissez cette clé :
+        1. Dans votre application d’authentification, ajoutez un compte : scannez ce QR code, ou
+        saisissez la clé ci-dessous.
       </p>
+      {config.qrSvg ? (
+        // eslint-disable-next-line @next/next/no-img-element -- image locale générée côté serveur, rien à optimiser
+        <img
+          src={`data:image/svg+xml;utf8,${encodeURIComponent(config.qrSvg)}`}
+          alt="QR code d’activation du double facteur"
+          width={200}
+          height={200}
+        />
+      ) : null}
       <code style={{ fontSize: 18, overflowWrap: 'anywhere' }}>{config.secret}</code>
       <small>Type de clé : basée sur le temps, 6 chiffres, 30 secondes.</small>
       <p>2. Saisissez le code affiché par l’application pour confirmer.</p>

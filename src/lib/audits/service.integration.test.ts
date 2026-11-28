@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from '../db';
 import type { Acteur } from '../droits';
-import { listerDocuments } from '../documents/service';
+import { AntivirusSimule } from '../documents/antivirus';
+import { type DepsDocuments, listerDocuments } from '../documents/service';
+import { InMemoryStorageService } from '../stockage/memoire';
 import {
   ajouterNote,
   annulerAudit,
@@ -11,6 +13,7 @@ import {
   lireAudit,
   ouvrirAudit,
   planifierAudit,
+  deposerRapportAudit,
   rattacherRapport,
 } from './service';
 
@@ -130,6 +133,8 @@ describe('audits en base', () => {
     const u = [ids.siege, ids.ctrl, ids.ctrl2, ids.gerant].filter(Boolean) as string[];
     await db.journalActivite.deleteMany({ where: { utilisateurId: { in: u } } });
     await db.notification.deleteMany({ where: { utilisateurId: { in: u } } });
+    await db.accesDocument.deleteMany({ where: { document: { centreId: ids.centre } } });
+    await db.documentVersion.deleteMany({ where: { document: { centreId: ids.centre } } });
     await db.document.deleteMany({ where: { centreId: ids.centre } });
     await db.action.deleteMany({ where: { centreId: ids.centre } });
     await db.audit.deleteMany({ where: { centreId: ids.centre } });
@@ -292,6 +297,28 @@ describe('audits en base', () => {
     const a = await db.audit.findUniqueOrThrow({ where: { id: auditId } });
     expect(a.rapportDocumentId).toBe(ids.doc);
     expect((await db.document.findUniqueOrThrow({ where: { id: ids.doc! } })).type).toBe('RAPPORT');
+  });
+
+  it('laisse le contrôleur déposer directement le rapport, et personne d’autre', async () => {
+    const deps: DepsDocuments = {
+      db,
+      stockage: new InMemoryStorageService(),
+      antivirus: new AntivirusSimule(),
+      environnement: 'test',
+    };
+    const fichier = { nomFichier: 'rapport.pdf', contenu: Buffer.from('%PDF-1.7 rapport') };
+    await expect(deposerRapportAudit(deps, gerant, auditId, fichier)).rejects.toBeInstanceOf(
+      ErreurAudit,
+    );
+    await expect(deposerRapportAudit(deps, autreCtrl, auditId, fichier)).rejects.toBeInstanceOf(
+      ErreurAudit,
+    );
+    const r = await deposerRapportAudit(deps, ctrl, auditId, fichier);
+    const a = await db.audit.findUniqueOrThrow({ where: { id: auditId } });
+    expect(a.rapportDocumentId).toBe(r.documentId);
+    const d = await db.document.findUniqueOrThrow({ where: { id: r.documentId } });
+    expect(d.type).toBe('RAPPORT');
+    expect(d.centreId).toBe(ids.centre);
   });
 
   it('annule un audit planifié, mais pas un audit clôturé', async () => {

@@ -1,8 +1,17 @@
 import type { Alerte, PrismaClient } from '@/generated/prisma/client';
 import { responsablesCentre } from '../actions/service';
+import { planifierAuditCibleAuto } from '../audits/service';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
-import { JOURS_ESCALADE, LIBELLE_NIVEAU, niveauCible, type NiveauScore, RANG } from './regles';
+import {
+  JOURS_ESCALADE,
+  LIBELLE_NIVEAU,
+  moyennesHebdomadaires,
+  niveauCible,
+  type NiveauScore,
+  RANG,
+  SEMAINES_HEATMAP,
+} from './regles';
 
 const JOUR_MS = 86_400_000;
 const jourUtc = (d: Date) =>
@@ -24,6 +33,7 @@ async function appliquerEffets(
   engagement: { libelle: string },
   niveau: NiveauScore,
   jour: Date,
+  etalonnage = false,
 ) {
   const lien = `/centres/${centre.id}`;
   if (niveau === 'INFORMATION') {
@@ -62,13 +72,21 @@ async function appliquerEffets(
       });
     }
   } else {
+    // Escalade : un audit ciblé est planifié automatiquement (SPEC 4.5), sous 30 jours.
+    const audit = await planifierAuditCibleAuto(db, centre.id, jour);
+    const motif = etalonnage
+      ? `le certificat d’étalonnage de « ${engagement.libelle} » est échu`
+      : `« ${engagement.libelle} » reste sous 70 % depuis quatre semaines`;
+    const suite = audit
+      ? `un audit ciblé est planifié le ${audit.dateAudit.toLocaleDateString('fr-FR', { timeZone: 'UTC' })}.`
+      : 'un audit ciblé est à planifier sous 30 jours (aucun contrôleur disponible ou audit déjà ouvert).';
     for (const id of await utilisateursRole(db, 'SIEGE_QUALITE')) {
       await notifier(db, {
         utilisateurId: id,
         type: 'ALERTE_ESCALADE',
         titre: `Escalade : ${centre.nom}`,
-        message: `« ${engagement.libelle} » reste sous 70 % depuis quatre semaines : un audit ciblé est à planifier sous 30 jours.`,
-        lien: '/audits',
+        message: `Pour ${centre.nom}, ${motif} : ${suite}`,
+        lien: audit ? `/audits/${audit.id}` : '/audits',
       });
     }
   }
@@ -79,6 +97,44 @@ export interface BilanAlertes {
   changees: number;
   resolues: number;
   techniques: number;
+}
+
+/**
+ * Clés « centre|engagement » dont le dernier certificat d'étalonnage (document non supprimé et non refusé,
+ * rattaché à l'engagement qui porte la règle ETALONNAGE) est échu. Un centre sans certificat n'en fait pas partie
+ * (le score de l'exigence s'en charge).
+ */
+export async function etalonnagesEchus(
+  db: PrismaClient,
+  jour: Date,
+  centreIds?: string[],
+): Promise<Set<string>> {
+  const regles = await db.regle.findMany({
+    where: { code: 'ETALONNAGE' },
+    select: { engagementId: true },
+  });
+  const engagementIds = [...new Set(regles.map((r) => r.engagementId))];
+  if (engagementIds.length === 0) return new Set();
+  const docs = await db.document.findMany({
+    where: {
+      engagementId: { in: engagementIds },
+      supprimeLe: null,
+      statut: { not: 'REFUSE' },
+      echeance: { not: null },
+      centre: { actif: true, ...(centreIds ? { id: { in: centreIds } } : {}) },
+    },
+    select: { centreId: true, engagementId: true, echeance: true },
+  });
+  const derniere = new Map<string, Date>();
+  for (const d of docs) {
+    const cle = `${d.centreId}|${d.engagementId}`;
+    const e = d.echeance!;
+    const c = derniere.get(cle);
+    if (!c || e > c) derniere.set(cle, e);
+  }
+  const echus = new Set<string>();
+  for (const [cle, e] of derniere) if (e < jour) echus.add(cle);
+  return echus;
 }
 
 /**
@@ -124,6 +180,8 @@ export async function evaluerAlertes(
     l.push({ jour: s.jour, pct: Number(s.valeurPct) });
     histo.set(cle, l);
   }
+  const echus = await etalonnagesEchus(db, jour, options.centreIds);
+  for (const cle of echus) if (!histo.has(cle)) histo.set(cle, []);
   const ouverteParCle = new Map(ouvertes.map((a) => [`${a.centreId}|${a.engagementId}`, a]));
   const bilan: BilanAlertes = { ouvertes: 0, changees: 0, resolues: 0, techniques: 0 };
 
@@ -132,7 +190,9 @@ export async function evaluerAlertes(
     const centre = centreParId.get(centreId);
     const engagement = engParId.get(engagementId);
     if (!centre || !engagement) continue;
-    const cible = niveauCible(h, jour);
+    // Un étalonnage échu déclenche directement l'escalade, quel que soit le score.
+    const etalonnage = echus.has(cle);
+    const cible: NiveauScore | null = etalonnage ? 'ESCALADE' : niveauCible(h, jour);
     const existante = ouverteParCle.get(cle);
     if (!existante) {
       if (!cible) continue;
@@ -146,7 +206,7 @@ export async function evaluerAlertes(
         entiteId: a.id,
         apres: { niveau: cible },
       });
-      await appliquerEffets(db, a, centre, engagement, cible, jour);
+      await appliquerEffets(db, a, centre, engagement, cible, jour, etalonnage);
       bilan.ouvertes++;
       continue;
     }
@@ -194,7 +254,15 @@ export async function evaluerAlertes(
     bilan.changees++;
     // Les effets ne se déclenchent qu'en montant ; en redescendant (score remonté), on ne renotifie pas.
     if (RANG[cible] > RANG[courant]) {
-      await appliquerEffets(db, { ...existante, niveau: cible }, centre, engagement, cible, jour);
+      await appliquerEffets(
+        db,
+        { ...existante, niveau: cible },
+        centre,
+        engagement,
+        cible,
+        jour,
+        etalonnage,
+      );
     }
   }
 
@@ -262,3 +330,44 @@ export function listerAlertesOuvertes(db: PrismaClient, centreIds?: string[]) {
 }
 
 export { LIBELLE_NIVEAU };
+
+export interface LigneHeatmap {
+  centreId: string;
+  centre: string;
+  /** Moyenne hebdomadaire du score global du centre, de la plus ancienne à la plus récente semaine. */
+  semaines: (number | null)[];
+}
+
+/** Carte de chaleur : score global hebdomadaire des centres sur 12 semaines, les plus bas en premier. */
+export async function heatmapCentres(
+  db: PrismaClient,
+  centreIds: string[],
+  jourDonne: Date = new Date(),
+): Promise<LigneHeatmap[]> {
+  const jour = jourUtc(jourDonne);
+  const debut = new Date(jour.getTime() - (SEMAINES_HEATMAP * 7 - 1) * JOUR_MS);
+  const [centres, scores] = await Promise.all([
+    db.centre.findMany({
+      where: { id: { in: centreIds }, actif: true },
+      select: { id: true, nom: true },
+    }),
+    db.score.findMany({
+      where: { centreId: { in: centreIds }, engagementId: null, jour: { gte: debut, lte: jour } },
+      select: { centreId: true, jour: true, valeurPct: true },
+    }),
+  ]);
+  const parCentre = new Map<string, { jour: Date; pct: number }[]>();
+  for (const s of scores) {
+    const l = parCentre.get(s.centreId) ?? [];
+    l.push({ jour: s.jour, pct: Number(s.valeurPct) });
+    parCentre.set(s.centreId, l);
+  }
+  const dernier = (l: (number | null)[]) => [...l].reverse().find((v) => v !== null) ?? 101;
+  return centres
+    .map((c) => ({
+      centreId: c.id,
+      centre: c.nom,
+      semaines: moyennesHebdomadaires(parCentre.get(c.id) ?? [], jour),
+    }))
+    .sort((a, b) => dernier(a.semaines) - dernier(b.semaines) || a.centre.localeCompare(b.centre));
+}

@@ -228,6 +228,18 @@ export async function lireAction(db: PrismaClient, acteur: Acteur, id: string) {
       responsable: { select: { prenom: true, nom: true } },
       dossiers: { include: { dossier: { select: { id: true, code: true } } } },
       seances: true,
+      preuves: {
+        where: { supprimeLe: null },
+        select: {
+          id: true,
+          titre: true,
+          statut: true,
+          visibilite: true,
+          deposePar: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'asc' },
+      },
     },
   });
   if (!action) return null;

@@ -87,6 +87,7 @@ export async function rouvrir(id: string, _etat: EtatAction, f: FormData): Promi
 export async function enregistrerSeance(
   actionId: string,
   dossierId: string,
+  type: 'M3' | 'M6' | 'M12',
   _etat: EtatAction,
   f: FormData,
 ): Promise<EtatAction> {
@@ -100,7 +101,7 @@ export async function enregistrerSeance(
       satisfaction: champ(f, 'satisfaction') as '',
       note: champ(f, 'note'),
       confirmeSansNomPatient: champ(f, 'confirme') === 'on',
-      type: 'M6',
+      type,
       terminer,
     });
   } catch (e) {

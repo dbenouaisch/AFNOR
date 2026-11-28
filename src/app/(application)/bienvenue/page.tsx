@@ -31,7 +31,12 @@ export default async function PageBienvenue() {
         <div className={styles.carte}>
           <small>3 minutes</small>
           <strong>Faites votre première tâche</strong>
-          <p>Les tâches arrivent avec une prochaine version de l’application.</p>
+          <p>
+            Chaque tâche est courte, avec son échéance et la raison pour laquelle on vous la
+            demande. Vous pouvez la quitter et la reprendre : ce que vous saisissez est enregistré
+            automatiquement.
+          </p>
+          {peut(acteur, 'ACTION_LIRE') ? <Link href="/actions">Voir mes tâches</Link> : null}
         </div>
         {peut(acteur, 'EQUIPE_ECRIRE') ? (
           <div className={styles.carte}>

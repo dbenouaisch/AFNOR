@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import styles from '../../coquille.module.css';
 import { enregistrerNote, enregistrerPoint, rattacher, type EtatAudit } from '../actions';
 
@@ -29,6 +30,7 @@ export function FormulairePoint({
   tacheLibelle,
   tacheEcheance,
   modifiable,
+  suivantId,
 }: {
   auditId: string;
   pointId: string;
@@ -37,11 +39,25 @@ export function FormulairePoint({
   tacheLibelle: string;
   tacheEcheance: string;
   modifiable: boolean;
+  /** Ancre du point suivant (absent pour le dernier point). */
+  suivantId?: string;
 }) {
   const [etat, action, enCours] = useActionState(
     enregistrerPoint.bind(null, auditId, pointId),
     {} as EtatAudit,
   );
+  // « Valider et passer à la suivante » : enregistre, puis amène le point suivant à l'écran.
+  const veutSuivant = useRef(false);
+  useEffect(() => {
+    if (etat.ok && veutSuivant.current && suivantId) {
+      veutSuivant.current = false;
+      const cible = document.getElementById(suivantId);
+      cible?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      cible?.querySelector<HTMLElement>('input[type="radio"]')?.focus({ preventScroll: true });
+    } else if (etat.erreur) {
+      veutSuivant.current = false;
+    }
+  }, [etat, suivantId]);
   const choix = [
     ['CONFORME', 'Conforme'],
     ['A_SURVEILLER', 'À surveiller'],
@@ -72,9 +88,30 @@ export function FormulairePoint({
           <input type="date" name="tacheEcheance" defaultValue={tacheEcheance} />
         </label>
         {modifiable ? (
-          <button type="submit" disabled={enCours} className={styles.boutonSecondaire}>
-            Enregistrer ce point
-          </button>
+          <>
+            {suivantId ? (
+              <button
+                type="submit"
+                disabled={enCours}
+                className={styles.bouton}
+                onClick={() => {
+                  veutSuivant.current = true;
+                }}
+              >
+                Valider et passer à la suivante
+              </button>
+            ) : null}{' '}
+            <button
+              type="submit"
+              disabled={enCours}
+              className={suivantId ? styles.boutonSecondaire : styles.bouton}
+              onClick={() => {
+                veutSuivant.current = false;
+              }}
+            >
+              {suivantId ? 'Enregistrer ce point' : 'Valider ce dernier point'}
+            </button>
+          </>
         ) : null}
         <Retour etat={etat} />
       </fieldset>
@@ -141,6 +178,61 @@ export function FormulaireRapport({
         Rattacher le rapport
       </button>
       <Retour etat={etat} />
+    </form>
+  );
+}
+
+/** Dépôt direct du rapport d'audit (PDF, document ; 25 Mo maximum), rattaché à l'audit dès l'envoi. */
+export function DepotRapport({ auditId }: { auditId: string }) {
+  const routeur = useRouter();
+  const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
+  const [, demarrer] = useTransition();
+  const [enCours, setEnCours] = useState(false);
+  async function envoyer(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formulaire = e.currentTarget;
+    setEnCours(true);
+    setMessage(null);
+    try {
+      const r = await fetch(`/api/audits/${auditId}/rapport`, {
+        method: 'POST',
+        body: new FormData(formulaire),
+      });
+      const corps = (await r.json().catch(() => ({}))) as { erreur?: string };
+      if (!r.ok) {
+        setMessage({ ok: false, texte: corps.erreur ?? 'Le dépôt a échoué.' });
+      } else {
+        setMessage({ ok: true, texte: 'Rapport déposé et rattaché.' });
+        formulaire.reset();
+        demarrer(() => routeur.refresh());
+      }
+    } catch {
+      setMessage({ ok: false, texte: 'Réseau indisponible : réessayez.' });
+    } finally {
+      setEnCours(false);
+    }
+  }
+  return (
+    <form onSubmit={envoyer} className={styles.formulaire}>
+      <label className={styles.champ}>
+        Titre (facultatif)
+        <input type="text" name="titre" maxLength={160} />
+      </label>
+      <label className={styles.champ}>
+        Fichier du rapport
+        <input type="file" name="fichier" required accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" />
+      </label>
+      <button type="submit" disabled={enCours} className={styles.bouton}>
+        Déposer le rapport
+      </button>
+      {message ? (
+        <p
+          role={message.ok ? 'status' : 'alert'}
+          className={message.ok ? styles.succes : styles.erreur}
+        >
+          {message.texte}
+        </p>
+      ) : null}
     </form>
   );
 }

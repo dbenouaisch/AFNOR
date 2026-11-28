@@ -131,7 +131,8 @@
   font-size: 14px;
 }
 .champ input,
-.champ select {
+.champ select,
+.champ textarea {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid #8d96ad;
@@ -248,4 +249,35 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
+}
+
+/* Téléphone (écran 7) : champs pleine largeur, cibles tactiles de 44 px, validation toujours accessible. */
+.champ textarea {
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.autosave {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+@media (max-width: 640px) {
+  .formulaire {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+  .formulaire .champ,
+  .formulaire .champ input,
+  .formulaire .champ select,
+  .formulaire .champ textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px; /* évite le zoom automatique sur iOS */
+  }
+  .formulaire .bouton,
+  .formulaire .boutonSecondaire {
+    width: 100%;
+    margin-top: 8px;
+  }
 }

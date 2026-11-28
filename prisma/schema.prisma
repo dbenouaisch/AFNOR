@@ -261,6 +261,9 @@ model Document {
   statut       DocumentStatut     @default(BROUILLON)
   // Échéance (ex. certificat d'étalonnage). « À renouveler » en est dérivé, jamais stocké.
   echeance     DateTime?          @db.Date
+  // Tâche à laquelle la preuve a été jointe (écran « tâche »).
+  actionId     String?            @db.Uuid
+  action       Action?            @relation(fields: [actionId], references: [id])
   motifRefus   String?
   deposePar    String             @db.Uuid
   deposant     Utilisateur        @relation(fields: [deposePar], references: [id])
@@ -274,6 +277,7 @@ model Document {
 
   @@index([centreId])
   @@index([engagementId])
+  @@index([actionId])
 }
 
 // Immuable : une nouvelle dépose crée une nouvelle version, jamais une modification.
@@ -699,6 +703,7 @@ model Action {
   origine          OrigineAction    @default(MANUELLE)
   alerteId         String?          @db.Uuid
   alerte           Alerte?          @relation(fields: [alerteId], references: [id])
+  preuves          Document[]
   auditId          String?          @db.Uuid
   // Constat d'audit à l'origine : une seule action par constat.
   constatId        String?          @unique @db.Uuid
@@ -817,4 +822,14 @@ model Alerte {
   actions         Action[]
 
   @@index([centreId, statut])
+}
+
+// Échecs de connexion récents, partagés entre redémarrages et instances. La clé est une empreinte (jamais l'e-mail ni l'IP en clair).
+model TentativeConnexion {
+  id     String   @id @default(uuid(7)) @db.Uuid
+  cle    String
+  creeLe DateTime @default(now())
+
+  @@index([cle, creeLe])
+  @@index([creeLe])
 }

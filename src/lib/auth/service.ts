@@ -2,7 +2,7 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import type { Acteur } from '../droits';
 import { journaliser as ecrireJournal } from '../journal';
 import { normaliserEmail } from './email';
-import type { LimiteurTentatives } from './limitation';
+import type { Limiteur } from './limitation';
 import { hacherMotDePasse, verifierMotDePasse } from './mot-de-passe';
 
 export type ResultatConnexion =
@@ -23,13 +23,14 @@ function leurre(): Promise<string> {
  */
 export async function authentifier(
   db: PrismaClient,
-  limiteur: LimiteurTentatives,
+  limiteur: Limiteur,
   entree: { email: string; motDePasse: string; adresseIp?: string },
 ): Promise<ResultatConnexion> {
   const email = normaliserEmail(entree.email);
   const cles = [`email:${email}`, ...(entree.adresseIp ? [`ip:${entree.adresseIp}`] : [])];
 
-  if (cles.some((c) => limiteur.bloque(c))) {
+  const bloques = await Promise.all(cles.map((c) => limiteur.bloque(c)));
+  if (bloques.some(Boolean)) {
     await journaliser(db, 'CONNEXION_BLOQUEE', null, entree.adresseIp);
     return { ok: false, raison: 'TROP_DE_TENTATIVES' };
   }
@@ -41,12 +42,12 @@ export async function authentifier(
   );
 
   if (!utilisateur || !valide || !utilisateur.actif) {
-    cles.forEach((c) => limiteur.echec(c));
+    await Promise.all(cles.map((c) => limiteur.echec(c)));
     await journaliser(db, 'CONNEXION_ECHEC', utilisateur?.id ?? null, entree.adresseIp);
     return { ok: false, raison: 'IDENTIFIANTS_INVALIDES' };
   }
 
-  limiteur.succes(`email:${email}`);
+  await limiteur.succes(`email:${email}`);
   await db.utilisateur.update({
     where: { id: utilisateur.id },
     data: { derniereConnexion: new Date() },

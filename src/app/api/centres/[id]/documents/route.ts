@@ -40,6 +40,7 @@ export async function POST(requete: Request, { params }: { params: Promise<{ id:
       engagementId: champ(formulaire, 'engagementId'),
       echeance: champ(formulaire, 'echeance'),
       documentId: champ(formulaire, 'documentId'),
+      actionId: champ(formulaire, 'actionId'),
       visibilite: champ(formulaire, 'visibilite') === 'PRIVE_QUALITE' ? 'PRIVE_QUALITE' : 'CENTRE',
     });
     return Response.json(r, { status: 201 });
