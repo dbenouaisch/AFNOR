@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { exigerSession } from '@/lib/acces/garde';
+import { getDb } from '@/lib/db';
+import { compterNonLues } from '@/lib/notifications/service';
 import { peut } from '@/lib/droits';
 import { destinationApresConnexion, libelleRole } from '@/lib/auth/redirection';
 import { deconnecter } from '../connexion/actions';
@@ -8,6 +10,7 @@ import styles from './coquille.module.css';
 /** Coquille commune aux pages connectées. Aucune page de ce groupe n'est visible sans session valide. */
 export default async function CoquilleApplication({ children }: { children: React.ReactNode }) {
   const acteur = await exigerSession();
+  const nonLues = await compterNonLues(getDb(), acteur.id);
   return (
     <div className={styles.coquille}>
       <header className={styles.entete}>
@@ -19,6 +22,8 @@ export default async function CoquilleApplication({ children }: { children: Reac
         </Link>
         <nav aria-label="Navigation" className={styles.navigation}>
           {peut(acteur, 'FICHE_CENTRE') ? <Link href="/centres">Centres</Link> : null}
+          {peut(acteur, 'EQUIPE_LIRE') ? <Link href="/equipe">Équipe</Link> : null}
+          <Link href="/notifications">Notifications{nonLues > 0 ? ` (${nonLues})` : ''}</Link>
           {peut(acteur, 'ADMINISTRATION_ECRIRE') ? (
             <Link href="/administration">Administration</Link>
           ) : null}
