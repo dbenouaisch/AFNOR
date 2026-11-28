@@ -44,6 +44,9 @@ services:
       DROPBOX_APP_KEY: ${DROPBOX_APP_KEY:?DROPBOX_APP_KEY est obligatoire}
       DROPBOX_APP_SECRET: ${DROPBOX_APP_SECRET:?DROPBOX_APP_SECRET est obligatoire}
       DROPBOX_REFRESH_TOKEN: ${DROPBOX_REFRESH_TOKEN:?DROPBOX_REFRESH_TOKEN est obligatoire}
+      MAIL_SMTP_URL: ${MAIL_SMTP_URL:?MAIL_SMTP_URL est obligatoire}
+      MAIL_EXPEDITEUR: ${MAIL_EXPEDITEUR:?MAIL_EXPEDITEUR est obligatoire}
+      APP_URL: ${APP_URL:?APP_URL est obligatoire}
     depends_on:
       migrate:
         condition: service_completed_successfully

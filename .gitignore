@@ -41,3 +41,4 @@ next-env.d.ts
 # Config de production Docker (docker/prod.env.example sert de modèle)
 /docker/prod.env
 .stockage-dev/
+.courriers-dev/
