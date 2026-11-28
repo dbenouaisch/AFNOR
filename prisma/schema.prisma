@@ -1,0 +1,24 @@
+// Schéma Prisma. Lot 0 : un seul modèle minimal. Le modèle complet est décrit dans SPEC.md section 3
+// et sera ajouté lot par lot, avec une migration versionnée à chaque étape.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CentreType {
+  FRANCHISE
+  SUCCURSALE
+}
+
+model Centre {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  nom       String
+  type      CentreType
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}

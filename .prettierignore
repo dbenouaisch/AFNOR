@@ -6,3 +6,4 @@ pnpm-lock.yaml
 prisma/migrations/
 SPEC.md
 CLAUDE.md
+src/generated/

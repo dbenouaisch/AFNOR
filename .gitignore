@@ -34,3 +34,6 @@ coverage/
 
 # Généré par Next.js
 next-env.d.ts
+
+# Client Prisma généré (pnpm db:generate)
+/src/generated/
