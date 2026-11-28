@@ -328,7 +328,8 @@ export async function deposerImport(
     throw e;
   }
 
-  const message = `${lecture.lignes.length.toLocaleString('fr-FR')} lignes lues, ${mesures.length} mesures enregistrées.`;
+  const nl = lecture.lignes.length;
+  const message = `${nl.toLocaleString('fr-FR')} ligne${nl > 1 ? 's' : ''} lue${nl > 1 ? 's' : ''}, ${mesures.length} mesure${mesures.length > 1 ? 's' : ''} enregistrée${mesures.length > 1 ? 's' : ''}.`;
   await passer(db, acteur.id, imp, 'CONTROLE', {
     message,
     nbLignes: lecture.lignes.length,
