@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { exigerSession } from '@/lib/acces/garde';
+import { peut } from '@/lib/droits';
 import { destinationApresConnexion, libelleRole } from '@/lib/auth/redirection';
 import { deconnecter } from '../connexion/actions';
 import styles from './coquille.module.css';
@@ -16,6 +17,12 @@ export default async function CoquilleApplication({ children }: { children: Reac
           </span>
           <span>Idéal Audition · Qualité</span>
         </Link>
+        <nav aria-label="Navigation" className={styles.navigation}>
+          {peut(acteur, 'FICHE_CENTRE') ? <Link href="/centres">Centres</Link> : null}
+          {peut(acteur, 'ADMINISTRATION_ECRIRE') ? (
+            <Link href="/administration">Administration</Link>
+          ) : null}
+        </nav>
         <div className={styles.utilisateur}>
           <span className={styles.role}>{libelleRole(acteur)}</span>
           <span>

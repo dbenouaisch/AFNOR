@@ -1,6 +1,8 @@
 import type { PrismaClient, RoleCentre, RoleGlobal } from '../src/generated/prisma/client';
 import { hacherMotDePasse } from '../src/lib/auth/mot-de-passe';
 import { getDb } from '../src/lib/db';
+import { PARAMETRES_PAR_DEFAUT } from '../src/lib/referentiel/bareme';
+import { REFERENTIEL_NF518_R6 } from '../src/lib/referentiel/nf518-r6';
 
 // Données de démonstration, idempotentes (rejouables sans doublon). Réservées au développement :
 // le mot de passe ci-dessous est public, le seed refuse donc de tourner en production.
@@ -58,6 +60,38 @@ async function utilisateur(
       update: {},
       create: { utilisateurId: u.id, centreId: a.centreId, role: a.role },
     });
+  }
+}
+
+// Référentiel officiel NF 518 r6 et paramètres : données réelles (le seed lui-même refuse la production : une commande dédiée la réutilisera au déploiement).
+export async function semerReferentiel(db: PrismaClient) {
+  const r = REFERENTIEL_NF518_R6;
+  const referentiel = await db.referentiel.upsert({
+    where: { code_revision: { code: r.code, revision: r.revision } },
+    update: {},
+    create: {
+      code: r.code,
+      revision: r.revision,
+      miseAJourLe: new Date(r.miseAJourLe),
+      applicableDepuis: new Date(r.applicableDepuis),
+    },
+  });
+  for (const [i, c] of r.criteres.entries()) {
+    const critere = await db.critere.upsert({
+      where: { referentielId_code: { referentielId: referentiel.id, code: c.code } },
+      update: { libelle: c.libelle, ordre: i + 1 },
+      create: { referentielId: referentiel.id, code: c.code, libelle: c.libelle, ordre: i + 1 },
+    });
+    for (const [j, e] of c.engagements.entries()) {
+      await db.engagement.upsert({
+        where: { critereId_libelle: { critereId: critere.id, libelle: e.libelle } },
+        update: { pagePdf: e.page, ordre: j + 1 },
+        create: { critereId: critere.id, libelle: e.libelle, pagePdf: e.page, ordre: j + 1 },
+      });
+    }
+  }
+  for (const [cle, p] of Object.entries(PARAMETRES_PAR_DEFAUT)) {
+    await db.parametre.upsert({ where: { cle }, update: {}, create: { cle, ...p } });
   }
 }
 
@@ -123,7 +157,10 @@ async function main() {
       regionId: ara.id,
     });
     await utilisateur(db, 'admin@demo.test', 'Adam', 'Admin', hash, { roleGlobal: 'ADMIN' });
-    console.log('Seed terminé : 6 centres, 8 comptes de démonstration (voir prisma/seed.ts).');
+    await semerReferentiel(db);
+    console.log(
+      'Seed terminé : 6 centres, 8 comptes, référentiel NF 518 r6 (8 critères, 29 engagements). Voir prisma/seed.ts.',
+    );
   } finally {
     await db.$disconnect();
   }
