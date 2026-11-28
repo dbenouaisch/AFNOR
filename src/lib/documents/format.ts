@@ -9,7 +9,7 @@ export interface FormatDetecte {
 
 const octets = (b: Buffer, ...v: number[]) => v.every((x, i) => b[i] === x);
 
-function estTexteUtf8(b: Buffer): boolean {
+export function estTexteUtf8(b: Buffer): boolean {
   if (b.includes(0)) return false;
   try {
     new TextDecoder('utf-8', { fatal: true }).decode(b);

@@ -21,7 +21,7 @@ export interface BilanEvaluation {
   scores: number;
 }
 
-async function joursSansDonnee(db: PrismaClient): Promise<number> {
+export async function joursSansDonnee(db: PrismaClient): Promise<number> {
   const p = await db.parametre.findUnique({ where: { cle: CLE_JOURS_SANS_DONNEE } });
   const n = p ? Number(p.valeur) : NaN;
   return Number.isInteger(n) && n > 0 ? n : JOURS_SANS_DONNEE_PAR_DEFAUT;

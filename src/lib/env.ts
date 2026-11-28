@@ -46,3 +46,19 @@ export function parseSessionSecret(source: Record<string, string | undefined>): 
 export function getSessionSecret(): string {
   return parseSessionSecret(process.env);
 }
+
+const schemaPseudonymisation = z.object({
+  // Clé HMAC de pseudonymisation des dossiers patients. Secrète, hors base, 32 caractères minimum :
+  // openssl rand -base64 48. La perdre ou la changer rend les codes de dossier incomparables.
+  PSEUDONYMISATION_CLE: z
+    .string()
+    .min(32, 'PSEUDONYMISATION_CLE doit contenir au moins 32 caractères'),
+});
+
+/** Lue à part : seuls les imports en ont besoin. */
+export function getClePseudonymisation(): string {
+  const r = schemaPseudonymisation.safeParse(process.env);
+  if (!r.success)
+    throw new Error(`Variables d'environnement invalides :\n${z.prettifyError(r.error)}`);
+  return r.data.PSEUDONYMISATION_CLE;
+}

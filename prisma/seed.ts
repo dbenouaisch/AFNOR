@@ -108,9 +108,13 @@ export async function semerRegles(db: PrismaClient) {
     const existe = await db.regle.findFirst({
       where: { engagementId: engagement.id, libelle: r.libelle },
     });
-    if (existe) continue;
+    if (existe) {
+      if (!existe.code) await db.regle.update({ where: { id: existe.id }, data: { code: r.code } });
+      continue;
+    }
     await db.regle.create({
       data: {
+        code: r.code,
         engagementId: engagement.id,
         libelle: r.libelle,
         source: r.source,

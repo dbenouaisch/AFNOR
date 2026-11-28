@@ -68,6 +68,8 @@ model Centre {
   mesures      Mesure[]
   evaluations  Evaluation[]
   scores       Score[]
+  imports      Import[]
+  dossiers     Dossier[]
 
   @@unique([societeId, nom])
   @@index([regionId])
@@ -171,17 +173,19 @@ model Engagement {
 }
 
 model Regle {
-  id             String      @id @default(uuid(7)) @db.Uuid
-  engagementId   String      @db.Uuid
-  engagement     Engagement  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid(7)) @db.Uuid
+  // Code stable utilisé dans les fichiers d'import (lecteur provisoire, ADR 0007). Absent : règle non importable.
+  code           String?      @unique
+  engagementId   String       @db.Uuid
+  engagement     Engagement   @relation(fields: [engagementId], references: [id], onDelete: Cascade)
   libelle        String
   source         SourceRegle
   donneeUtilisee String
-  seuil          Decimal?    @db.Decimal(6, 2)
+  seuil          Decimal?     @db.Decimal(6, 2)
   unite          UniteRegle
-  fenetreJours   Int         @default(90)
-  actif          Boolean     @default(true)
-  version        Int         @default(1)
+  fenetreJours   Int          @default(90)
+  actif          Boolean      @default(true)
+  version        Int          @default(1)
   mesures        Mesure[]
   evaluations    Evaluation[]
 
@@ -339,6 +343,7 @@ enum TypeNotification {
   INVITATION_RECUE
   INVITATION_ACCEPTEE
   ACCES_MODIFIE
+  IMPORT_MANQUANT
 }
 
 // Notification dans l'application. Le texte ne contient jamais de donnée de patient.
@@ -369,6 +374,9 @@ model Mesure {
   numerateur   Int
   denominateur Int
   simulee      Boolean  @default(false)
+  // Import qui a produit la mesure (null : simulée). Un nouvel export de la même période remplace ses mesures.
+  importId     String?  @db.Uuid
+  import       Import?  @relation(fields: [importId], references: [id], onDelete: SetNull)
 
   @@unique([regleId, centreId, jour])
   @@index([centreId, jour])
@@ -407,4 +415,68 @@ model Score {
   @@unique([centreId, engagementId, jour])
   @@index([centreId, jour])
   @@index([jour])
+}
+
+enum SourceImport {
+  COSIUM
+  WIZZVILLE
+}
+
+enum StatutImport {
+  ATTENDU
+  RECU
+  EN_CONTROLE
+  CONTROLE
+  A_SURVEILLER
+  REJETE
+  MANQUANT
+}
+
+enum OrigineImport {
+  AUTO
+  MANUEL
+}
+
+// Un export d'un logiciel pour un centre et une période. Le fichier conservé est la copie pseudonymisée.
+// Jamais de nom de patient, ici ni dans le fichier stocké (ADR 0007).
+model Import {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  source           SourceImport
+  centreId         String        @db.Uuid
+  centre           Centre        @relation(fields: [centreId], references: [id])
+  // Dernier jour couvert par l'export.
+  periode          DateTime      @db.Date
+  origine          OrigineImport @default(MANUEL)
+  statut           StatutImport
+  recuLe           DateTime?
+  nbLignes         Int           @default(0)
+  // Dossiers présents dans un seul des deux logiciels pour cette période (rapprochement).
+  nbSansEquivalent Int           @default(0)
+  // Empreinte SHA-256 du fichier reçu : le même fichier rejoué ne change rien.
+  empreinte        String?
+  // Clé de la copie pseudonymisée dans le stockage ; nom d'origine conservé en base seulement.
+  cleStockage      String?
+  nomOrigine       String?
+  deposePar        String?       @db.Uuid
+  message          String        @default("")
+  mesures          Mesure[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@unique([source, centreId, periode])
+  @@index([periode, statut])
+}
+
+// Dossier patient pseudonymisé. La référence d'origine n'est jamais stockée, seulement son empreinte HMAC.
+model Dossier {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  centreId      String    @db.Uuid
+  centre        Centre    @relation(fields: [centreId], references: [id])
+  code          String    @unique
+  refHash       String
+  vuCosiumLe    DateTime? @db.Date
+  vuWizzvilleLe DateTime? @db.Date
+  createdAt     DateTime  @default(now())
+
+  @@unique([centreId, refHash])
 }
