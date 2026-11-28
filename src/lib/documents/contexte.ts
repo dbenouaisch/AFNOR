@@ -1,14 +1,14 @@
 import { getDb } from '../db';
 import { environnementStockage, getStockage } from '../stockage';
-import { AntivirusSimule } from './antivirus';
+import { creerAntivirus } from './clamav';
 import type { DepsDocuments } from './service';
 
-/** Dépendances réelles du module documents. L'antivirus simulé sera remplacé par ClamAV au déploiement. */
+/** Dépendances réelles du module documents. ClamAV si CLAMAV_HOST est défini, sinon antivirus simulé (développement seulement). */
 export function depsDocuments(): DepsDocuments {
   return {
     db: getDb(),
     stockage: getStockage(),
-    antivirus: new AntivirusSimule(),
+    antivirus: creerAntivirus(),
     environnement: environnementStockage(),
   };
 }
