@@ -1,0 +1,112 @@
+.coquille {
+  min-height: 100vh;
+}
+.entete {
+  background: var(--color-navy);
+  color: var(--color-navy-tint);
+  padding: 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 56px;
+}
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+}
+.utilisateur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.role {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #46507f;
+  font-size: 12px;
+}
+.deconnexion {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #ffb27a;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.contenu {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.entetePage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.entetePage h1 {
+  font-size: 30px;
+  font-weight: 600;
+}
+.sousTitre {
+  color: var(--color-muted);
+}
+.cartes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.carte {
+  flex: 1 1 340px;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.carte h2 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.ouvrir {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-navy);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.note {
+  font-size: 13px;
+  color: var(--color-muted);
+}

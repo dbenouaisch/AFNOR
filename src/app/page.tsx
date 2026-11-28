@@ -1,13 +1,10 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { destinationApresConnexion, ROUTES } from '@/lib/auth/redirection';
+import { sessionCourante } from '@/lib/auth/session';
 
-export default function HomePage() {
-  return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '64px 24px' }}>
-      <h1 style={{ fontSize: 36 }}>Cockpit Qualité NF518</h1>
-      <p>Application en construction (lot 0 : fondations).</p>
-      <p>
-        <Link href="/demo">Voir le kit d&apos;interface</Link>
-      </p>
-    </main>
-  );
+export const dynamic = 'force-dynamic';
+
+export default async function Accueil() {
+  const acteur = await sessionCourante();
+  redirect(acteur ? destinationApresConnexion(acteur) : ROUTES.connexion);
 }
