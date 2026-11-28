@@ -1,0 +1,128 @@
+import type { Action, Droit, Role } from './types';
+
+const RESEAU: Droit = { portee: 'RESEAU' };
+const CENTRE: Droit = { portee: 'CENTRE' };
+const REGION: Droit = { portee: 'REGION' };
+const ASSIGNE: Droit = { portee: 'ASSIGNE' };
+const SIENS: Droit = { portee: 'SIENS' };
+const AUDIT: Droit = { portee: 'AUDIT' };
+const SIENNES: Droit = { portee: 'SIENNES' };
+const aValider = (d: Droit): Droit => ({ ...d, aValider: true });
+
+type Matrice = Record<Action, Partial<Record<Role, Droit>>>;
+
+/**
+ * Transcription de la matrice 2.2 de SPEC.md. Une case absente signifie « aucun accès ».
+ * Pour changer un droit, modifier cette table et le test correspondant, rien d'autre.
+ */
+export const MATRICE: Matrice = {
+  COCKPIT_RESEAU: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: aValider(REGION),
+    ADMIN: RESEAU,
+  },
+  SCORE_CENTRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: REGION,
+    ADMIN: RESEAU,
+  },
+  FICHE_CENTRE: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: REGION,
+    ADMIN: RESEAU,
+  },
+  // Le collaborateur a une vue « limitée » : la limitation du contenu relève de l'écran, pas du droit d'accès.
+  VUE_CENTRE: { GERANT: CENTRE, RESPONSABLE: CENTRE, COLLABORATEUR: CENTRE },
+  TACHE_REMPLIR: { GERANT: CENTRE, RESPONSABLE: CENTRE, COLLABORATEUR: ASSIGNE },
+  ACTION_ECRIRE: {
+    GERANT: aValider(CENTRE),
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: aValider(REGION),
+    ADMIN: RESEAU,
+  },
+  FICHIER_DEPOSER: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    COLLABORATEUR: ASSIGNE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    ADMIN: RESEAU,
+  },
+  FICHIER_ENVOYER_SIEGE: { GERANT: CENTRE, RESPONSABLE: aValider(CENTRE) },
+  FICHIERS_CENTRE_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    COLLABORATEUR: SIENS,
+    CONTROLEUR: AUDIT,
+  },
+  FICHIERS_RESEAU_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: REGION,
+    ADMIN: RESEAU,
+  },
+  PREUVE_VALIDER: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: aValider(RESEAU),
+    ADMIN: RESEAU,
+  },
+  IMPORTS_LIRE: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
+  IMPORTS_ECRIRE: { ADMIN: RESEAU },
+  IMPORTS_DEPOT_MANUEL: { SIEGE_QUALITE: RESEAU, ADMIN: RESEAU },
+  CONTROLE_CONTINU_LIRE: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: REGION,
+    ADMIN: RESEAU,
+  },
+  AUDIT_MENER: { CONTROLEUR: RESEAU },
+  NOTE_PARTAGEE_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
+  NOTE_PARTAGEE_ECRIRE: { CONTROLEUR: RESEAU },
+  // Une note privée n'est jamais visible du centre : ni gérant, ni responsable, ni collaborateur.
+  NOTE_PRIVEE_LIRE: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
+  NOTE_PRIVEE_ECRIRE: { CONTROLEUR: SIENNES },
+  EQUIPE_LIRE: { GERANT: CENTRE, RESPONSABLE: aValider(CENTRE) },
+  EQUIPE_ECRIRE: { GERANT: CENTRE },
+  ADMINISTRATION_ECRIRE: { ADMIN: RESEAU },
+  JOURNAL_OUVERTURES_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
+};
