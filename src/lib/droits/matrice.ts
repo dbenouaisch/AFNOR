@@ -51,6 +51,19 @@ export const MATRICE: Matrice = {
     DIRECTEUR_REGIONAL: aValider(REGION),
     ADMIN: RESEAU,
   },
+  // Le collaborateur voit ses seules tâches : le filtre « assignées » relève du service, pas de la portée.
+  ACTION_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    COLLABORATEUR: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    DIRECTEUR_REGIONAL: REGION,
+    ADMIN: RESEAU,
+  },
+  // Hypothèse : seule la qualité du siège et l'administrateur rouvrent une action clôturée (motif obligatoire).
+  ACTION_ROUVRIR: { SIEGE_QUALITE: aValider(RESEAU), ADMIN: aValider(RESEAU) },
   FICHIER_DEPOSER: {
     GERANT: CENTRE,
     RESPONSABLE: CENTRE,

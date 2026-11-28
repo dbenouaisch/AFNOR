@@ -62,6 +62,8 @@ export interface DepotEntree {
   documentId?: string;
   /** `PRIVE_QUALITE` : réservé aux rôles de la qualité (siège, référent, administrateur). */
   visibilite?: 'CENTRE' | 'PRIVE_QUALITE';
+  /** Tâche à laquelle la preuve est jointe : un collaborateur assigné à cette tâche peut alors déposer. */
+  actionId?: string;
 }
 
 const lectureDroits = (d: {
@@ -73,8 +75,19 @@ const lectureDroits = (d: {
 /** Dépose un fichier : nouveau document ou nouvelle version. Écrit les octets, puis la base ; nettoie si la base échoue. */
 export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entree: DepotEntree) {
   const { db, stockage } = deps;
+  const assignee = entree.actionId
+    ? !!(await db.action.findFirst({
+        where: {
+          id: entree.actionId,
+          centreId: entree.centreId,
+          responsableId: acteur.id,
+          statut: { in: ['OUVERTE', 'EN_COURS'] },
+        },
+        select: { id: true },
+      }))
+    : false;
   const centre = await trouverCentre(db, acteur, 'FICHIER_DEPOSER', entree.centreId, {
-    assigneAActeur: false,
+    assigneAActeur: assignee,
   });
   if (!centre) throw new ErreurDocument('INTROUVABLE', 'Centre introuvable.');
 

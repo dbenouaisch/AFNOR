@@ -131,6 +131,7 @@ describe('audits en base', () => {
     await db.journalActivite.deleteMany({ where: { utilisateurId: { in: u } } });
     await db.notification.deleteMany({ where: { utilisateurId: { in: u } } });
     await db.document.deleteMany({ where: { centreId: ids.centre } });
+    await db.action.deleteMany({ where: { centreId: ids.centre } });
     await db.audit.deleteMany({ where: { centreId: ids.centre } });
     await db.etapeParcours.deleteMany({ where: { centreId: ids.centre } });
     await db.affectation.deleteMany({ where: { centreId: ids.centre } });
@@ -218,6 +219,23 @@ describe('audits en base', () => {
     expect(apres.statut).toBe('A_SURVEILLER');
     expect(apres.confirmePar).toBe(ctrl.id);
     expect(apres.tacheEcheance?.toISOString().slice(0, 10)).toBe('2026-12-12');
+    // La tâche devient une vraie action du centre (origine audit), une seule par constat.
+    const action = await db.action.findUniqueOrThrow({ where: { constatId: c.id } });
+    expect(action.origine).toBe('AUDIT');
+    expect(action.auditId).toBe(auditId);
+    expect(action.titre).toBe('Programmer les séances manquantes');
+    await confirmerConstat(db, ctrl, auditId, c.pointAuditId, {
+      statut: 'A_SURVEILLER',
+      tacheLibelle: 'Programmer les séances manquantes avant noël',
+      tacheEcheance: '2026-12-14',
+    });
+    expect(await db.action.count({ where: { constatId: c.id } })).toBe(1);
+    await expect(
+      confirmerConstat(db, ctrl, auditId, c.pointAuditId, {
+        statut: 'ECART',
+        tacheLibelle: 'x y z',
+      }),
+    ).rejects.toThrow(/échéance/);
   });
 
   it('montre les notes partagées au centre, jamais les notes privées', async () => {

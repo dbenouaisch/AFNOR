@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@/generated/prisma/client';
+import { envoyerRappels } from '../actions/service';
+import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
@@ -17,6 +19,8 @@ export interface DefinitionTache {
 export const TACHES: readonly DefinitionTache[] = [
   { nom: 'imports.surveillance', ordre: 1, executer: (db, j) => surveillerImports(db, j) },
   { nom: 'scores.evaluation', ordre: 2, executer: (db, j) => evaluerNuit(db, j) },
+  { nom: 'alertes.evaluation', ordre: 3, executer: (db, j) => evaluerAlertes(db, j) },
+  { nom: 'actions.rappels', ordre: 4, executer: (db, j) => envoyerRappels(db, j) },
 ];
 
 export const MAX_TENTATIVES = 3;

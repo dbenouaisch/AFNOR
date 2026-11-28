@@ -71,6 +71,8 @@ model Centre {
   imports      Import[]
   parcours     EtapeParcours[]
   audits       Audit[]
+  actions      Action[]
+  alertes      Alerte[]
   dossiers     Dossier[]
 
   @@unique([societeId, nom])
@@ -78,36 +80,37 @@ model Centre {
 }
 
 model Utilisateur {
-  id                String            @id @default(uuid(7)) @db.Uuid
+  id                 String            @id @default(uuid(7)) @db.Uuid
   // Toujours stocké en minuscules (voir normaliserEmail) : l'unicité est donc insensible à la casse.
-  email             String            @unique
-  nom               String
-  prenom            String
-  motDePasseHash    String
-  roleGlobal        RoleGlobal?
-  regionId          String?           @db.Uuid
-  region            Region?           @relation(fields: [regionId], references: [id])
-  actif             Boolean           @default(true)
-  derniereConnexion DateTime?
+  email              String            @unique
+  nom                String
+  prenom             String
+  motDePasseHash     String
+  roleGlobal         RoleGlobal?
+  regionId           String?           @db.Uuid
+  region             Region?           @relation(fields: [regionId], references: [id])
+  actif              Boolean           @default(true)
+  derniereConnexion  DateTime?
   // Incrémenté pour révoquer toutes les sessions de l'utilisateur.
-  versionJeton      Int               @default(0)
+  versionJeton       Int               @default(0)
   // Double facteur (TOTP). Le secret est chiffré (AES-GCM) ; actif seulement quand mfaActifLe est renseigné.
-  mfaSecret         String?
-  mfaActifLe        DateTime?
+  mfaSecret          String?
+  mfaActifLe         DateTime?
   // Dernier pas de 30 s accepté : un même code ne sert qu'une fois.
-  mfaDernierPas     Int?
+  mfaDernierPas      Int?
   // Empreintes SHA-256 des codes de secours non utilisés.
-  mfaCodesSecours   String[]          @default([])
-  affectations      Affectation[]
-  journal           JournalActivite[]
-  documents         Document[]
-  versionsDeposees  DocumentVersion[]
-  accesDocuments    AccesDocument[]
-  invitations       Invitation[]
-  notifications     Notification[]
-  auditsControles   Audit[]           @relation("AuditControleur")
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  mfaCodesSecours    String[]          @default([])
+  affectations       Affectation[]
+  journal            JournalActivite[]
+  documents          Document[]
+  versionsDeposees   DocumentVersion[]
+  accesDocuments     AccesDocument[]
+  invitations        Invitation[]
+  notifications      Notification[]
+  auditsControles    Audit[]           @relation("AuditControleur")
+  actionsResponsable Action[]          @relation("ActionResponsable")
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 }
 
 // « Aucun accès » = absence de ligne. Un gérant multi-centres a une ligne par centre.
@@ -166,9 +169,9 @@ model Critere {
 // Niveau 2 : « engagement de service ». libelle = intitulé officiel. detail et preuve restent à saisir
 // depuis le PDF (colonnes « Détail », « Moyen associé », « Élément de preuve »).
 model Engagement {
-  id            String     @id @default(uuid(7)) @db.Uuid
-  critereId     String     @db.Uuid
-  critere       Critere    @relation(fields: [critereId], references: [id], onDelete: Cascade)
+  id            String       @id @default(uuid(7)) @db.Uuid
+  critereId     String       @db.Uuid
+  critere       Critere      @relation(fields: [critereId], references: [id], onDelete: Cascade)
   libelle       String
   libelleCentre String?
   detail        String?
@@ -179,6 +182,8 @@ model Engagement {
   scores        Score[]
   pointsAudit   PointAudit[]
   notesAudit    NoteAudit[]
+  actions       Action[]
+  alertes       Alerte[]
 
   @@unique([critereId, libelle])
   @@index([critereId])
@@ -363,6 +368,13 @@ enum TypeNotification {
   AUDIT_OUVERT
   AUDIT_CLOTURE
   AUDIT_ANNULE
+  ACTION_CREEE
+  ACTION_ASSIGNEE
+  ACTION_ECHEANCE
+  ACTION_RETARD
+  ACTION_ROUVERTE
+  ALERTE_SCORE
+  ALERTE_ESCALADE
 }
 
 // Notification dans l'application. Le texte ne contient jamais de donnée de patient.
@@ -488,14 +500,16 @@ model Import {
 
 // Dossier patient pseudonymisé. La référence d'origine n'est jamais stockée, seulement son empreinte HMAC.
 model Dossier {
-  id            String    @id @default(uuid(7)) @db.Uuid
-  centreId      String    @db.Uuid
-  centre        Centre    @relation(fields: [centreId], references: [id])
-  code          String    @unique
+  id            String           @id @default(uuid(7)) @db.Uuid
+  centreId      String           @db.Uuid
+  centre        Centre           @relation(fields: [centreId], references: [id])
+  code          String           @unique
   refHash       String
-  vuCosiumLe    DateTime? @db.Date
-  vuWizzvilleLe DateTime? @db.Date
-  createdAt     DateTime  @default(now())
+  vuCosiumLe    DateTime?        @db.Date
+  vuWizzvilleLe DateTime?        @db.Date
+  createdAt     DateTime         @default(now())
+  actions       ActionDossier[]
+  seances       SeanceControle[]
 
   @@unique([centreId, refHash])
 }
@@ -582,20 +596,20 @@ enum VisibiliteNote {
 
 // Audit d'un centre par un contrôleur (SPEC 4.4). Pendant qu'il est EN_COURS, le contrôleur assigné lit les fichiers « Centre ».
 model Audit {
-  id                String        @id @default(uuid(7)) @db.Uuid
-  centreId          String        @db.Uuid
-  centre            Centre        @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  id                String      @id @default(uuid(7)) @db.Uuid
+  centreId          String      @db.Uuid
+  centre            Centre      @relation(fields: [centreId], references: [id], onDelete: Cascade)
   type              TypeAudit
-  dateAudit         DateTime      @db.Date
-  controleurId      String        @db.Uuid
-  controleur        Utilisateur   @relation("AuditControleur", fields: [controleurId], references: [id])
-  statut            StatutAudit   @default(PLANIFIE)
+  dateAudit         DateTime    @db.Date
+  controleurId      String      @db.Uuid
+  controleur        Utilisateur @relation("AuditControleur", fields: [controleurId], references: [id])
+  statut            StatutAudit @default(PLANIFIE)
   ouvertLe          DateTime?
   clotureLe         DateTime?
-  rapportDocumentId String?       @db.Uuid
-  creePar           String        @db.Uuid
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  rapportDocumentId String?     @db.Uuid
+  creePar           String      @db.Uuid
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
   constats          Constat[]
   notes             NoteAudit[]
 
@@ -606,31 +620,31 @@ model Audit {
 
 // Point de contrôle d'un engagement. Liste provisoire (SPEC question : seuls les points de l'engagement 6 figurent au prototype).
 model PointAudit {
-  id           String      @id @default(uuid(7)) @db.Uuid
-  engagementId String      @db.Uuid
-  engagement   Engagement  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  id           String     @id @default(uuid(7)) @db.Uuid
+  engagementId String     @db.Uuid
+  engagement   Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
   libelle      String
   ordre        Int
-  actif        Boolean     @default(true)
+  actif        Boolean    @default(true)
   constats     Constat[]
 
   @@unique([engagementId, libelle])
 }
 
 model Constat {
-  id               String        @id @default(uuid(7)) @db.Uuid
-  auditId          String        @db.Uuid
-  audit            Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
-  pointAuditId     String        @db.Uuid
-  pointAudit       PointAudit    @relation(fields: [pointAuditId], references: [id])
-  statut           StatutConstat @default(A_TRAITER)
+  id            String        @id @default(uuid(7)) @db.Uuid
+  auditId       String        @db.Uuid
+  audit         Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  pointAuditId  String        @db.Uuid
+  pointAudit    PointAudit    @relation(fields: [pointAuditId], references: [id])
+  statut        StatutConstat @default(A_TRAITER)
   // Origine du pré-remplissage (ex. « score 45 % »), jamais de donnée de patient.
-  preRempliPar     String?
-  confirmePar      String?       @db.Uuid
-  confirmeLe       DateTime?
+  preRempliPar  String?
+  confirmePar   String?       @db.Uuid
+  confirmeLe    DateTime?
   // Tâche pour le centre (devient une Action au lot 7).
-  tacheLibelle     String?
-  tacheEcheance    DateTime?     @db.Date
+  tacheLibelle  String?
+  tacheEcheance DateTime?     @db.Date
 
   @@unique([auditId, pointAuditId])
 }
@@ -647,4 +661,160 @@ model NoteAudit {
   creeLe       DateTime       @default(now())
 
   @@index([auditId])
+}
+
+enum TypeAction {
+  CONTROLE_EFFICACITE
+  COMPTE_RENDU_MEDECIN
+  RECLAMATION
+  DEPOT_PREUVE
+  AUTRE
+}
+
+enum OrigineAction {
+  AUDIT
+  ALERTE
+  IMPORT
+  MANUELLE
+}
+
+// EN_RETARD n'est pas un état : c'est un indicateur dérivé (échéance passée et action non clôturée).
+enum StatutAction {
+  OUVERTE
+  EN_COURS
+  CLOTUREE
+  ANNULEE
+}
+
+// Action côté siège, tâche côté centre : le même objet (SPEC 4.1, question 18). Peut porter sur plusieurs dossiers.
+model Action {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  centreId         String           @db.Uuid
+  centre           Centre           @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  engagementId     String?          @db.Uuid
+  engagement       Engagement?      @relation(fields: [engagementId], references: [id])
+  titre            String
+  pourquoi         String           @default("")
+  type             TypeAction       @default(AUTRE)
+  origine          OrigineAction    @default(MANUELLE)
+  alerteId         String?          @db.Uuid
+  alerte           Alerte?          @relation(fields: [alerteId], references: [id])
+  auditId          String?          @db.Uuid
+  // Constat d'audit à l'origine : une seule action par constat.
+  constatId        String?          @unique @db.Uuid
+  responsableId    String?          @db.Uuid
+  responsable      Utilisateur?     @relation("ActionResponsable", fields: [responsableId], references: [id])
+  echeance         DateTime         @db.Date
+  dureeEstimeeMin  Int?
+  statut           StatutAction     @default(OUVERTE)
+  motifReouverture String?
+  clotureeLe       DateTime?
+  creePar          String?          @db.Uuid
+  dernierRappel    DateTime?        @db.Date
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  dossiers         ActionDossier[]
+  seances          SeanceControle[]
+
+  @@index([centreId, statut])
+  @@index([responsableId, statut])
+  @@index([echeance])
+}
+
+model ActionDossier {
+  actionId  String  @db.Uuid
+  action    Action  @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  dossierId String  @db.Uuid
+  dossier   Dossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+
+  @@id([actionId, dossierId])
+}
+
+enum TypeSeance {
+  M3
+  M6
+  M12
+}
+
+enum StatutSeance {
+  A_PROGRAMMER
+  PROGRAMMEE
+  REALISEE
+  NON_REALISEE
+}
+
+enum EvolutionAudition {
+  STABLE
+  LEGERE_EVOLUTION
+  ORIENTER_MEDECIN
+}
+
+enum Satisfaction {
+  TRES_SATISFAIT
+  SATISFAIT
+  MITIGE
+  PEU_SATISFAIT
+  PAS_SATISFAIT
+}
+
+enum SourceSeance {
+  WIZZVILLE
+  DECLARATIVE
+}
+
+// Séance de contrôle d'un dossier pseudonymisé. Donnée de santé potentielle : pas de nom, note contrôlée, confirmation obligatoire.
+// Hébergement hors HDS décidé le 28/11/2026, avec l'accord du DPO (ADR 0010).
+model SeanceControle {
+  id                     String             @id @default(uuid(7)) @db.Uuid
+  dossierId              String             @db.Uuid
+  dossier                Dossier            @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  actionId               String?            @db.Uuid
+  action                 Action?            @relation(fields: [actionId], references: [id])
+  type                   TypeSeance
+  statut                 StatutSeance       @default(A_PROGRAMMER)
+  datePrevue             DateTime?          @db.Date
+  dateRealisee           DateTime?          @db.Date
+  evolution              EvolutionAudition?
+  satisfaction           Satisfaction?
+  note                   String?
+  confirmeSansNomPatient Boolean            @default(false)
+  source                 SourceSeance       @default(DECLARATIVE)
+  saisiPar               String?            @db.Uuid
+  updatedAt              DateTime           @updatedAt
+
+  @@unique([dossierId, type])
+}
+
+enum FamilleAlerte {
+  SCORE
+  TECHNIQUE
+}
+
+enum NiveauAlerte {
+  INFORMATION
+  ALERTE
+  ESCALADE
+  RELANCE_TECHNIQUE
+}
+
+enum StatutAlerte {
+  OUVERTE
+  RESOLUE
+}
+
+model Alerte {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  centreId        String        @db.Uuid
+  centre          Centre        @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  engagementId    String?       @db.Uuid
+  engagement      Engagement?   @relation(fields: [engagementId], references: [id])
+  famille         FamilleAlerte
+  niveau          NiveauAlerte
+  statut          StatutAlerte  @default(OUVERTE)
+  ouverteLe       DateTime      @default(now())
+  resolueLe       DateTime?
+  prochaineAction String?
+  actions         Action[]
+
+  @@index([centreId, statut])
 }

@@ -27,6 +27,8 @@ const GRILLE: Record<Action, string> = {
   VUE_CENTRE: 'C  C  C  -  -  -  -  -',
   TACHE_REMPLIR: 'C  C  A  -  -  -  -  -',
   ACTION_ECRIRE: 'C? C  -  R  R  R  G? R',
+  ACTION_LIRE: 'C  C  C  R  R  R  G  R',
+  ACTION_ROUVRIR: '-  -  -  R? -  -  -  R?',
   FICHIER_DEPOSER: 'C  C  A  R  R  -  -  R',
   FICHIER_ENVOYER_SIEGE: 'C  C? -  -  -  -  -  -',
   FICHIERS_CENTRE_LIRE: 'C  C  S  -  -  U  -  -',

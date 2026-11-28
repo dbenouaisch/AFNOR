@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Audit, PrismaClient } from '@/generated/prisma/client';
 import { trouverCentre } from '../acces/centres';
+import { actionDepuisConstat } from '../actions/service';
 import { clauseCentres } from '../acces/perimetre';
 import type { Acteur } from '../droits';
 import { peut, perimetre } from '../droits';
@@ -319,6 +320,7 @@ export async function confirmerConstat(
   if (echeance && Number.isNaN(echeance.getTime())) throw new ErreurAudit('Échéance invalide.');
   const libelle = p.data.tacheLibelle || null;
   if (echeance && !libelle) throw new ErreurAudit('Décrivez la tâche pour le centre.');
+  if (libelle && !echeance) throw new ErreurAudit('Indiquez l’échéance de la tâche.');
   await db.constat.update({
     where: { id: constat.id },
     data: {
@@ -329,6 +331,21 @@ export async function confirmerConstat(
       tacheEcheance: libelle ? echeance : null,
     },
   });
+  if (libelle && echeance) {
+    const point = await db.pointAudit.findUniqueOrThrow({
+      where: { id: pointAuditId },
+      select: { engagementId: true },
+    });
+    await actionDepuisConstat(db, {
+      constatId: constat.id,
+      auditId: audit.id,
+      centreId: audit.centreId,
+      engagementId: point.engagementId,
+      titre: libelle,
+      echeance,
+      acteurId: acteur.id,
+    });
+  }
   await journaliser(db, {
     utilisateurId: acteur.id,
     action: 'audit.constat',
