@@ -2,7 +2,7 @@
 
 ## Contexte
 
-Le DPO a donné son accord (28/11/2026) à la décision du client : pas d'hébergement HDS, aucun nom de patient dans l'application, uniquement des dossiers pseudonymisés. La référence et la date du message du DPO sont à ajouter ici par le client.
+Le DPO a donné son accord (28/11/2026) à la décision du client : pas d'hébergement HDS, aucun nom de patient dans l'application, uniquement des dossiers pseudonymisés. Accord reçu par e-mail le 28/11/2026 (le message est conservé dans la messagerie du client ; il n'a pas d'autre référence).
 
 ## Décisions
 
