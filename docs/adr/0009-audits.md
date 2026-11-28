@@ -10,7 +10,7 @@
 - **Points de contrôle provisoires** : cinq pour « Contrôle d'efficacité et suivi » (formulations de l'équipe, non issues du référentiel), un point générique pour les autres engagements. À valider avec la direction qualité.
 - **Tâche pour le centre** : stockée sur le constat (libellé, échéance libre). Elle deviendra une `Action` au lot 7.
 - **Rapport** : un document du centre déjà déposé est rattaché à l'audit et passe au type « Rapport ». Le dépôt direct de rapport avec le chemin de stockage `/rapports/{auditId}` n'est pas fait.
-- **Parcours de certification** : pour un audit *programmé*, l'ouverture met « Audit sur site » en cours, la clôture le met à fait, le rattachement du rapport met « Rapport » à fait. Si l'enchaînement du parcours l'interdit, rien n'est changé (le siège garde la main).
+- **Parcours de certification** : pour un audit _programmé_, l'ouverture met « Audit sur site » en cours, la clôture le met à fait, le rattachement du rapport met « Rapport » à fait. Si l'enchaînement du parcours l'interdit, rien n'est changé (le siège garde la main).
 
 ## Limites
 
