@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { mfaManquante, mfaObligatoire } from '@/lib/auth/mfa-regle';
 import { sessionBrute } from '@/lib/auth/session';
@@ -33,7 +34,7 @@ export default async function PageSecurite() {
           ) : (
             <DesactivationMfa />
           )}
-          <a href="/">Retour à l’application</a>
+          <Link href="/">Retour à l’application</Link>
         </>
       ) : (
         <ActivationMfa />

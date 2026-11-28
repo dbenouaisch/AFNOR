@@ -116,6 +116,12 @@ export const MATRICE: Matrice = {
   NOTE_PRIVEE_ECRIRE: { CONTROLEUR: SIENNES },
   EQUIPE_LIRE: { GERANT: CENTRE, RESPONSABLE: aValider(CENTRE) },
   EQUIPE_ECRIRE: { GERANT: CENTRE },
+  // Question 21 du SPEC : qui renseigne les étapes ? Hypothèse : la qualité du siège et l'administrateur.
+  PARCOURS_ECRIRE: {
+    SIEGE_QUALITE: aValider(RESEAU),
+    REFERENT_QUALITE: aValider(RESEAU),
+    ADMIN: aValider(RESEAU),
+  },
   ADMINISTRATION_ECRIRE: { ADMIN: RESEAU },
   JOURNAL_OUVERTURES_LIRE: {
     GERANT: CENTRE,

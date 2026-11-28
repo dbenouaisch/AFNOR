@@ -51,24 +51,25 @@ model Region {
 }
 
 model Centre {
-  id           String        @id @default(uuid(7)) @db.Uuid
+  id           String          @id @default(uuid(7)) @db.Uuid
   nom          String
   ville        String
   departement  String
   type         CentreType
-  actif        Boolean       @default(true)
-  societeId    String        @db.Uuid
-  societe      Societe       @relation(fields: [societeId], references: [id])
-  regionId     String        @db.Uuid
-  region       Region        @relation(fields: [regionId], references: [id])
+  actif        Boolean         @default(true)
+  societeId    String          @db.Uuid
+  societe      Societe         @relation(fields: [societeId], references: [id])
+  regionId     String          @db.Uuid
+  region       Region          @relation(fields: [regionId], references: [id])
   affectations Affectation[]
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   documents    Document[]
   mesures      Mesure[]
   evaluations  Evaluation[]
   scores       Score[]
   imports      Import[]
+  parcours     EtapeParcours[]
   dossiers     Dossier[]
 
   @@unique([societeId, nom])
@@ -515,4 +516,32 @@ model TacheNocturne {
 
   @@unique([nom, jour])
   @@index([statut, apresLe])
+}
+
+enum EtapeCertification {
+  AUTO_EVALUATION
+  RECEVABILITE
+  AUDIT_SUR_SITE
+  RAPPORT
+  CERTIFICAT
+  AUDITS_SUIVI
+}
+
+enum StatutEtape {
+  FAIT
+  EN_COURS
+  A_VENIR
+}
+
+// Parcours de certification d'un centre (SPEC 4.8). Une ligne par étape renseignée ; l'absence de ligne = à venir.
+model EtapeParcours {
+  centreId  String             @db.Uuid
+  centre    Centre             @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  etape     EtapeCertification
+  statut    StatutEtape
+  // Date de réalisation (étape faite) ou prévue (étape en cours).
+  date      DateTime?          @db.Date
+  updatedAt DateTime           @updatedAt
+
+  @@id([centreId, etape])
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chiffrer, dechiffrer } from './chiffrement';
 import { creerJeton, lireJeton } from './jeton';
 import { creerJetonAttenteMfa, lireJetonAttenteMfa } from './jeton-mfa';
@@ -74,6 +74,16 @@ describe('jeton d’attente du second facteur', () => {
 });
 
 describe('obligation du double facteur', () => {
+  // Le .env de développement peut contenir MFA_OBLIGATOIRE=0 : le test ne doit pas en dépendre.
+  beforeEach(() => vi.stubEnv('MFA_OBLIGATOIRE', ''));
+  afterEach(() => vi.unstubAllEnvs());
+  it('peut être levée en développement, jamais en production', () => {
+    vi.stubEnv('MFA_OBLIGATOIRE', '0');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(mfaObligatoire('ADMIN')).toBe(false);
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(mfaObligatoire('ADMIN')).toBe(true);
+  });
   it('concerne l’administrateur et le siège qualité seulement', () => {
     expect(mfaObligatoire('ADMIN')).toBe(true);
     expect(mfaObligatoire('SIEGE_QUALITE')).toBe(true);

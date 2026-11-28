@@ -55,6 +55,7 @@ L = lecture · É = écriture · — = aucun accès · (c) = limité à ses cent
 | Notes « Partagée avec le centre » | L (c) | L (c) | — | L | L | É | — | L |
 | Notes « Privée qualité » | — | — | — | L | L | É (les siennes) + L | — | L |
 | Équipe et invitations (13) | É (c) | L (c) [?] | — | — | — | — | — | — |
+| Faire avancer le parcours de certification (4) | — | — | — | É [?] | É [?] | — | — | É [?] |
 | Utilisateurs siège, référentiel, seuils | — | — | — | — | — | — | — | É |
 | Journal des ouvertures de ses fichiers | L (c) | L (c) | — | L | L | L | — | L |
 
@@ -581,7 +582,7 @@ Besoins non définis : fournisseur d'e-mail, plages horaires, regroupement en r�
 18. **Action, tâche, « à rattraper »** : même objet vu de deux côtés ? Une action sur 11 patients est-elle une tâche ou 11 ? Qui peut en créer, réassigner, clôturer ?
 19. **Cycle de vie des alertes** : clôture, retour en arrière, doublons, interaction avec « score suspendu » ; la relance technique est-elle un niveau de l'échelle ou une famille distincte (le prototype utilise les deux) ?
 20. **Dropbox** : type de compte, quotas, région, jetons applicatifs, limites de débit, comportement en cas de panne (mode dégradé), sauvegarde de Dropbox lui-même.
-21. **Parcours de certification** : qui renseigne les étapes et d'où viennent les dates ? Lien avec AFNOR (recevabilité, rapport) ?
+21. **Parcours de certification** : qui renseigne les étapes et d'où viennent les dates ? Lien avec AFNOR (recevabilité, rapport) ? *Hypothèse mise en œuvre au lot 10 (à valider) : le siège qualité, le référent et l'administrateur renseignent les étapes et leurs dates à la main, dans l'ordre ; aucun lien automatique avec l'AFNOR.*
 22. **Référentiel** : **résolu en partie le 28/11/2026** — le texte officiel (NF 518 r6) est intégré, avec versions du référentiel. Reste : saisir détail et preuves, relier les règles Cosium/Wizzville aux engagements officiels (les 12 règles du prototype visaient les 9 engagements reconstitués), et la grille d'audit complète.
 23. **Échantillonnage** : définition d'un « appareillage récent », tirage stocké et rejouable, dossiers signalés en plus, règle identique franchises et succursales ?
 24. **Succursales** : ont-elles des utilisateurs avec les mêmes rôles ? Le directeur régional peut-il agir ou seulement lire ? Les seuils diffèrent-ils (le cockpit montre deux séries) ? **Décision du client (28/11/2026) : directeur régional en lecture seule dans le périmètre de sa région** (implémenté : succursales de sa région).

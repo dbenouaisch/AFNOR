@@ -15,6 +15,7 @@ import { LIBELLES_STATUT, seuilsDepuisParametres } from '@/lib/referentiel/barem
 import { syntheseCentre } from '@/lib/scores/lecture';
 import { dateFr, libelleSources } from '@/lib/scores/libelles';
 import styles from '../../coquille.module.css';
+import { ParcoursCertification } from './parcours-certification';
 
 export const metadata = { title: 'Centre · Idéal Audition Qualité' };
 
@@ -46,6 +47,10 @@ export default async function PageCentre({ params }: { params: Promise<{ id: str
       <p>
         <Link href={`/centres/${centre.id}/documents`}>Preuves et documents</Link>
       </p>
+      <ParcoursCertification
+        acteur={acteur}
+        centre={{ id: centre.id, regionId: centre.regionId, type: centre.type }}
+      />
       {!voirScore ? (
         <p className={styles.note}>
           Votre vue est limitée aux tâches qui vous sont assignées. Elles arrivent avec une
