@@ -21,6 +21,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "evaluer": "tsx scripts/evaluer.ts",
+    "alertes": "tsx scripts/alertes.ts",
     "worker": "tsx src/worker/index.ts",
     "charge": "tsx scripts/charge.ts",
     "mfa:reinitialiser": "tsx scripts/reinitialiser-mfa.ts",
