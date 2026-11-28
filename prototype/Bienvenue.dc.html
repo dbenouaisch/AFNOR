@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bienvenue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2,h3{font-family:'Dosis',sans-serif;letter-spacing:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 16px; line-height: 1.55">
+
+<div style="background: #30395C; padding: 0 32px; min-height: 56px; display: flex; align-items: center">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+</div>
+
+<main style="box-sizing: border-box; padding: 40px 32px 56px; display: flex; flex-direction: column; gap: 32px; max-width: 1040px; margin: 0 auto">
+
+<header style="display: flex; flex-direction: column; gap: 12px; max-width: 720px">
+<h1 style="margin: 0; font-size: 44px; font-weight: 600; line-height: 1.08">Bienvenue, [PRÉNOM]. Ravi de vous accueillir.</h1>
+<span style="font-size: 18px; color: #3B495B">Cet espace vous aide à préparer la certification NF Service Audioprothésiste, pas à pas. Il est là pour vous simplifier la vie, pas pour vous surveiller.</span>
+</header>
+
+<section aria-label="Pour démarrer" style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<div style="flex: 1 1 280px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; padding: 2px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFF1E6; color: #8A3300">{{ s.time }}</span>
+<h2 style="margin: 0; font-size: 24px; font-weight: 600; line-height: 1.15">{{ s.title }}</h2>
+<span style="color: #3B495B">{{ s.text }}</span>
+<a href="{{ s.href }}" style="margin-top: auto; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-weight: 600">{{ s.cta }}</a>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #E4E7F3; border-radius: 14px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 20px 40px">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Ce que vous pouvez attendre de nous</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: #30395C">
+<li>Des tâches courtes, avec le temps estimé.</li>
+<li>Des informations déjà remplies quand on les connaît.</li>
+<li>Un référent qualité qui répond sous 24 heures.</li>
+</ul>
+</div>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Ce que nous ne faisons jamais</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: #30395C">
+<li>Afficher le nom d'un patient.</li>
+<li>Montrer vos fichiers à un autre centre.</li>
+<li>Vous classer ni vous comparer aux autres centres : vous ne voyez que votre progression.</li>
+</ul>
+</div>
+</section>
+
+<footer style="font-size: 13px; color: #5B6A7E">Maquette. Textes d'exemple à valider avec la direction qualité.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const steps = [
+{ time: '2 minutes', title: 'Découvrez vos 9 engagements', text: 'Un tour rapide de ce que la norme attend de votre centre, en mots simples.', cta: 'Faire le tour', href: 'Vue-centre.dc.html' },
+{ time: '3 minutes', title: 'Faites votre première tâche', text: 'On a choisi la plus facile pour vous. Les informations connues sont déjà remplies.', cta: 'Commencer', href: 'Tache.dc.html' },
+{ time: '2 minutes', title: 'Invitez votre équipe', text: 'Chacun voit uniquement ce qui le concerne. Vous gardez la main sur les accès.', cta: 'Inviter', href: 'Equipe-acces.dc.html' }
+];
+return { steps };
+}
+}
+</script>
+</body>
+</html>

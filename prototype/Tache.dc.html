@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tâche à remplir</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button,input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+.pick:focus-within{outline:2px solid #FF6701;outline-offset:2px}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible{outline:2px solid #FF6701;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 15px; line-height: 1.5">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<a href="Vue-centre.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 600">Retour à mon centre</a>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1200px; margin: 0 auto">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="color: #5B6A7E; font-size: 14px">Contrôle d'efficacité et suivi · dossier P-19876</span>
+<h1 style="margin: 0; font-size: 32px; font-weight: 600; line-height: 1.1">Le contrôle à 6 mois de votre patient</h1>
+<span style="color: #3B495B">Environ 3 minutes. Vous pouvez vous arrêter à tout moment, tout est enregistré.</span>
+</div>
+<span style="display: flex; align-items: center; gap: 8px; color: #5B6A7E; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1E7A4C"></span>Enregistré à 10:42</span>
+</header>
+
+<ol aria-label="Étapes" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+<li style="flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: {{ s.bg }}; border: 1px solid {{ s.border }}">
+<span style="flex: 0 0 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; background: {{ s.dotBg }}; color: {{ s.dotFg }}">{{ s.n }}</span>
+<span style="font-weight: 600">{{ s.label }}</span>
+</li>
+</sc-for>
+</ol>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<form style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="background: #F1F2F6; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600">Ce que nous savons déjà, rien à saisir</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 28px; color: #3B495B">
+<span>Appareil délivré le 12/05/2026 <span style="color: #5B6A7E">(Cosium)</span></span>
+<span>Contrôle à 3 mois fait le 14/08 <span style="color: #5B6A7E">(Wizzville)</span></span>
+</div>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0; font-weight: 600; font-size: 17px; margin-bottom: 8px">La séance de contrôle à 6 mois a-t-elle eu lieu ?</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label for="ctl-oui" style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 16px; border: 2px solid #30395C; border-radius: 10px; background: #E4E7F3; cursor: pointer"><input id="ctl-oui" type="radio" name="ctl" checked style="width: 20px; height: 20px; accent-color: #30395C">Oui, elle a eu lieu</label>
+<label for="ctl-non" style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; cursor: pointer"><input id="ctl-non" type="radio" name="ctl" style="width: 20px; height: 20px; accent-color: #30395C">Pas encore, je la programme</label>
+</div>
+</fieldset>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="date" style="font-weight: 600">Date de la séance</label>
+<input id="date" type="text" value="12/11/2026" style="box-sizing: border-box; min-height: 52px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 10px; font-size: 16px; color: #30395C; background: #FFFFFF">
+</div>
+<div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="evol" style="font-weight: 600">Évolution de l'audition</label>
+<select id="evol" style="box-sizing: border-box; min-height: 52px; padding: 0 12px; border: 1px solid #8D96AD; border-radius: 10px; font-size: 16px; color: #30395C; background: #FFFFFF">
+<option>Stable</option><option>Légère évolution</option><option>À orienter vers un médecin</option>
+</select>
+</div>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0; font-weight: 600; font-size: 17px; margin-bottom: 8px">Comment votre patient vit-il son appareillage ?</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<label for="sat0" style="flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; text-align: center; cursor: pointer"><input id="sat0" type="radio" name="sat" style="width: 18px; height: 18px; accent-color: #30395C">Très satisfait</label>
+<label for="sat1" style="flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 0 10px; border: 2px solid #30395C; border-radius: 10px; background: #E4E7F3; text-align: center; cursor: pointer"><input id="sat1" type="radio" name="sat" checked style="width: 18px; height: 18px; accent-color: #30395C">Satisfait</label>
+<label for="sat2" style="flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; text-align: center; cursor: pointer"><input id="sat2" type="radio" name="sat" style="width: 18px; height: 18px; accent-color: #30395C">Mitigé</label>
+<label for="sat3" style="flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; text-align: center; cursor: pointer"><input id="sat3" type="radio" name="sat" style="width: 18px; height: 18px; accent-color: #30395C">Peu satisfait</label>
+<label for="sat4" style="flex: 1 1 120px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 0 10px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; text-align: center; cursor: pointer"><input id="sat4" type="radio" name="sat" style="width: 18px; height: 18px; accent-color: #30395C">Pas satisfait</label>
+</div>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="obs" style="font-weight: 600">Un mot sur la séance</label>
+<textarea id="obs" rows="4" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #8D96AD; border-radius: 10px; font-size: 16px; color: #30395C; background: #FFFFFF; resize: vertical">Patient à l'aise au quotidien. Léger réglage des aigus pour les environnements bruyants.</textarea>
+<span style="font-size: 13px; color: #5B6A7E">Pas de nom de patient ni de résultat d'audiogramme ici, on les garde dans Wizzville.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-weight: 600; font-size: 17px">Joindre une preuve <span style="font-weight: 400; color: #5B6A7E; font-size: 14px">(facultatif)</span></span>
+<input id="preuve" class="hid" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv" onChange="{{ onFile }}">
+<div onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="background: {{ dz.bg }}; border: 2px dashed {{ dz.border }}; border-radius: 10px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">{{ dz.title }}</span>
+<span style="font-size: 13px; color: #3B495B">PDF, image, Word, Excel ou CSV. 25 Mo maximum. Pas de nom de patient.</span>
+</div>
+<label for="preuve" class="pick" style="box-sizing: border-box; min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; border: 1px solid #30395C; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 15px; font-weight: 600; cursor: pointer">Choisir des fichiers</label>
+</div>
+<div aria-live="polite" style="min-height: 20px; font-size: 14px; font-weight: 600; color: #8A3300">{{ msg }}</div>
+<sc-for list="{{ proofs }}" as="p" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid #DADDE8; border-radius: 10px; background: #F1F2F6">
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ p.file }}</span><span style="font-size: 12px; color: #5B6A7E">{{ p.size }} · visible par votre centre seulement</span></span>
+<span style="display: flex; gap: 8px; flex: 0 0 auto">
+<button type="button" onClick="{{ p.download }}" aria-label="Télécharger {{ p.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; cursor: pointer">Télécharger</button>
+<button type="button" onClick="{{ p.remove }}" aria-label="Retirer {{ p.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #8A3300; font-size: 14px; cursor: pointer">Retirer</button>
+</span>
+</div>
+</sc-for>
+</div>
+
+<label for="ok" style="display: flex; align-items: flex-start; gap: 12px"><input id="ok" type="checkbox" checked style="width: 22px; height: 22px; margin-top: 1px; accent-color: #30395C">Je confirme que cette note ne contient aucun nom de patient.</label>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; border-top: 1px solid #DADDE8; padding-top: 20px">
+<button type="submit" style="flex: 1 1 220px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Valider cette séance</button>
+<button type="button" style="flex: 0 0 auto; min-height: 52px; padding: 0 22px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 16px; cursor: pointer">Continuer plus tard</button>
+</div>
+</form>
+
+<aside style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #E4E7F3; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Pourquoi on vous le demande</h2>
+<span style="color: #30395C">Après la délivrance, l'efficacité de l'appareillage est contrôlée aux 3e, 6e et 12e mois. À six mois, on regarde aussi l'évolution de l'audition et la satisfaction du patient.</span>
+<span style="font-size: 13px; color: #3B495B">Libellé reconstitué à partir de la norme ISO 21388. À confirmer avec le référentiel NF518.</span>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Besoin d'aide ?</h2>
+<span style="color: #3B495B">[NOM DU RÉFÉRENT] vous répond sous 24 heures.</span>
+<button type="button" style="min-height: 48px; border: 1px solid #30395C; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 15px; font-weight: 600; cursor: pointer">Poser une question</button>
+</section>
+</aside>
+
+</div>
+<footer style="font-size: 13px; color: #5B6A7E">Maquette. Les informations en gris viennent des exports Cosium et Wizzville.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { proofs: [], dragging: false, msg: '' };
+}
+fmtSize(n) {
+if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' Ko';
+return (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+}
+addFiles(list) {
+const allowed = ['pdf', 'png', 'jpg', 'jpeg', 'docx', 'xlsx', 'csv'];
+const added = [], rejected = [];
+Array.from(list || []).forEach((file) => {
+const ext = (file.name.split('.').pop() || '').toLowerCase();
+if (!allowed.includes(ext)) { rejected.push(file.name + ' : format non accepté'); return; }
+if (file.size > 25 * 1024 * 1024) { rejected.push(file.name + ' : plus de 25 Mo'); return; }
+added.push({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), file: file.name, size: this.fmtSize(file.size), raw: file });
+});
+this.setState({ proofs: this.state.proofs.concat(added), dragging: false, msg: rejected.length ? 'Refusé : ' + rejected.join(' ; ') : '' });
+}
+download(p) {
+const url = URL.createObjectURL(p.raw);
+const a = document.createElement('a');
+a.href = url;
+a.download = p.file;
+a.click();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+renderVals() {
+const st = ['Dossier', 'Séance', 'Ressenti', 'Validation'];
+const steps = st.map((l, i) => {
+const done = i < 1, cur = i === 1;
+return { n: done ? '✓' : String(i + 1), label: l,
+bg: cur ? '#FFF1E6' : '#FFFFFF', border: cur ? '#FF6701' : '#DADDE8',
+dotBg: done ? '#1E7A4C' : (cur ? '#FF6701' : '#E6E8F0'), dotFg: done ? '#FFFFFF' : (cur ? '#1B2140' : '#5B6A7E') };
+});
+const lb = ['Très satisfait', 'Satisfait', 'Mitigé', 'Peu satisfait', 'Pas satisfait'];
+const sats = lb.map((l, i) => ({ id: 'sat' + i, label: l, border: i === 1 ? '2px solid #30395C' : '1px solid #8D96AD', bg: i === 1 ? '#E4E7F3' : '#FFFFFF' }));
+const s = this.state;
+const proofs = s.proofs.map((p) => Object.assign({}, p, {
+download: () => this.download(p),
+remove: () => this.setState({ proofs: this.state.proofs.filter((x) => x.id !== p.id) })
+}));
+return {
+steps, sats, proofs, msg: s.msg,
+dz: s.dragging
+? { bg: '#FFF1E6', border: '#FF6701', title: 'Relâchez pour joindre vos fichiers' }
+: { bg: '#FFFFFF', border: '#8D96AD', title: 'Glissez vos fichiers ici' },
+onDragOver: (e) => { e.preventDefault(); if (!s.dragging) this.setState({ dragging: true }); },
+onDragLeave: () => this.setState({ dragging: false }),
+onDrop: (e) => { e.preventDefault(); this.addFiles(e.dataTransfer && e.dataTransfer.files); },
+onFile: (e) => { this.addFiles(e.target.files); e.target.value = ''; }
+};
+}
+}
+</script>
+</body>
+</html>

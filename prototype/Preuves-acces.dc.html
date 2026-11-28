@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Preuves et accès</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button,input,select{font-family:inherit}
+.pick:focus-within{outline:2px solid #FF6701;outline-offset:2px}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible{outline:2px solid #FF6701;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 14px; line-height: 1.45">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<div style="display: flex; align-items: center; gap: 12px"><span style="padding: 2px 10px; border-radius: 999px; background: #46507F; font-size: 12px">Franchisé</span><span>[PRÉNOM NOM] · Saint-Étienne Centre</span></div>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1440px; margin: 0 auto">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Preuves et accès</h1>
+<span style="color: #5B6A7E">Chaque fichier indique clairement qui peut le voir.</span>
+</div>
+<label for="fichier" class="pick" style="box-sizing: border-box; min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Déposer un fichier</label>
+</header>
+
+<input id="fichier" class="hid" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv" onChange="{{ onFile }}">
+
+<section aria-label="Déposer des fichiers" onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="background: {{ dz.bg }}; border: 2px dashed {{ dz.border }}; border-radius: 12px; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'Dosis', sans-serif; font-size: 20px; font-weight: 600">{{ dz.title }}</span>
+<span style="color: #3B495B">PDF, images, Word, Excel ou CSV. 25 Mo maximum par fichier. Aucun nom de patient dans les fichiers.</span>
+</div>
+<div style="flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="vis" style="font-size: 13px; font-weight: 600">Qui pourra le voir</label>
+<select id="vis" value="{{ vis }}" onChange="{{ onVis }}" style="box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid #8D96AD; border-radius: 7px; font-size: 15px; color: #30395C; background: #FFFFFF">
+<option value="Centre seulement">Mon centre seulement</option>
+<option value="Envoyé au siège">Envoyer au siège</option>
+</select>
+</div>
+<label for="fichier" class="pick" style="box-sizing: border-box; min-height: 48px; margin-top: 21px; padding: 0 20px; display: inline-flex; align-items: center; border: 1px solid #30395C; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 15px; font-weight: 600; cursor: pointer">Choisir des fichiers</label>
+</div>
+<div aria-live="polite" style="flex: 1 1 100%; min-height: 20px; font-weight: 600; color: {{ msgColor }}">{{ msg }}</div>
+</section>
+
+<section aria-label="Niveaux de visibilité" style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{ levels }}" as="l" hint-placeholder-count="3">
+<div style="flex: 1 1 280px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+<span style="align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ l.bg }}; color: {{ l.fg }}">{{ l.name }}</span>
+<span style="font-weight: 600">{{ l.who }}</span>
+<span style="color: #3B495B">{{ l.what }}</span>
+</div>
+</sc-for>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Fichiers du centre</h2>
+<div style="overflow-x: auto">
+<div style="min-width: 820px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 150px 100px 120px 190px; gap: 16px; padding: 0 4px 10px; border-bottom: 1px solid #DADDE8; font-family: 'Dosis', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6A7E">
+<span>Fichier</span><span>Visible par</span><span>Déposé le</span><span>Statut</span><span>Actions</span>
+</div>
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 150px 100px 120px 190px; gap: 16px; padding: 12px 4px; border-bottom: 1px solid #E6E8F0; align-items: center; background: {{ f.rowBg }}">
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ f.name }}</span><span style="font-size: 12px; color: #5B6A7E">{{ f.file }} · {{ f.size }}</span></span>
+<span><span style="padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ f.bg }}; color: {{ f.fg }}">{{ f.vis }}</span></span>
+<span style="font-size: 13px">{{ f.date }}</span>
+<span style="font-size: 13px; color: {{ f.color }}">{{ f.status }}</span>
+<span style="display: flex; gap: 8px">
+<button type="button" onClick="{{ f.view }}" aria-label="Voir {{ f.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #30395C; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; font-weight: 600; cursor: pointer">Voir</button>
+<button type="button" onClick="{{ f.download }}" aria-label="Télécharger {{ f.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; cursor: pointer">Télécharger</button>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section aria-label="Aperçu du fichier" style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Aperçu</h2>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">{{ sel.name }}</span>
+<span style="font-size: 12px; color: #5B6A7E">{{ sel.file }} · {{ sel.size }} · déposé le {{ sel.date }}</span>
+</div>
+<div style="box-sizing: border-box; background: #E6E8F0; border-radius: 10px; padding: 16px; display: flex; justify-content: center">
+<sc-if value="{{ sel.showImg }}" hint-placeholder-val="{{ false }}">
+<img src="{{ sel.url }}" alt="Aperçu de {{ sel.file }}" style="max-width: 100%; max-height: 360px; border-radius: 4px; background: #FFFFFF">
+</sc-if>
+<sc-if value="{{ sel.showSheet }}" hint-placeholder-val="{{ true }}">
+<div aria-label="Aperçu simulé du document" role="img" style="box-sizing: border-box; width: 100%; max-width: 280px; aspect-ratio: 210 / 297; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 4px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 14px; width: 55%; background: #30395C; border-radius: 2px"></div>
+<div style="height: 8px; width: 100%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 8px; width: 92%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 8px; width: 96%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 8px; width: 70%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 56px; width: 100%; background: #F1F2F6; border-radius: 2px; margin: 6px 0"></div>
+<div style="height: 8px; width: 100%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 8px; width: 88%; background: #D5D9E6; border-radius: 2px"></div>
+<div style="height: 8px; width: 94%; background: #D5D9E6; border-radius: 2px"></div>
+</div>
+</sc-if>
+</div>
+<span style="font-size: 12px; color: #5B6A7E">{{ sel.note }}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ sel.download }}" style="flex: 1 1 140px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Télécharger</button>
+<button type="button" onClick="{{ closePreview }}" style="flex: 0 0 auto; min-height: 48px; padding: 0 18px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 15px; cursor: pointer">Fermer</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}">
+<span style="color: #3B495B">Choisissez « Voir » sur un fichier pour l’afficher ici, sans le télécharger.</span>
+</sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Accès du siège à vos fichiers</h2>
+<span style="font-size: 12px; color: #5B6A7E">Règle du réseau : le siège voit les fichiers envoyés, et tous les fichiers pendant un audit.</span>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Accès du siège</legend>
+<label for="a1" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #E4E7F3"><input id="a1" type="checkbox" checked disabled style="width: 18px; height: 18px; margin-top: 2px; accent-color: #30395C"><span><span style="font-weight: 600">Les fichiers que vous envoyez</span><br><span style="color: #3B495B">Le siège les voit dès que vous utilisez le bouton « Envoyer au siège ».</span></span></label>
+<label for="a2" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #E4E7F3"><input id="a2" type="checkbox" checked disabled style="width: 18px; height: 18px; margin-top: 2px; accent-color: #30395C"><span><span style="font-weight: 600">Tous vos fichiers pendant un audit</span><br><span style="color: #3B495B">Le contrôleur y a accès du début à la fin de l'audit, puis l'accès se referme tout seul.</span></span></label>
+</fieldset>
+<span style="color: #3B495B">Vous êtes prévenu quand l'accès s'ouvre et quand il se ferme. Chaque ouverture apparaît dans le journal ci-dessous.</span>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Journal des ouvertures</h2>
+<sc-for list="{{ log }}" as="g" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid #E6E8F0">
+<span><span style="font-weight: 600">{{ g.who }}</span> a ouvert {{ g.what }}</span>
+<span style="font-size: 12px; color: #5B6A7E">{{ g.when }}</span>
+</div>
+</sc-for>
+</section>
+
+</div>
+</div>
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Le dépôt, l'aperçu et le téléchargement fonctionnent dans cette maquette, mais les fichiers ne quittent pas votre navigateur. En production, ils passent par le serveur, qui vérifie les droits, puis sont rangés dans le dossier du centre sur Dropbox. La confidentialité doit être appliquée côté serveur : connexion, rôles par centre et stockage cloisonné. Aucun fichier ne doit contenir de nom de patient.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+files: [
+{ id: 'd1', name: 'Diplômes d’État des audioprothésistes', file: 'diplomes-2026.pdf', size: '412 Ko', ext: 'pdf', vis: 'Centre seulement', date: '02/11/2026', status: 'Validé' },
+{ id: 'd2', name: 'Attestations de formation continue (10 h par an)', file: 'formation-2026.pdf', size: '238 Ko', ext: 'pdf', vis: 'Envoyé au siège', date: '24/11/2026', status: 'À valider' },
+{ id: 'd3', name: 'Certificat d’étalonnage de l’audiomètre', file: 'etalonnage-2024.pdf', size: '156 Ko', ext: 'pdf', vis: 'Centre seulement', date: '12/03/2025', status: 'À renouveler' },
+{ id: 'd4', name: 'Mesure du bruit de fond de la salle d’adaptation', file: 'bruit-de-fond.pdf', size: '1,2 Mo', ext: 'pdf', vis: 'Centre seulement', date: '10/11/2026', status: 'Brouillon' },
+{ id: 'd5', name: 'Procédure du service après-vente', file: 'procedure-sav.pdf', size: '684 Ko', ext: 'pdf', vis: 'Envoyé au siège', date: '09/11/2026', status: 'Validé' },
+{ id: 'd6', name: 'Résultats de l’enquête de satisfaction', file: 'enquete-t3.pdf', size: '320 Ko', ext: 'pdf', vis: 'Envoyé au siège', date: '15/10/2026', status: 'Validé' }
+],
+selected: 'd2', dragging: false, vis: 'Centre seulement', msg: '', msgKind: 'ok'
+};
+}
+fmtSize(n) {
+if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' Ko';
+return (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+}
+addFiles(list) {
+const allowed = ['pdf', 'png', 'jpg', 'jpeg', 'docx', 'xlsx', 'csv'];
+const d = new Date();
+const today = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+const added = [], rejected = [];
+Array.from(list || []).forEach((file) => {
+const ext = (file.name.split('.').pop() || '').toLowerCase();
+if (!allowed.includes(ext)) { rejected.push(file.name + ' : format non accepté'); return; }
+if (file.size > 25 * 1024 * 1024) { rejected.push(file.name + ' : plus de 25 Mo'); return; }
+const isImg = ['png', 'jpg', 'jpeg'].includes(ext);
+added.push({ id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), name: file.name.replace(/\.[^.]+$/, ''), file: file.name, size: this.fmtSize(file.size), ext, vis: this.state.vis, date: today, status: 'Envoi en cours', raw: file, url: isImg ? URL.createObjectURL(file) : null });
+});
+if (added.length) {
+this.setState({ files: added.concat(this.state.files), selected: added[0].id, dragging: false, msg: added.length + (added.length > 1 ? ' fichiers déposés.' : ' fichier déposé.') + (rejected.length ? ' Refusé : ' + rejected.join(' ; ') : ''), msgKind: rejected.length ? 'warn' : 'ok' });
+setTimeout(() => {
+const ids = added.map((a) => a.id);
+this.setState({ files: this.state.files.map((f) => ids.includes(f.id) ? Object.assign({}, f, { status: 'Reçu' }) : f) });
+}, 1400);
+} else {
+this.setState({ dragging: false, msg: rejected.length ? 'Refusé : ' + rejected.join(' ; ') : '', msgKind: 'warn' });
+}
+}
+download(f) {
+const blob = f.raw ? f.raw : new Blob(['Maquette : fichier d’exemple « ' + f.file + ' ».'], { type: 'text/plain' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = f.raw ? f.file : f.file + '.txt';
+a.click();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+renderVals() {
+const s = this.state;
+const visStyle = (v) => v === 'Envoyé au siège' ? { bg: '#30395C', fg: '#FFFFFF' } : { bg: '#E4E7F3', fg: '#30395C' };
+const stColor = { 'Validé': '#1E7A4C', 'Reçu': '#1E7A4C', 'À valider': '#8A5A00', 'Envoi en cours': '#8A5A00', 'À renouveler': '#8A3300', 'Brouillon': '#5B6A7E' };
+const files = s.files.map((f) => {
+const v = visStyle(f.vis);
+return Object.assign({}, f, {
+bg: v.bg, fg: v.fg, color: stColor[f.status] || '#5B6A7E',
+rowBg: f.id === s.selected ? '#F1F2F6' : '#FFFFFF',
+view: () => this.setState({ selected: f.id }),
+download: () => this.download(f)
+});
+});
+const cur = files.find((f) => f.id === s.selected);
+const sel = cur ? Object.assign({}, cur, {
+showImg: !!cur.url,
+showSheet: !cur.url,
+note: cur.url ? 'Aperçu de l’image déposée.' : 'Aperçu simulé. En production, le PDF s’affiche ici directement, sans téléchargement.'
+}) : { download: () => {} };
+const levels = [
+{ name: 'Centre', who: 'Responsable du centre et son équipe', what: 'Brouillons, preuves déposées et commentaires. Personne d’autre ne les voit tant qu’ils ne sont pas envoyés, sauf pendant un audit.', bg: '#E4E7F3', fg: '#30395C' },
+{ name: 'Réseau qualité', who: 'Siège qualité et auditeurs', what: 'Preuves envoyées au siège et notes partagées. Pendant un audit, le contrôleur voit tous les fichiers du centre. Le directeur régional voit les succursales de sa région.', bg: '#30395C', fg: '#FFFFFF' },
+{ name: 'Privé qualité', who: 'Équipe qualité seule', what: 'Notes privées du contrôleur. Jamais visibles du centre.', bg: '#FFE6D6', fg: '#8A3300' }
+];
+const log = [
+{ who: '[Référent qualité]', what: 'Devis d’étalonnage', when: '25/11/2026 à 09:14 · fichier envoyé au siège' },
+{ who: '[Assistante du centre]', what: 'Attestation de formation', when: '24/11/2026 à 16:02 · espace centre' },
+{ who: '[Contrôleur]', what: 'Affichage obligatoire', when: '15/12/2026 à 10:05 · pendant l’audit' }
+];
+return {
+levels, files, log, sel, hasSel: !!cur, noSel: !cur, vis: s.vis,
+dz: s.dragging
+? { bg: '#FFF1E6', border: '#FF6701', title: 'Relâchez pour déposer vos fichiers' }
+: { bg: '#FFFFFF', border: '#8D96AD', title: 'Glissez vos fichiers ici' },
+msg: s.msg, msgColor: s.msgKind === 'warn' ? '#8A3300' : '#1E7A4C',
+onDragOver: (e) => { e.preventDefault(); if (!s.dragging) this.setState({ dragging: true }); },
+onDragLeave: () => this.setState({ dragging: false }),
+onDrop: (e) => { e.preventDefault(); this.addFiles(e.dataTransfer && e.dataTransfer.files); },
+onFile: (e) => { this.addFiles(e.target.files); e.target.value = ''; },
+onVis: (e) => this.setState({ vis: e.target.value }),
+closePreview: () => this.setState({ selected: null })
+};
+}
+}
+</script>
+</body>
+</html>

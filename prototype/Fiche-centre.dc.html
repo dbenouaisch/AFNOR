@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche centre NF518</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 14px; line-height: 1.45">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B1D6">NF518</span>
+</div>
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 500">Retour au cockpit réseau</a>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1440px; margin: 0 auto">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<span style="color: #5B6A7E; font-size: 13px">Centres / Auvergne-Rhône-Alpes</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">Saint-Étienne Centre</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="padding: 2px 10px; border-radius: 999px; background: #E4E7F3; color: #30395C; font-size: 12px; font-weight: 500">Franchise</span>
+<span style="padding: 2px 10px; border-radius: 999px; background: #FBE4E1; color: #B3261E; font-size: 12px; font-weight: 500">Écart majeur</span>
+<span style="color: #5B6A7E">Gérant : [NOM DU GÉRANT] · 2 audioprothésistes · 1 assistante</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 14px 20px; display: flex; flex-direction: column; gap: 2px; min-width: 150px">
+<span style="color: #5B6A7E; font-size: 13px">Score de conformité</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 34px; font-weight: 500; color: #B3261E; line-height: 1.1">64 %</span>
+<span style="font-size: 13px; color: #B3261E">−4 pts vs octobre</span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 14px 20px; display: flex; flex-direction: column; gap: 2px; min-width: 150px">
+<span style="color: #5B6A7E; font-size: 13px">Prochain audit</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 34px; font-weight: 500; line-height: 1.1">15/12</span>
+<span style="font-size: 13px; color: #5B6A7E">Auditeur : [À DÉSIGNER]</span>
+</div>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0 0 10px; font-size: 18px; font-weight: 600">Engagements et preuves</h2>
+<sc-for list="{{ reqs }}" as="r" hint-placeholder-count="7">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 14px 0; border-top: 1px solid #E6E8F0; align-items: flex-start">
+<div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500">{{ r.label }}</span>
+<span style="color: #3B495B">{{ r.evidence }}</span>
+<span style="font-size: 12px; color: #5B6A7E">{{ r.source }}</span>
+</div>
+<div style="flex: 1 1 150px; min-width: 0; display: flex; align-items: center; gap: 10px; padding-top: 2px">
+<span style="flex: 1; height: 8px; background: #E6E8F0; border-radius: 3px; position: relative; display: block"><span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: {{ r.color }}; width: {{ r.w }}"></span><span style="position: absolute; left: 90%; top: -3px; bottom: -3px; width: 1px; background: #30395C"></span></span>
+<span style="font-family: 'Dosis', sans-serif; font-weight: 500; width: 48px; text-align: right; color: {{ r.color }}">{{ r.score }}</span>
+</div>
+<span style="flex: 0 0 96px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; text-align: center; box-sizing: border-box; background: {{ r.pillBg }}; color: {{ r.color }}">{{ r.status }}</span>
+</div>
+</sc-for>
+</section>
+
+<div style="flex: 2 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Plan d'actions</h2>
+<button style="min-height: 44px; padding: 0 16px; border: 1px solid #30395C; border-radius: 6px; background: #FFFFFF; color: #30395C; font-size: 14px; font-weight: 500; cursor: pointer">Ajouter une action</button>
+</div>
+<sc-for list="{{ actions }}" as="a" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #E6E8F0">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start">
+<span style="font-weight: 500">{{ a.title }}</span>
+<span style="flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: {{ a.bg }}; color: {{ a.fg }}">{{ a.status }}</span>
+</div>
+<span style="font-size: 13px; color: #5B6A7E">{{ a.owner }} · échéance {{ a.due }}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Dossiers à vérifier</h2>
+<span style="font-size: 13px; color: #5B6A7E">Identifiants pseudonymisés. Le nom du patient reste dans Cosium et Wizzville.</span>
+<div style="overflow-x: auto">
+<div style="min-width: 300px; display: flex; flex-direction: column">
+<sc-for list="{{ files }}" as="f" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #E6E8F0">
+<span style="font-family: 'Dosis', sans-serif; font-size: 13px">{{ f.id }}</span>
+<span style="flex: 1; min-width: 0">{{ f.issue }}</span>
+<span style="color: #5B6A7E; font-size: 13px">{{ f.src }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+</div>
+</div>
+
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Centre et chiffres donnés à titre d'exemple. Grille reconstituée à partir de la norme ISO 21388 et des engagements publics de la marque NF, à confirmer avec le référentiel AFNOR.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+renderVals() {
+const rq = [
+['Compétences et éthique', 'Diplômes à jour. Formation continue : 7 h sur 10 h pour 1 audioprothésiste.', 'Déclaratif · diplômes, formations', 86],
+['Tests audiométriques', 'Otoscopie tracée dans 17 dossiers sur 22. Audiométrie vocale absente dans 3.', 'Wizzville · otoscopie, audiométries', 78],
+['Choix et adaptation des aides', '100 % Santé proposé sur 17 devis sur 22. Mesure in vivo absente sur 6 réglages.', 'Wizzville · mesures · Cosium · devis', 60],
+['Locaux et équipements', 'Étalonnage à jour. Mesure du bruit de fond de la salle d\u2019adaptation à déposer.', 'Déclaratif · cabine, étalonnage', 70],
+['Information et conseil au patient', 'Notice et garantie remises dans 16 dossiers sur 22.', 'Cosium · devis, documents remis', 72],
+['Contrôle d\u2019efficacité et suivi', 'Aucune séance à 6 mois enregistrée pour 11 dossiers éligibles.', 'Wizzville · séances à 3, 6 et 12 mois', 45],
+['Lien avec le médecin prescripteur', 'Compte rendu d\u2019appareillage non envoyé dans 9 dossiers sur 22.', 'Cosium · ordonnance, compte rendu', 60],
+['Service après-vente et accessoires', 'Procédure SAV non déposée. 2 garanties non expliquées au dossier.', 'Déclaratif · Cosium · SAV', 56],
+['Qualité de service', '2 réclamations ouvertes depuis plus de 15 jours. Enquête de satisfaction non envoyée.', 'Cosium · enquêtes, réclamations', 53]
+];
+const reqs = rq.map(r => {
+const s = r[3];
+const bad = s < 70, warn = s >= 70 && s < 90;
+return { label: r[0], evidence: r[1], source: r[2], score: s + ' %', w: s + '%',
+color: bad ? '#B3261E' : (warn ? '#8A5A00' : '#1E7A4C'),
+pillBg: bad ? '#FBE4E1' : (warn ? '#FCF0D4' : '#E3F3EA'),
+status: bad ? 'Écart' : (warn ? 'Vigilance' : 'Conforme') };
+});
+const ac = [
+['Programmer les séances à 6 mois dans Wizzville', '[Audioprothésiste référent]', '12/12', 'En retard', '#FBE4E1', '#B3261E'],
+['Envoyer les comptes rendus aux médecins prescripteurs (9)', '[Assistante]', '10/12', 'En cours', '#FCF0D4', '#8A5A00'],
+['Clôturer les 2 réclamations ouvertes', '[Gérant]', '05/12', 'En retard', '#FBE4E1', '#B3261E'],
+['Déposer la procédure SAV du centre', '[Gérant]', '08/12', 'Ouverte', '#E4E7F3', '#30395C']
+];
+const actions = ac.map(a => ({ title: a[0], owner: a[1], due: a[2], status: a[3], bg: a[4], fg: a[5] }));
+const files = [
+{ id: 'P-19876', issue: 'Séance à 6 mois absente', src: 'Wizzville' },
+{ id: 'P-20533', issue: 'Compte rendu non envoyé au médecin', src: 'Cosium' },
+{ id: 'P-20102', issue: 'Mesure in vivo absente', src: 'Wizzville' },
+{ id: 'P-20418', issue: 'Offre 100 % Santé non tracée', src: 'Cosium' }
+];
+return { reqs, actions, files };
+}
+}
+</script>
+</body>
+</html>

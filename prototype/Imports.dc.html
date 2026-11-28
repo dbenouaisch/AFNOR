@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Imports Cosium et Wizzville</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+a{color:inherit;text-decoration:none}
+button,input,select{font-family:inherit}
+.pick:focus-within{outline:2px solid #FF6701;outline-offset:2px}
+.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible{outline:2px solid #FF6701;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 14px; line-height: 1.45">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B1D6">NF518</span>
+</div>
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 500">Retour au cockpit réseau</a>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1440px; margin: 0 auto">
+
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Imports Cosium et Wizzville</h1>
+<span style="color: #5B6A7E; max-width: 720px">Le cockpit lit les exports standard déposés chaque nuit. Il ne se connecte pas aux logiciels des centres et ne modifie aucun dossier patient.</span>
+</header>
+
+<section aria-label="Déposer un export" style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Déposer un export</h2>
+<span style="font-size: 13px; color: #5B6A7E">Même geste que pour les autres fichiers : glissez-déposez ou choisissez un fichier. Les exports de la nuit arrivent seuls, ce dépôt sert à rattraper un centre en retard ou à corriger un fichier.</span>
+</div>
+<input id="export" class="hid" type="file" multiple accept=".csv,.xlsx,.xml,.txt" onChange="{{ onFile }}">
+<div onDragOver="{{ onDragOver }}" onDragLeave="{{ onDragLeave }}" onDrop="{{ onDrop }}" style="background: {{ dz.bg }}; border: 2px dashed {{ dz.border }}; border-radius: 10px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Dosis', sans-serif; font-size: 20px; font-weight: 600">{{ dz.title }}</span>
+<span style="color: #3B495B">CSV, Excel ou XML. 50 Mo maximum par fichier. Les noms de patients sont retirés dès l'import.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="src" style="font-size: 13px; font-weight: 600">Logiciel</label>
+<select id="src" value="{{ source }}" onChange="{{ onSource }}" style="box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid #8D96AD; border-radius: 7px; font-size: 15px; color: #30395C; background: #FFFFFF">
+<option value="Cosium">Cosium</option>
+<option value="Wizzville">Wizzville</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="ctr" style="font-size: 13px; font-weight: 600">Centre</label>
+<select id="ctr" value="{{ centre }}" onChange="{{ onCentre }}" style="box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid #8D96AD; border-radius: 7px; font-size: 15px; color: #30395C; background: #FFFFFF">
+<option value="Tous les centres">Tous les centres</option>
+<option value="Metz Gare">Metz Gare</option>
+<option value="Saint-Étienne Centre">Saint-Étienne Centre</option>
+</select>
+</div>
+<label for="export" class="pick" style="box-sizing: border-box; min-height: 48px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Choisir des fichiers</label>
+</div>
+</div>
+<div aria-live="polite" style="min-height: 20px; font-weight: 600; color: {{ msgColor }}">{{ msg }}</div>
+<div style="overflow-x: auto">
+<div style="min-width: 760px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 110px 160px 120px 190px; gap: 16px; padding: 0 4px 10px; border-bottom: 1px solid #DADDE8; font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6A7E">
+<span>Fichier</span><span>Logiciel</span><span>Centre</span><span>Statut</span><span>Actions</span>
+</div>
+<sc-for list="{{ exports }}" as="x" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 110px 160px 120px 190px; gap: 16px; padding: 12px 4px; border-bottom: 1px solid #E6E8F0; align-items: center; background: {{ x.rowBg }}">
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ x.file }}</span><span style="font-size: 12px; color: #5B6A7E">{{ x.size }} · déposé le {{ x.date }}</span></span>
+<span style="font-size: 13px"><span style="padding: 2px 8px; border-radius: 4px; background: {{ x.srcBg }}; color: #30395C">{{ x.source }}</span></span>
+<span style="font-size: 13px">{{ x.centre }}</span>
+<span style="font-size: 13px; font-weight: 600; color: {{ x.color }}">{{ x.status }}</span>
+<span style="display: flex; gap: 8px">
+<button type="button" onClick="{{ x.view }}" aria-label="Voir {{ x.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #30395C; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; font-weight: 600; cursor: pointer">Voir</button>
+<button type="button" onClick="{{ x.download }}" aria-label="Télécharger {{ x.file }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; cursor: pointer">Télécharger</button>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<div style="background: #F1F2F6; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+<span style="font-weight: 600">Aperçu · {{ sel.file }}</span>
+<button type="button" onClick="{{ closePreview }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 14px; cursor: pointer">Fermer</button>
+</div>
+<sc-if value="{{ sel.hasLines }}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 8px; padding: 10px 12px">
+<sc-for list="{{ sel.lines }}" as="ln" hint-placeholder-count="4">
+<div style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; white-space: pre; color: #30395C">{{ ln.t }}</div>
+</sc-for>
+</div>
+</sc-if>
+<span style="font-size: 12px; color: #5B6A7E">{{ sel.note }}</span>
+</div>
+</sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Du fichier au score</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+<div style="flex: 1 1 200px; min-width: 0; display: flex; align-items: stretch; gap: 12px">
+<div style="flex: 1; min-width: 0; border: 1px solid #DADDE8; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: {{ s.bg }}">
+<span style="font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #5B6A7E">{{ s.tag }}</span>
+<span style="font-weight: 600">{{ s.title }}</span>
+<span style="color: #3B495B; font-size: 13px">{{ s.text }}</span>
+</div>
+<span style="align-self: center; color: #5B6A7E; font-size: 18px" aria-hidden="true">{{ s.arrow }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Règles de conformité</h2>
+<span style="font-size: 13px; color: #5B6A7E">Chaque règle transforme une donnée d'export en indicateur. Règles reconstituées à partir de la norme ISO 21388 et des engagements publics de la marque NF. Seuils et champs à confirmer avec le référentiel AFNOR et les exports réels.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 110px minmax(0, 2fr) 70px; gap: 16px; padding: 0 4px 10px; border-bottom: 1px solid #DADDE8; font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6A7E">
+<span>Règle</span><span>Source</span><span>Donnée utilisée</span><span>Seuil</span>
+</div>
+<sc-for list="{{ rules }}" as="r" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) 110px minmax(0, 2fr) 70px; gap: 16px; padding: 12px 4px; border-bottom: 1px solid #E6E8F0; align-items: start">
+<span style="font-weight: 500">{{ r.rule }}</span>
+<span style="font-size: 13px"><span style="padding: 2px 8px; border-radius: 4px; background: {{ r.bg }}; color: #30395C">{{ r.src }}</span></span>
+<span style="color: #3B495B">{{ r.field }}</span>
+<span style="font-family: 'Dosis', sans-serif">{{ r.th }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<div style="flex: 2 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Dernière nuit d'import</h2>
+<sc-for list="{{ runs }}" as="u" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid #E6E8F0">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+<span style="font-weight: 500">{{ u.name }}</span>
+<span style="flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: {{ u.bg }}; color: {{ u.fg }}">{{ u.status }}</span>
+</div>
+<span style="font-size: 13px; color: #5B6A7E">{{ u.detail }}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Données de santé</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #3B495B">
+<li>Les identifiants patients sont remplacés par un code dès l'import.</li>
+<li>Le cockpit affiche des taux par centre, jamais un nom.</li>
+<li>Le détail d'un dossier se consulte dans Cosium ou Wizzville.</li>
+<li>Accès par centre, région et siège selon le rôle.</li>
+</ul>
+</section>
+
+</div>
+</div>
+
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Règles, seuils et volumes donnés à titre d'exemple.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1480}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+exports: [
+{ id: 'e1', file: 'cosium-reseau-20261128.csv', size: '2,4 Mo', source: 'Cosium', centre: 'Tous les centres', date: '28/11/2026 06:12', status: 'Contrôlé', ext: 'csv', lines: null },
+{ id: 'e2', file: 'wizzville-reseau-20261128.csv', size: '3,1 Mo', source: 'Wizzville', centre: 'Tous les centres', date: '28/11/2026 06:40', status: 'Contrôlé', ext: 'csv', lines: null }
+],
+selected: null, dragging: false, source: 'Cosium', centre: 'Tous les centres', msg: '', msgKind: 'ok'
+};
+}
+fmtSize(n) {
+if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' Ko';
+return (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+}
+patch(ids, change) {
+this.setState({ exports: this.state.exports.map((f) => ids.includes(f.id) ? Object.assign({}, f, change) : f) });
+}
+addFiles(list) {
+const allowed = ['csv', 'xlsx', 'xml', 'txt'];
+const d = new Date();
+const p2 = (n) => String(n).padStart(2, '0');
+const when = p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+const added = [], rejected = [];
+Array.from(list || []).forEach((file) => {
+const ext = (file.name.split('.').pop() || '').toLowerCase();
+if (!allowed.includes(ext)) { rejected.push(file.name + ' : format non accepté'); return; }
+if (file.size > 50 * 1024 * 1024) { rejected.push(file.name + ' : plus de 50 Mo'); return; }
+added.push({ id: 'x' + Date.now() + Math.random().toString(36).slice(2, 6), file: file.name, size: this.fmtSize(file.size), source: this.state.source, centre: this.state.centre, date: when, status: 'Reçu', ext, raw: file, lines: null });
+});
+if (!added.length) {
+this.setState({ dragging: false, msg: rejected.length ? 'Refusé : ' + rejected.join(' ; ') : '', msgKind: 'warn' });
+return;
+}
+this.setState({ exports: added.concat(this.state.exports), selected: added[0].id, dragging: false, msg: added.length + (added.length > 1 ? ' exports déposés.' : ' export déposé.') + (rejected.length ? ' Refusé : ' + rejected.join(' ; ') : ''), msgKind: rejected.length ? 'warn' : 'ok' });
+const ids = added.map((a) => a.id);
+setTimeout(() => this.patch(ids, { status: 'En contrôle' }), 900);
+setTimeout(() => this.patch(ids, { status: 'Contrôlé' }), 2400);
+added.forEach((a) => {
+if (a.ext === 'csv' || a.ext === 'xml' || a.ext === 'txt') {
+const r = new FileReader();
+r.onload = () => this.patch([a.id], { lines: String(r.result).split(/\r?\n/).filter((l) => l.length).slice(0, 8) });
+r.readAsText(a.raw.slice(0, 4000));
+}
+});
+}
+download(f) {
+const blob = f.raw ? f.raw : new Blob(['Maquette : fichier d’exemple « ' + f.file + ' ».'], { type: 'text/plain' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = f.raw ? f.file : f.file + '.txt';
+a.click();
+setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+renderVals() {
+const st = [
+['Dépôt', 'Exports standard', 'Fichiers Cosium et Wizzville déposés chaque nuit, par centre.', '#FFFFFF'],
+['Contrôle', 'Qualité des fichiers', 'Format, période, centre connu, volumes comparés à la veille.', '#FFFFFF'],
+['Pseudonymisation', 'Codes patients', 'Noms retirés, un code stable relie un dossier Cosium à son dossier Wizzville.', '#FFFFFF'],
+['Règles', 'Calcul des indicateurs', 'Chaque règle NF518 est évaluée sur l’échantillon du mois.', '#FFFFFF'],
+['Cockpit', 'Scores et écarts', 'Réseau, centre, exigence. Les écarts créent une action.', '#E4E7F3']
+];
+const steps = st.map((s, i) => ({ tag: s[0], title: s[1], text: s[2], bg: s[3], arrow: i < st.length - 1 ? '→' : '' }));
+const cos = '#E3E9F5', wiz = '#F3E6D6', decl = '#E6E8F0';
+const rl = [
+['Diplôme d\u2019État et formation continue de 10 h par an', 'Déclaratif', 'Diplômes et attestations déposés', '10 h', decl],
+['Otoscopie bilatérale avant appareillage', 'Wizzville', 'Examen daté, lié au dossier', '100 %', wiz],
+['Audiométrie tonale, vocale et seuils MCL et UCL', 'Wizzville', 'Audiogramme daté, mesures enregistrées', '100 %', wiz],
+['Offre 100 % Santé proposée pour chaque oreille', 'Cosium', 'Lignes du devis', '100 %', cos],
+['Mesure in vivo après réglage', 'Wizzville', 'Mesures enregistrées avec la séance', '90 %', wiz],
+['Étalonnage du matériel de moins de 12 mois', 'Déclaratif', 'Certificat joint, date d\u2019échéance', '100 %', decl],
+['Notice et garantie remises au patient', 'Cosium', 'Documents du dossier client', '100 %', cos],
+['Séances de contrôle à 3, 6 et 12 mois', 'Cosium + Wizzville', 'Rendez-vous et séances tracées', '90 %', cos],
+['Ordonnance conservée et compte rendu au médecin', 'Cosium', 'Pièces jointes et envois', '100 %', cos],
+['Procédure SAV et accessoires disponibles', 'Déclaratif', 'Procédure déposée', '1', decl],
+['Réclamation clôturée sous 15 jours', 'Cosium', 'Ouverture et clôture de la réclamation', '95 %', cos],
+['Enquête de satisfaction envoyée', 'Cosium', 'Envois et réponses', '80 %', cos]
+];
+const rules = rl.map(r => ({ rule: r[0], src: r[1], field: r[2], th: r[3], bg: r[4] }));
+const runs = [
+{ name: 'Cosium · 95 centres', status: 'Terminé', detail: '94 fichiers reçus à 06:12 · 1 centre en attente', bg: '#E3F3EA', fg: '#1E7A4C' },
+{ name: 'Wizzville · 95 centres', status: 'Terminé', detail: '95 fichiers reçus à 06:40', bg: '#E3F3EA', fg: '#1E7A4C' },
+{ name: 'Metz Gare · Cosium', status: 'Manquant', detail: 'Aucun fichier depuis 3 jours · relance envoyée au gérant', bg: '#FBE4E1', fg: '#B3261E' },
+{ name: 'Rapprochement des dossiers', status: 'À surveiller', detail: '17 dossiers Cosium sans équivalent Wizzville', bg: '#FCF0D4', fg: '#8A5A00' }
+];
+const s = this.state;
+const stColor = { 'Contrôlé': '#1E7A4C', 'Reçu': '#8A5A00', 'En contrôle': '#8A5A00' };
+const exports = s.exports.map((f) => Object.assign({}, f, {
+srcBg: f.source === 'Cosium' ? '#E3E9F5' : '#F3E6D6',
+color: stColor[f.status] || '#5B6A7E',
+rowBg: f.id === s.selected ? '#F1F2F6' : '#FFFFFF',
+view: () => this.setState({ selected: f.id }),
+download: () => this.download(f)
+}));
+const cur = exports.find((f) => f.id === s.selected);
+const sel = cur ? Object.assign({}, cur, {
+hasLines: !!(cur.lines && cur.lines.length),
+lines: (cur.lines || []).map((t) => ({ t })),
+note: cur.lines ? 'Premières lignes du fichier. Le fichier complet se télécharge avec le bouton ci-dessus.' : (cur.raw ? 'Aperçu non disponible pour ce format dans la maquette. Téléchargez le fichier pour l’ouvrir.' : 'Fichier d’exemple : l’aperçu s’affiche pour les fichiers que vous déposez.')
+}) : { lines: [] };
+return {
+steps, rules, runs, exports, sel, hasSel: !!cur,
+source: s.source, centre: s.centre,
+dz: s.dragging
+? { bg: '#FFF1E6', border: '#FF6701', title: 'Relâchez pour déposer vos exports' }
+: { bg: '#FFFFFF', border: '#8D96AD', title: 'Glissez vos exports ici' },
+msg: s.msg, msgColor: s.msgKind === 'warn' ? '#8A3300' : '#1E7A4C',
+onDragOver: (e) => { e.preventDefault(); if (!s.dragging) this.setState({ dragging: true }); },
+onDragLeave: () => this.setState({ dragging: false }),
+onDrop: (e) => { e.preventDefault(); this.addFiles(e.dataTransfer && e.dataTransfer.files); },
+onFile: (e) => { this.addFiles(e.target.files); e.target.value = ''; },
+onSource: (e) => this.setState({ source: e.target.value }),
+onCentre: (e) => this.setState({ centre: e.target.value }),
+closePreview: () => this.setState({ selected: null })
+};
+}
+}
+</script>
+</body>
+</html>

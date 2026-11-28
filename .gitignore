@@ -1,0 +1,33 @@
+# Node
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Builds
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Prisma / base locale
+*.db
+*.sqlite
+
+# Docker (données locales)
+/data/
+/docker-data/
+
+# Éditeurs et système
+.DS_Store
+.idea/
+.vscode/
+*.log

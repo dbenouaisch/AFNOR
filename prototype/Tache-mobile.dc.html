@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tâche téléphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1{font-family:'Dosis',sans-serif;letter-spacing:0}
+button,input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; box-sizing: border-box; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Vue-centre-mobile.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 600; font-size: 14px">‹ Mon centre</a>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #A9B1D6; padding-right: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #9ED9B4"></span>Enregistré</span>
+</div>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 18px; flex: 1">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5B6A7E">Étape 2 sur 4 · environ 3 minutes</span>
+<div style="display: flex; gap: 4px" aria-hidden="true">
+<span style="flex: 1; height: 6px; border-radius: 3px; background: #1E7A4C"></span>
+<span style="flex: 1; height: 6px; border-radius: 3px; background: #FF6701"></span>
+<span style="flex: 1; height: 6px; border-radius: 3px; background: #DADDE8"></span>
+<span style="flex: 1; height: 6px; border-radius: 3px; background: #DADDE8"></span>
+</div>
+<h1 style="margin: 8px 0 0; font-size: 28px; font-weight: 600; line-height: 1.12">Le contrôle à 6 mois de votre patient</h1>
+</div>
+
+<div style="background: #E4E7F3; border-radius: 10px; padding: 12px 14px; font-size: 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">Nous savons déjà</span>
+<span>Appareil délivré le 12/05/2026 · Cosium</span>
+<span>Contrôle à 3 mois fait le 14/08 · Wizzville</span>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; font-weight: 600; font-size: 18px; margin-bottom: 10px">La séance à 6 mois a-t-elle eu lieu ?</legend>
+<label for="m-oui" style="display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; border: 2px solid #30395C; border-radius: 10px; background: #E4E7F3"><input id="m-oui" type="radio" name="mctl" checked style="width: 22px; height: 22px; accent-color: #30395C">Oui, elle a eu lieu</label>
+<label for="m-non" style="display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; padding: 0 16px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF"><input id="m-non" type="radio" name="mctl" style="width: 22px; height: 22px; accent-color: #30395C">Pas encore, je la programme</label>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="m-date" style="font-weight: 600">Date de la séance</label>
+<input id="m-date" type="text" value="12/11/2026" style="box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 10px; font-size: 16px; color: #30395C; background: #FFFFFF">
+</div>
+
+<span style="font-size: 13px; color: #5B6A7E">Vous pouvez quitter à tout moment. Vos réponses sont gardées.</span>
+</div>
+
+<div style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #DADDE8; padding: 12px 16px; display: flex; gap: 10px">
+<button type="button" style="flex: 0 0 auto; min-height: 56px; padding: 0 18px; border: 1px solid #8D96AD; border-radius: 10px; background: #FFFFFF; color: #30395C; font-size: 16px; cursor: pointer">Retour</button>
+<button type="button" style="flex: 1; min-height: 56px; border: 0; border-radius: 10px; background: #30395C; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer">Continuer</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

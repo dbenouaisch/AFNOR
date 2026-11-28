@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vue centre NF518</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2,h3{font-family:'Dosis',sans-serif;letter-spacing:0}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 15px; line-height: 1.5">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 14px">
+<span>Saint-Étienne Centre</span>
+<a href="Mes-centres.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 600">Changer de centre</a>
+</div>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 28px; max-width: 1280px; margin: 0 auto">
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 14px; padding: 28px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center">
+<div style="flex: 0 0 auto; position: relative; width: 128px; height: 128px">
+<svg viewBox="0 0 100 100" width="128" height="128" role="img" aria-label="4 engagements sur 9 en bonne voie">
+<circle cx="50" cy="50" r="44" fill="none" stroke="#E6E8F0" stroke-width="10"/>
+<circle cx="50" cy="50" r="44" fill="none" stroke="#FF6701" stroke-width="10" stroke-linecap="round" stroke-dasharray="122.9 276.5" transform="rotate(-90 50 50)"/>
+</svg>
+<span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Dosis', sans-serif; font-size: 36px; font-weight: 700; line-height: 1">4/9</span><span style="font-size: 12px; color: #5B6A7E">en bonne voie</span></span>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600; line-height: 1.1">Bonjour [PRÉNOM], voici où en est votre centre</h1>
+<span style="color: #3B495B; max-width: 640px">Quatre engagements sont déjà bien engagés. Il en reste cinq à travailler avant votre audit du 15 décembre, dans 18 jours. Rien n'est caché : on avance ensemble, une tâche à la fois.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px">
+<a href="Tache.dc.html" style="min-height: 48px; padding: 0 22px; display: flex; align-items: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-weight: 600">Commencer ma première tâche · 5 min</a>
+<button style="min-height: 48px; padding: 0 22px; border: 1px solid #8D96AD; border-radius: 7px; background: #FFFFFF; color: #30395C; font-size: 15px; cursor: pointer">Poser une question</button>
+</div>
+</div>
+</section>
+
+<section aria-label="Parcours de certification" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Votre parcours de certification</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px">
+<sc-for list="{{ journey }}" as="j" hint-placeholder-count="6">
+<li style="min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: {{ j.bg }}; border: 1px solid {{ j.border }}">
+<span style="display: flex; align-items: center; gap: 8px"><span style="flex: 0 0 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: {{ j.dotBg }}; color: {{ j.dotFg }}">{{ j.mark }}</span><span style="font-weight: 600; font-size: 14px">{{ j.label }}</span></span>
+<span style="font-size: 13px; color: #5B6A7E">{{ j.note }}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Cette semaine, en 30 minutes</h2>
+<sc-for list="{{ todos }}" as="t" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 12px; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center">
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-weight: 600; font-size: 16px">{{ t.title }}</span>
+<span style="color: #3B495B">{{ t.why }}</span>
+<span style="font-size: 13px; color: #5B6A7E">{{ t.meta }}</span>
+</div>
+<a href="Tache.dc.html" style="flex: 0 0 auto; min-height: 48px; padding: 0 20px; display: flex; align-items: center; border-radius: 7px; border: 1px solid #30395C; background: #FFFFFF; color: #30395C; font-weight: 600">{{ t.cta }}</a>
+</div>
+</sc-for>
+</section>
+
+<aside style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #E4E7F3; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Un coup de main ?</h2>
+<span style="color: #30395C">[NOM DU RÉFÉRENT] est votre référent qualité. Il répond en général sous 24 heures.</span>
+<span style="font-size: 14px">[TÉLÉPHONE] · [E-MAIL]</span>
+<button style="min-height: 48px; border: 0; border-radius: 7px; background: #FF6701; color: #1B2140; font-size: 15px; font-weight: 700; cursor: pointer">Écrire à mon référent</button>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Mes preuves</h2>
+<span style="color: #3B495B">6 fichiers déposés. 1 certificat est à renouveler : l'étalonnage de l'audiomètre.</span>
+<a href="Preuves-acces.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #30395C; font-weight: 600; text-decoration: underline">Gérer mes preuves</a>
+</section>
+</aside>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Mes 9 engagements</h2>
+<span style="color: #5B6A7E">Chaque engagement se travaille à son rythme. Ouvrez celui qui vous parle.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{ tiles }}" as="e" hint-placeholder-count="9">
+<a href="Tache.dc.html" style="flex: 1 1 300px; min-width: 0; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<h3 style="margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2">{{ e.label }}</h3>
+<span style="flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ e.bg }}; color: {{ e.fg }}">{{ e.status }}</span>
+</div>
+<span style="color: #3B495B; font-size: 14px">{{ e.text }}</span>
+<span style="height: 8px; background: #E6E8F0; border-radius: 4px; position: relative; display: block"><span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: {{ e.bar }}; width: {{ e.w }}"></span></span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Données d'exemple. Les engagements sont reconstitués à partir de la norme ISO 21388 et des engagements publics de la marque NF, à confirmer avec le référentiel AFNOR. Vous ne voyez que votre centre.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() {
+const jr = [
+['Auto-évaluation', 'Terminée', 'done'],
+['Recevabilité', 'Dossier accepté', 'done'],
+['Audit sur site', '15/12 · vous êtes ici', 'now'],
+['Rapport', 'Restitution après l’audit', 'todo'],
+['Certificat', 'Valable 3 ans', 'todo'],
+['Audits de suivi', 'Un par an', 'todo']
+];
+const journey = jr.map(j => {
+const d = j[2] === 'done', n = j[2] === 'now';
+return { label: j[0], note: j[1], mark: d ? '✓' : (n ? '•' : ''),
+bg: n ? '#FFF1E6' : '#FFFFFF', border: n ? '#FF6701' : '#DADDE8',
+dotBg: d ? '#1E7A4C' : (n ? '#FF6701' : '#E6E8F0'), dotFg: d ? '#FFFFFF' : '#1B2140' };
+});
+const td = [
+['Programmer les séances à 6 mois', 'Onze patients appareillés il y a six mois attendent leur contrôle.', 'Environ 5 minutes · avant le 12/12', 'Commencer'],
+['Envoyer les comptes rendus aux médecins', 'Neuf dossiers n’ont pas encore leur compte rendu d’appareillage.', 'Environ 10 minutes · avant le 10/12', 'Voir les dossiers'],
+['Répondre à 2 réclamations', 'Un petit mot suffit souvent à rassurer. À traiter en premier.', 'Environ 5 minutes · à traiter maintenant', 'Répondre'],
+['Déposer la mesure du bruit de fond', 'Une photo ou un PDF du relevé de la salle d’adaptation.', 'Environ 10 minutes · avant le 15/12', 'Déposer']
+];
+const todos = td.map(t => ({ title: t[0], why: t[1], meta: t[2], cta: t[3] }));
+const en = [
+['Compétences et éthique', 'Vos diplômes, vos formations et votre éthique professionnelle.', 86],
+['Tests audiométriques', 'Otoscopie, audiométrie tonale et vocale avant chaque appareillage.', 78],
+['Choix et adaptation des aides', 'Offre 100 % Santé, réglages et mesures de vérification.', 60],
+['Locaux et équipements', 'Votre salle, votre cabine et vos appareils de mesure étalonnés.', 70],
+['Information et conseil au patient', 'Devis clair, notice, garantie et explications au patient.', 72],
+['Contrôle d’efficacité et suivi', 'Les séances à 3, 6 et 12 mois après la délivrance.', 45],
+['Lien avec le médecin prescripteur', 'Ordonnance conservée et compte rendu envoyé au médecin.', 60],
+['Service après-vente et accessoires', 'Votre procédure SAV, les accessoires et la garantie.', 56],
+['Qualité de service', 'Enquêtes de satisfaction et traitement des réclamations.', 53]
+];
+const tiles = en.map(e => {
+const s = e[2];
+let st = 'Au top', bg = '#E3F3EA', fg = '#1E7A4C', bar = '#1E7A4C';
+if (s < 90) { st = 'Bien parti'; bg = '#E4E7F3'; fg = '#30395C'; bar = '#30395C'; }
+if (s < 70) { st = 'On s’y met'; bg = '#FCF0D4'; fg = '#8A5A00'; bar = '#C98A12'; }
+if (s < 50) { st = 'À prioriser'; bg = '#FFE6D6'; fg = '#8A3300'; bar = '#FF6701'; }
+return { label: e[0], text: e[1], status: st, bg: bg, fg: fg, bar: bar, w: s + '%' };
+});
+return { journey, todos, tiles };
+}
+}
+</script>
+</body>
+</html>

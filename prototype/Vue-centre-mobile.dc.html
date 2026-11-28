@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vue centre téléphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2,h3{font-family:'Dosis',sans-serif;letter-spacing:0}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2100px; box-sizing: border-box; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 14px">IA</span><span style="font-weight: 600; color: #FFFFFF">Saint-Étienne</span></span>
+<a href="Mes-centres.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 600; font-size: 14px">Changer</a>
+</div>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 20px">
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="flex: 0 0 auto; position: relative; width: 88px; height: 88px">
+<svg viewBox="0 0 100 100" width="88" height="88" role="img" aria-label="4 engagements sur 9 en bonne voie">
+<circle cx="50" cy="50" r="44" fill="none" stroke="#E6E8F0" stroke-width="11"/>
+<circle cx="50" cy="50" r="44" fill="none" stroke="#FF6701" stroke-width="11" stroke-linecap="round" stroke-dasharray="122.9 276.5" transform="rotate(-90 50 50)"/>
+</svg>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-size: 26px; font-weight: 700">4/9</span>
+</div>
+<h1 style="margin: 0; font-size: 27px; font-weight: 600; line-height: 1.12">Bonjour [PRÉNOM], on avance bien</h1>
+</div>
+<span style="color: #3B495B">Quatre engagements sont bien engagés. Il en reste cinq avant l'audit du 15 décembre, dans 18 jours.</span>
+<a href="Tache.dc.html" style="min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 16px; font-weight: 600">Ma première tâche · 5 min</a>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Cette semaine</h2>
+<sc-for list="{{ todos }}" as="t" hint-placeholder-count="4">
+<a href="Tache.dc.html" style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 600; font-size: 16px">{{ t.title }}</span>
+<span style="color: #3B495B; font-size: 14px">{{ t.why }}</span>
+<span style="font-size: 13px; color: #5B6A7E">{{ t.meta }}</span>
+</a>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Mes 9 engagements</h2>
+<sc-for list="{{ tiles }}" as="e" hint-placeholder-count="9">
+<a href="Tache.dc.html" style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 64px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.2">{{ e.label }}</h3>
+<span style="flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ e.bg }}; color: {{ e.fg }}">{{ e.status }}</span>
+</div>
+<span style="height: 8px; background: #E6E8F0; border-radius: 4px; position: relative; display: block"><span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: {{ e.bar }}; width: {{ e.w }}"></span></span>
+</a>
+</sc-for>
+</section>
+
+<section style="background: #E4E7F3; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Un coup de main ?</h2>
+<span>[NOM DU RÉFÉRENT] vous répond en général sous 24 heures.</span>
+<button style="min-height: 52px; border: 0; border-radius: 7px; background: #FF6701; color: #1B2140; font-size: 16px; font-weight: 700; cursor: pointer">Écrire à mon référent</button>
+</section>
+</div>
+
+<nav aria-label="Navigation" style="position: sticky; bottom: 0; margin-top: auto; background: #FFFFFF; border-top: 1px solid #DADDE8; display: flex">
+<a href="Vue-centre-mobile.dc.html" style="flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #30395C; border-top: 3px solid #FF6701">Accueil</a>
+<a href="Tache-mobile.dc.html" style="flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center; color: #5B6A7E">Tâches</a>
+<a href="Preuves-acces.dc.html" style="flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center; color: #5B6A7E">Preuves</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2100}}'>
+class Component extends DCLogic {
+renderVals() {
+const td = [
+['Programmer les séances à 6 mois', 'Onze patients attendent leur contrôle.', 'Environ 5 minutes · avant le 12/12'],
+['Envoyer les comptes rendus aux médecins', 'Neuf dossiers sont à compléter.', 'Environ 10 minutes · avant le 10/12'],
+['Répondre à 2 réclamations', 'Un petit mot suffit souvent à rassurer.', 'Environ 5 minutes · maintenant'],
+['Déposer la mesure du bruit de fond', 'Une photo du relevé de la salle.', 'Environ 10 minutes · avant le 15/12']
+];
+const todos = td.map(t => ({ title: t[0], why: t[1], meta: t[2] }));
+const en = [
+['Compétences et éthique', 86], ['Tests audiométriques', 78], ['Choix et adaptation des aides', 60],
+['Locaux et équipements', 70], ['Information et conseil au patient', 72], ['Contrôle d’efficacité et suivi', 45],
+['Lien avec le médecin prescripteur', 60], ['Service après-vente et accessoires', 56], ['Qualité de service', 53]
+];
+const tiles = en.map(e => {
+const s = e[1];
+let st = 'Au top', bg = '#E3F3EA', fg = '#1E7A4C', bar = '#1E7A4C';
+if (s < 90) { st = 'Bien parti'; bg = '#E4E7F3'; fg = '#30395C'; bar = '#30395C'; }
+if (s < 70) { st = 'On s’y met'; bg = '#FCF0D4'; fg = '#8A5A00'; bar = '#C98A12'; }
+if (s < 50) { st = 'À prioriser'; bg = '#FFE6D6'; fg = '#8A3300'; bar = '#FF6701'; }
+return { label: e[0], status: st, bg: bg, fg: fg, bar: bar, w: s + '%' };
+});
+return { todos, tiles };
+}
+}
+</script>
+</body>
+</html>

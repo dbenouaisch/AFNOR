@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cockpit réseau NF518</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; display: flex; flex-wrap: wrap; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 14px; line-height: 1.45">
+
+<aside style="flex: 0 0 248px; box-sizing: border-box; background: #30395C; color: #E4E7F3; padding: 28px 16px; display: flex; flex-direction: column; gap: 28px; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 0 8px">
+<span style="font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B1D6">NF Service · NF518</span>
+<span style="font-size: 22px; font-weight: 700; color: #FFFFFF; font-family: 'Dosis', sans-serif">Idéal Audition · Qualité</span>
+</div>
+<nav aria-label="Navigation principale" style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+<a href="{{ n.href }}" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 6px; min-height: 44px; box-sizing: border-box; background: {{ n.bg }}; color: {{ n.fg }}; font-weight: {{ n.weight }}">
+<span>{{ n.label }}</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 12px; color: #A9B1D6">{{ n.count }}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; border-top: 1px solid #46507F">
+<span style="font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #A9B1D6">Dernières données</span>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Cosium</span><span style="font-family: 'Dosis', sans-serif; color: #9ED9B4">27/11 · 06:12</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Wizzville</span><span style="font-family: 'Dosis', sans-serif; color: #9ED9B4">27/11 · 06:40</span></div>
+</div>
+</aside>
+
+<main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em">Conformité du réseau</h1>
+<span style="color: #5B6A7E">Référentiel NF Service Audioprothésiste · 95 centres · contrôle continu, 90 jours glissants</span>
+</div>
+<div role="group" aria-label="Périmètre" style="display: flex; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 8px; padding: 3px; gap: 2px">
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #30395C; color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer">Tout le réseau · 95</button>
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: #30395C; font-size: 14px; cursor: pointer">Franchises · 65</button>
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: transparent; color: #30395C; font-size: 14px; cursor: pointer">Succursales · 30</button>
+</div>
+</header>
+
+<section aria-label="Indicateurs clés" style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+<div style="flex: 1 1 220px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<span style="color: #5B6A7E; font-size: 13px">{{ k.label }}</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1">{{ k.value }}</span>
+<span style="font-size: 13px; color: {{ k.deltaColor }}">{{ k.delta }}</span>
+</div>
+</sc-for>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Conformité par engagement</h2>
+<div style="display: flex; gap: 16px; font-size: 13px; color: #5B6A7E">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #30395C; border-radius: 2px"></span>Franchises</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; background: #FF6701; border-radius: 2px"></span>Succursales</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="7">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<div style="flex: 1 1 210px; min-width: 0; display: flex; flex-direction: column">
+<span style="font-weight: 500">{{ t.label }}</span>
+<span style="font-size: 12px; color: #5B6A7E">{{ t.source }}</span>
+</div>
+<div style="flex: 2 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 10px; background: #E6E8F0; border-radius: 3px; position: relative"><div style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #30395C; width: {{ t.frW }}"></div><div style="position: absolute; left: 90%; top: -3px; bottom: -3px; width: 1px; background: #30395C"></div></div><span style="font-family: 'Dosis', sans-serif; width: 44px; text-align: right; font-size: 13px">{{ t.fr }}</span></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; height: 10px; background: #E6E8F0; border-radius: 3px; position: relative"><div style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: #FF6701; width: {{ t.suW }}"></div><div style="position: absolute; left: 90%; top: -3px; bottom: -3px; width: 1px; background: #30395C"></div></div><span style="font-family: 'Dosis', sans-serif; width: 44px; text-align: right; font-size: 13px">{{ t.su }}</span></div>
+</div>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #5B6A7E">Le trait vertical marque l'objectif interne de 90 %. Les thèmes sont reconstitués à partir de la norme ISO 21388 et des engagements publics de la marque NF. À confirmer avec le référentiel AFNOR en vigueur.</span>
+</section>
+
+<div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Score global sur 6 mois</h2>
+<span style="font-family: 'Dosis', sans-serif; color: #1E7A4C; font-size: 13px">+5,5 pts</span>
+</div>
+<div style="overflow-x: auto">
+<svg viewBox="0 0 300 96" width="100%" style="display: block; min-width: 260px" role="img" aria-label="Score global: 80,9 % en juin, 86,4 % en novembre">
+<line x1="8" y1="14" x2="292" y2="14" stroke="#30395C" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
+<text x="292" y="10" font-size="10" fill="#5B6A7E" text-anchor="end" font-family="Dosis, sans-serif">objectif 90 %</text>
+<polygon points="8,70 8,66 60,56 112,46 164,38 216,32 268,26 268,70" fill="#30395C" fill-opacity="0.12"/>
+<polyline points="8,66 60,56 112,46 164,38 216,32 268,26" fill="none" stroke="#30395C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="268" cy="26" r="5" fill="#30395C"/>
+<text x="268" y="46" font-size="12" fill="#30395C" text-anchor="middle" font-family="Dosis, sans-serif" font-weight="500">86,4</text>
+<text x="8" y="90" font-size="10" fill="#5B6A7E" font-family="Dosis, sans-serif">juin</text>
+<text x="268" y="90" font-size="10" fill="#5B6A7E" text-anchor="middle" font-family="Dosis, sans-serif">nov.</text>
+</svg>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Plans d'actions</h2>
+<div style="display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 2px">
+<div style="flex: 41; background: #1E7A4C"></div>
+<div style="flex: 41; background: #C98A12"></div>
+<div style="flex: 23; background: #B3261E"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between"><span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1E7A4C"></span>Clôturées en novembre</span><span style="font-family: 'Dosis', sans-serif">41</span></div>
+<div style="display: flex; justify-content: space-between"><span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #C98A12"></span>Ouvertes dans les délais</span><span style="font-family: 'Dosis', sans-serif">41</span></div>
+<div style="display: flex; justify-content: space-between"><span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #B3261E"></span>En retard</span><span style="font-family: 'Dosis', sans-serif; color: #B3261E; font-weight: 500">23</span></div>
+</div>
+</section>
+
+</div>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Centres à traiter en priorité</h2>
+<a href="Fiche-centre.dc.html" style="color: #30395C; font-weight: 500; min-height: 44px; display: flex; align-items: center">Cliquez sur un centre pour ouvrir son espace de contrôle</a>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 900px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 200px 110px 150px minmax(0, 1fr) 150px 110px; gap: 16px; padding: 0 8px 10px; border-bottom: 1px solid #DADDE8; font-family: 'Dosis', sans-serif; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6A7E">
+<span>Centre</span><span>Type</span><span>Score</span><span>Principal écart</span><span>Source</span><span>Échéance</span>
+</div>
+<sc-for list="{{ centres }}" as="c" hint-placeholder-count="8">
+<a href="Audit.dc.html" style="display: grid; grid-template-columns: 200px 110px 150px minmax(0, 1fr) 150px 110px; gap: 16px; padding: 12px 8px; min-height: 44px; border-bottom: 1px solid #E6E8F0; align-items: center; color: inherit; text-decoration: none; cursor: pointer">
+<span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{ c.name }}</span><span style="font-size: 12px; color: #5B6A7E">{{ c.region }}</span></span>
+<span style="font-size: 13px">{{ c.type }}</span>
+<span style="display: flex; align-items: center; gap: 10px"><span style="width: 64px; height: 8px; background: #E6E8F0; border-radius: 3px; position: relative; display: block"><span style="position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: {{ c.color }}; width: {{ c.scoreW }}"></span></span><span style="font-family: 'Dosis', sans-serif; font-weight: 500; color: {{ c.color }}">{{ c.score }}</span></span>
+<span>{{ c.gap }}</span>
+<span style="font-size: 13px; color: #5B6A7E">{{ c.source }}</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 13px">{{ c.due }}</span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Noms de centres et chiffres donnés à titre d'exemple. Aucune donnée patient n'est affichée dans le cockpit, uniquement des indicateurs agrégés par centre.</footer>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+renderVals() {
+const nav = [
+{ label: 'Cockpit réseau', count: '', href: '#', active: true },
+{ label: 'Centres', count: '95', href: 'Fiche-centre.dc.html' },
+{ label: 'Engagements NF518', count: '9', href: '#' },
+{ label: 'Écarts et actions', count: '64', href: '#' },
+{ label: 'Audits', count: '12', href: '#' },
+{ label: 'Preuves et documents', count: '', href: '#' },
+{ label: 'Imports Cosium et Wizzville', count: '', href: 'Imports.dc.html' }
+].map(n => ({ ...n, bg: n.active ? '#FF6701' : 'transparent', fg: n.active ? '#1B2140' : '#E4E7F3', weight: n.active ? 600 : 400 }));
+const kpis = [
+{ label: 'Conformité globale', value: '86,4 %', delta: '+1,2 pt vs octobre', deltaColor: '#1E7A4C' },
+{ label: 'Centres en écart majeur', value: '6 / 95', delta: '2 de plus qu’en octobre', deltaColor: '#B3261E' },
+{ label: 'Actions en retard', value: '23', delta: '9 franchises à relancer', deltaColor: '#8A5A00' },
+{ label: 'Dossiers contrôlés', value: '2 140', delta: '22 par centre et par mois, tirés au hasard', deltaColor: '#5B6A7E' }
+];
+const th = [
+['Compétences et éthique', 'Déclaratif · diplômes, formation continue', 94, 97],
+['Tests audiométriques', 'Wizzville · otoscopie, audiométries', 90, 94],
+['Choix et adaptation des aides', 'Wizzville · mesures · Cosium · devis 100 % Santé', 78, 88],
+['Locaux et équipements', 'Déclaratif · cabine, étalonnage', 88, 96],
+['Information et conseil au patient', 'Cosium · devis, documents remis', 90, 93],
+['Contrôle d\u2019efficacité et suivi', 'Wizzville · séances à 3, 6 et 12 mois', 72, 86],
+['Lien avec le médecin prescripteur', 'Cosium · ordonnance, compte rendu', 86, 92],
+['Service après-vente et accessoires', 'Cosium · SAV, garanties', 80, 90],
+['Qualité de service', 'Cosium · enquêtes, réclamations', 78, 89]
+];
+const themes = th.map(t => ({ label: t[0], source: t[1], fr: t[2] + ' %', su: t[3] + ' %', frW: t[2] + '%', suW: t[3] + '%' }));
+const ct = [
+['Saint-Étienne Centre', 'Auvergne-Rhône-Alpes', 'Franchise', 64, 'Séances à 6 mois absentes pour 11 dossiers', 'Wizzville', '15/12'],
+['Rouen Gare', 'Normandie', 'Franchise', 68, 'Étalonnage de l\u2019audiomètre échu depuis 52 jours', 'Déclaratif', '08/12'],
+['Toulon Mayol', 'Provence-Alpes-Côte d\u2019Azur', 'Franchise', 70, 'Compte rendu non envoyé au médecin dans 14 dossiers', 'Cosium', '20/12'],
+['Lille Vauban', 'Hauts-de-France', 'Succursale', 74, '5 réclamations clôturées hors délai', 'Cosium', '12/01'],
+['Nantes Commerce', 'Pays de la Loire', 'Franchise', 76, 'Offre 100 % Santé non tracée sur 12 devis', 'Cosium', '12/01'],
+['Dijon Darcy', 'Bourgogne-Franche-Comté', 'Franchise', 77, 'Mesures in vivo absentes sur 9 réglages', 'Wizzville', '19/01'],
+['Bordeaux Chartrons', 'Nouvelle-Aquitaine', 'Succursale', 79, 'Formation continue sous 10 h pour 1 audioprothésiste', 'Déclaratif', '19/01'],
+['Metz Gare', 'Grand Est', 'Franchise', 80, 'Enquête de satisfaction non envoyée', 'Cosium', '26/01']
+];
+const centres = ct.map(c => ({ name: c[0], region: c[1], type: c[2], score: c[3] + ' %', scoreW: c[3] + '%', gap: c[4], source: c[5], due: c[6], color: c[3] < 72 ? '#B3261E' : '#8A5A00' }));
+return { nav, kpis, themes, centres };
+}
+}
+</script>
+</body>
+</html>

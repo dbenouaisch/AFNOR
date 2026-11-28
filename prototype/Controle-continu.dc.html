@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Contrôle continu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; background: #F1F2F6; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 14px; line-height: 1.45">
+
+<div style="background: #30395C; color: #E4E7F3; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 56px">
+<span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 15px">IA</span><span style="font-weight: 600; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFB27A; font-weight: 500">Retour au cockpit réseau</a>
+</div>
+
+<main style="box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1440px; margin: 0 auto">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Contrôle continu</h1>
+<span style="color: #5B6A7E; max-width: 720px">Les règles NF518 sont évaluées chaque nuit sur les imports Cosium et Wizzville. Les scores portent sur 90 jours glissants, plus sur un mois civil.</span>
+</div>
+<span style="display: flex; align-items: center; gap: 8px; color: #5B6A7E; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1E7A4C"></span>Dernière évaluation : 27/11 à 06:45</span>
+</header>
+
+<section aria-label="Indicateurs" style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+<div style="flex: 1 1 220px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<span style="color: #5B6A7E; font-size: 13px">{{ k.label }}</span>
+<span style="font-family: 'Dosis', sans-serif; font-size: 38px; font-weight: 600; line-height: 1.05">{{ k.value }}</span>
+<span style="font-size: 13px; color: {{ k.color }}">{{ k.note }}</span>
+</div>
+</sc-for>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<section style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Dérives sur 12 semaines</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #5B6A7E">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #1E7A4C"></span>90 % et plus</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #E5B94E"></span>70 à 89 %</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: #B3261E"></span>Sous 70 %</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 560px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="flex: 0 0 170px; min-width: 0; font-weight: 600">{{ r.name }}</span>
+<span style="flex: 0 0 70px; font-size: 12px; color: #5B6A7E">{{ r.type }}</span>
+<span style="flex: 1; display: flex; gap: 3px">
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="12">
+<span style="flex: 1; height: 28px; border-radius: 3px; background: {{ c.bg }}"></span>
+</sc-for>
+</span>
+<span style="flex: 0 0 90px; text-align: right; font-family: 'Dosis', sans-serif; font-size: 16px; font-weight: 600; color: {{ r.color }}">{{ r.trend }}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 12px; color: #5B6A7E"><span style="flex: 0 0 170px"></span><span style="flex: 0 0 70px"></span><span style="flex: 1; display: flex; justify-content: space-between"><span>Il y a 12 semaines</span><span>Cette semaine</span></span><span style="flex: 0 0 90px"></span></div>
+</div>
+</div>
+</section>
+
+<section style="flex: 2 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Alertes ouvertes</h2>
+<sc-for list="{{ alerts }}" as="a" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #E6E8F0">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: flex-start">
+<span style="font-weight: 600; min-width: 0">{{ a.centre }}</span>
+<span style="flex: 0 0 auto; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{ a.bg }}; color: {{ a.fg }}">{{ a.level }}</span>
+</div>
+<span style="color: #3B495B">{{ a.rule }}</span>
+<span style="font-size: 12px; color: #5B6A7E">{{ a.next }}</span>
+</div>
+</sc-for>
+</section>
+
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Ce qui se passe quand un centre dérive</h2>
+<span style="font-size: 13px; color: #5B6A7E">Seuils et délais proposés, à valider avec la direction qualité et le référentiel NF518.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch">
+<sc-for list="{{ ladder }}" as="l" hint-placeholder-count="4">
+<div style="flex: 1 1 240px; min-width: 0; border: 1px solid #DADDE8; border-top: 4px solid {{ l.color }}; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'Dosis', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B6A7E">{{ l.step }}</span>
+<span style="font-weight: 600">{{ l.when }}</span>
+<span style="color: #3B495B">{{ l.what }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Échantillonnage des dossiers</h2>
+<span style="color: #3B495B; max-width: 820px">22 dossiers par centre et par mois, tirés au hasard parmi les appareillages récents, plus tout dossier signalé par une règle. Un centre ne choisit pas ses dossiers. Le tirage est identique pour une franchise et une succursale.</span>
+</section>
+
+<footer style="font-size: 12px; color: #5B6A7E">Maquette. Centres, scores et seuils donnés à titre d'exemple.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+const kpis = [
+{ label: 'Règles évaluées cette nuit', value: '760', note: '8 règles × 95 centres', color: '#5B6A7E' },
+{ label: 'Alertes ouvertes', value: '31', note: '7 de plus que la semaine passée', color: '#B3261E' },
+{ label: 'Centres en dérive', value: '11', note: 'Score en baisse depuis 3 semaines', color: '#8A5A00' },
+{ label: 'Audits ciblés déclenchés', value: '4', note: 'Sous 30 jours', color: '#30395C' }
+];
+const col = v => v >= 90 ? '#1E7A4C' : (v >= 70 ? '#E5B94E' : '#B3261E');
+const data = [
+['Saint-Étienne Centre', 'Franchise', [78, 77, 76, 75, 74, 72, 71, 69, 68, 67, 65, 64]],
+['Rouen Gare', 'Franchise', [82, 81, 81, 79, 78, 77, 75, 73, 72, 70, 69, 68]],
+['Toulon Mayol', 'Franchise', [88, 87, 86, 86, 84, 82, 79, 76, 74, 72, 71, 70]],
+['Lille Vauban', 'Succursale', [84, 85, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74]],
+['Nantes Commerce', 'Franchise', [80, 79, 80, 79, 78, 78, 77, 77, 76, 77, 76, 76]],
+['Bordeaux Chartrons', 'Succursale', [93, 92, 92, 91, 90, 89, 88, 86, 84, 82, 80, 79]]
+];
+const rows = data.map(d => {
+const first = d[2][0], last = d[2][11], diff = last - first;
+return { name: d[0], type: d[1], cells: d[2].map(v => ({ bg: col(v) })), trend: (diff > 0 ? '+' : '−') + Math.abs(diff) + ' pts', color: '#B3261E' };
+});
+const alerts = [
+{ centre: 'Rouen Gare', level: 'Escalade', bg: '#FBE4E1', fg: '#B3261E', rule: 'Étalonnage de l’audiomètre échu depuis 52 jours.', next: 'Audit ciblé à programmer avant le 08/12' },
+{ centre: 'Saint-Étienne Centre', level: 'Escalade', bg: '#FBE4E1', fg: '#B3261E', rule: 'Séances à 6 mois absentes, suivi sous 70 % depuis 4 semaines.', next: 'Audit du 15/12 maintenu' },
+{ centre: 'Toulon Mayol', level: 'Alerte', bg: '#FCF0D4', fg: '#8A5A00', rule: 'Comptes rendus au médecin sous 80 % depuis 2 semaines.', next: 'Action créée, référent prévenu' },
+{ centre: 'Metz Gare', level: 'Relance', bg: '#E4E7F3', fg: '#30395C', rule: 'Aucun import Cosium depuis 3 jours.', next: 'Message au gérant envoyé à 07:00' },
+{ centre: 'Bordeaux Chartrons', level: 'Information', bg: '#E4E7F3', fg: '#30395C', rule: 'Formation continue sous 10 h par an pour 1 audioprothésiste.', next: 'Notification au responsable du centre' }
+];
+const ladder = [
+{ step: 'Information', when: 'Une exigence passe sous 90 %', what: 'Le centre reçoit une notification et voit le dossier concerné.', color: '#C5CAD9' },
+{ step: 'Alerte', when: 'Sous 80 % pendant 2 semaines', what: 'Une action est créée pour le centre et le référent qualité est prévenu.', color: '#E5B94E' },
+{ step: 'Escalade', when: 'Sous 70 % pendant 4 semaines, ou étalonnage échu', what: 'Le siège qualité est alerté et un audit ciblé est planifié sous 30 jours.', color: '#B3261E' },
+{ step: 'Relance technique', when: 'Import manquant depuis 3 jours', what: 'Message au gérant. Le score est suspendu pour ne pas pénaliser à tort.', color: '#30395C' }
+];
+return { kpis, rows, alerts, ladder };
+}
+}
+</script>
+</body>
+</html>

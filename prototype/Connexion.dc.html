@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Dosis:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+h1,h2{font-family:'Dosis',sans-serif;letter-spacing:0}
+button,input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="min-height: 100%; display: flex; flex-wrap: wrap; font-family: 'Open Sans', system-ui, sans-serif; color: #30395C; font-size: 15px; line-height: 1.5; background: #F1F2F6">
+
+<section style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; background: #30395C; color: #E4E7F3; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+<span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 50%; background: #000000; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Dosis', sans-serif; font-weight: 700; font-size: 19px">IA</span><span style="font-family: 'Dosis', sans-serif; font-size: 22px; font-weight: 700; color: #FFFFFF">Idéal Audition · Qualité</span></span>
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 460px">
+<h1 style="margin: 0; font-size: 42px; font-weight: 600; line-height: 1.1; color: #FFFFFF">Content de vous revoir</h1>
+<span style="color: #E4E7F3">Retrouvez vos tâches, vos preuves et l'avancement de votre centre. Chaque centre a son propre accès, vous ne verrez que le vôtre.</span>
+</div>
+<span style="font-size: 13px; color: #A9B1D6">Vous allez adorer tout entendre !</span>
+</section>
+
+<section style="flex: 1 1 420px; min-width: 0; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; justify-content: center; align-items: center">
+<form style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 600">Connexion</h2>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="email" style="font-weight: 600">Adresse e-mail</label>
+<input id="email" type="email" placeholder="prenom.nom@exemple.fr" style="box-sizing: border-box; min-height: 52px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; font-size: 16px; color: #30395C; background: #FFFFFF">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pwd" style="font-weight: 600">Mot de passe</label>
+<input id="pwd" type="password" style="box-sizing: border-box; min-height: 52px; padding: 0 14px; border: 1px solid #8D96AD; border-radius: 7px; font-size: 16px; color: #30395C; background: #FFFFFF">
+</div>
+<a href="Mes-centres.dc.html" style="min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #30395C; color: #FFFFFF; font-size: 16px; font-weight: 600">Se connecter</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; justify-content: center; color: #30395C; text-decoration: underline">Mot de passe oublié</a>
+
+<div style="background: #FFFFFF; border: 1px solid #DADDE8; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 600">Après la connexion</span>
+<span style="font-size: 14px; color: #3B495B"><strong>Franchisé de plusieurs centres</strong> : vous choisissez le centre à ouvrir.</span>
+<span style="font-size: 14px; color: #3B495B"><strong>Responsable d'un centre</strong> : vous arrivez directement sur votre centre.</span>
+<span style="font-size: 14px; color: #3B495B"><strong>Siège qualité et contrôleur</strong> : vous arrivez sur le cockpit réseau.</span>
+</div>
+</form>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
