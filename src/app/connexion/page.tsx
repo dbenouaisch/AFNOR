@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { destinationApresConnexion } from '@/lib/auth/redirection';
-import { sessionCourante } from '@/lib/auth/session';
+import { sessionBrute } from '@/lib/auth/session';
 import styles from './connexion.module.css';
 import { FormulaireConnexion } from './formulaire';
 
@@ -13,7 +13,7 @@ export default async function PageConnexion({
   searchParams: Promise<{ invitation?: string }>;
 }) {
   const { invitation } = await searchParams;
-  const acteur = await sessionCourante();
+  const acteur = await sessionBrute();
   if (acteur) redirect(destinationApresConnexion(acteur));
   return (
     <div className={styles.page}>

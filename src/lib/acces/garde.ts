@@ -1,13 +1,17 @@
 import { notFound, redirect } from 'next/navigation';
 import { getDb } from '../db';
 import { type Acteur, type Action, type Cible, peut } from '../droits';
-import { sessionCourante } from '../auth/session';
+import { mfaManquante } from '../auth/mfa-regle';
+import { sessionBrute, sessionCourante } from '../auth/session';
 import { trouverCentre } from './centres';
 
 export type ActeurConnecte = NonNullable<Awaited<ReturnType<typeof sessionCourante>>>;
 
 /** Pour une page ou une action serveur : renvoie l'utilisateur connecté, sinon redirige vers la connexion. */
 export async function exigerSession(): Promise<ActeurConnecte> {
+  const brute = await sessionBrute();
+  if (!brute) redirect('/connexion');
+  if (mfaManquante(brute)) redirect('/securite');
   const acteur = await sessionCourante();
   if (!acteur) redirect('/connexion');
   return acteur;

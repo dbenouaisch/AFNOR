@@ -89,6 +89,13 @@ model Utilisateur {
   derniereConnexion DateTime?
   // Incrémenté pour révoquer toutes les sessions de l'utilisateur.
   versionJeton      Int               @default(0)
+  // Double facteur (TOTP). Le secret est chiffré (AES-GCM) ; actif seulement quand mfaActifLe est renseigné.
+  mfaSecret         String?
+  mfaActifLe        DateTime?
+  // Dernier pas de 30 s accepté : un même code ne sert qu'une fois.
+  mfaDernierPas     Int?
+  // Empreintes SHA-256 des codes de secours non utilisés.
+  mfaCodesSecours   String[]          @default([])
   affectations      Affectation[]
   journal           JournalActivite[]
   documents         Document[]

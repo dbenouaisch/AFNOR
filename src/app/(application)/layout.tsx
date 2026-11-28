@@ -24,6 +24,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
           {peut(acteur, 'FICHE_CENTRE') ? <Link href="/centres">Centres</Link> : null}
           {peut(acteur, 'IMPORTS_LIRE') ? <Link href="/imports">Imports</Link> : null}
           {peut(acteur, 'EQUIPE_LIRE') ? <Link href="/equipe">Équipe</Link> : null}
+          <Link href="/securite">Sécurité</Link>
           <Link href="/notifications">Notifications{nonLues > 0 ? ` (${nonLues})` : ''}</Link>
           {peut(acteur, 'ADMINISTRATION_ECRIRE') ? (
             <Link href="/administration">Administration</Link>

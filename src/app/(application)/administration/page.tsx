@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { exigerDroit } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
 import { seuilsDepuisParametres } from '@/lib/referentiel/bareme';
@@ -33,6 +34,9 @@ export default async function PageAdministration() {
           Réseau, référentiel et seuils. Chaque changement est journalisé.
         </span>
       </header>
+      <p>
+        <Link href="/administration/journal">Consulter le journal d’activité</Link>
+      </p>
       <h2>Évaluation des règles</h2>
       <form action={lancerEvaluation}>
         <button type="submit" className={styles.boutonSecondaire}>

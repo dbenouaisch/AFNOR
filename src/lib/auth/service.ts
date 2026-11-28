@@ -86,7 +86,7 @@ export async function chargerActeur(
   db: PrismaClient,
   utilisateurId: string,
   versionJeton: number,
-): Promise<(Acteur & { email: string; nom: string; prenom: string }) | null> {
+): Promise<(Acteur & { email: string; nom: string; prenom: string; mfaActif: boolean }) | null> {
   const u = await db.utilisateur.findUnique({
     where: { id: utilisateurId },
     include: { affectations: true },
@@ -101,5 +101,6 @@ export async function chargerActeur(
     email: u.email,
     nom: u.nom,
     prenom: u.prenom,
+    mfaActif: u.mfaActifLe !== null,
   };
 }

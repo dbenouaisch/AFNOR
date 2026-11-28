@@ -1,7 +1,10 @@
 import type { Acteur } from '../droits';
+import { mfaManquante } from './mfa-regle';
 
 export const ROUTES = {
   connexion: '/connexion',
+  securite: '/securite',
+  verification: '/connexion/verification',
   reseau: '/reseau',
   mesCentres: '/mes-centres',
   accesRefuse: '/acces-refuse',
@@ -14,7 +17,8 @@ export const ROUTES = {
  * Collaborateur, directeur régional et référent ne sont pas précisés par la spec : hypothèses validées avec le client
  * (centre pour le collaborateur, cockpit réseau pour les rôles globaux).
  */
-export function destinationApresConnexion(acteur: Acteur): string {
+export function destinationApresConnexion(acteur: Acteur & { mfaActif?: boolean }): string {
+  if (mfaManquante(acteur)) return ROUTES.securite;
   if (acteur.roleGlobal) return ROUTES.reseau;
   const { affectations } = acteur;
   if (affectations.some((a) => a.role === 'GERANT')) return ROUTES.mesCentres;
