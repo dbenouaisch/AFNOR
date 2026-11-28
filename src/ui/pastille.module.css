@@ -1,0 +1,38 @@
+.pastille {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.ok {
+  background: var(--color-ok-bg);
+  color: var(--color-ok);
+}
+.attention {
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
+}
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.info {
+  background: var(--color-navy-tint);
+  color: var(--color-navy);
+}
+.doux {
+  background: var(--color-soft-bg);
+  color: var(--color-soft);
+}
+.neutre {
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+.marine {
+  background: var(--color-navy);
+  color: #ffffff;
+}

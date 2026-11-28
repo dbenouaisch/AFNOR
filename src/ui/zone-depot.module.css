@@ -1,0 +1,75 @@
+.zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.survol {
+  background: #fff1e6;
+  border-color: var(--color-orange);
+}
+
+.texte {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.titre {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.aide {
+  color: var(--color-text-2);
+  font-size: 14px;
+}
+
+/* Champ réel masqué visuellement mais atteignable au clavier ; le label sert de bouton. */
+.champ {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--color-navy);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zone:has(.champ:focus-visible) .bouton {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+.succes,
+.erreur {
+  min-height: 24px;
+  padding-top: 6px;
+  font-weight: 600;
+}
+.succes {
+  color: var(--color-ok);
+}
+.erreur {
+  color: var(--color-soft);
+}
