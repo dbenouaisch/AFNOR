@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { exigerCentre } from '@/lib/acces/garde';
 import styles from '../../coquille.module.css';
 
@@ -11,7 +12,10 @@ export default async function PageCentre({ params }: { params: Promise<{ id: str
         <h1>{centre.nom}</h1>
         <span className={styles.sousTitre}>{centre.ville}</span>
       </header>
-      <p className={styles.note}>Le suivi de ce centre arrive avec le lot suivant.</p>
+      <p>
+        <Link href={`/centres/${centre.id}/documents`}>Preuves et documents</Link>
+      </p>
+      <p className={styles.note}>Le suivi de ce centre arrive avec un lot suivant.</p>
     </>
   );
 }

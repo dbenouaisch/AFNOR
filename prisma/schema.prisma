@@ -64,6 +64,7 @@ model Centre {
   affectations Affectation[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  documents    Document[]
 
   @@unique([societeId, nom])
   @@index([regionId])
@@ -85,6 +86,9 @@ model Utilisateur {
   versionJeton      Int               @default(0)
   affectations      Affectation[]
   journal           JournalActivite[]
+  documents         Document[]
+  versionsDeposees  DocumentVersion[]
+  accesDocuments    AccesDocument[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
@@ -145,15 +149,16 @@ model Critere {
 // Niveau 2 : « engagement de service ». libelle = intitulé officiel. detail et preuve restent à saisir
 // depuis le PDF (colonnes « Détail », « Moyen associé », « Élément de preuve »).
 model Engagement {
-  id            String  @id @default(uuid(7)) @db.Uuid
-  critereId     String  @db.Uuid
-  critere       Critere @relation(fields: [critereId], references: [id], onDelete: Cascade)
+  id            String     @id @default(uuid(7)) @db.Uuid
+  critereId     String     @db.Uuid
+  critere       Critere    @relation(fields: [critereId], references: [id], onDelete: Cascade)
   libelle       String
   libelleCentre String?
   detail        String?
   pagePdf       Int?
   ordre         Int
   regles        Regle[]
+  documents     Document[]
 
   @@unique([critereId, libelle])
   @@index([critereId])
@@ -181,6 +186,102 @@ model Parametre {
   valeur      String
   description String
   updatedAt   DateTime @updatedAt
+}
+
+enum DocumentType {
+  PREUVE
+  EXPORT
+  RAPPORT
+  AUTRE
+}
+
+enum DocumentVisibilite {
+  CENTRE
+  RESEAU_QUALITE
+  PRIVE_QUALITE
+}
+
+enum DocumentStatut {
+  BROUILLON
+  A_VALIDER
+  VALIDE
+  REFUSE
+}
+
+enum ActionAcces {
+  VOIR
+  TELECHARGER
+}
+
+enum ContexteAcces {
+  ESPACE_CENTRE
+  ENVOYE_SIEGE
+  PENDANT_AUDIT
+}
+
+// Métadonnées d'un fichier. Les octets sont dans le stockage (Dropbox), sous une clé opaque (DocumentVersion).
+model Document {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  centreId     String             @db.Uuid
+  centre       Centre             @relation(fields: [centreId], references: [id])
+  titre        String
+  engagementId String?            @db.Uuid
+  engagement   Engagement?        @relation(fields: [engagementId], references: [id])
+  type         DocumentType       @default(PREUVE)
+  visibilite   DocumentVisibilite @default(CENTRE)
+  statut       DocumentStatut     @default(BROUILLON)
+  // Échéance (ex. certificat d'étalonnage). « À renouveler » en est dérivé, jamais stocké.
+  echeance     DateTime?          @db.Date
+  motifRefus   String?
+  deposePar    String             @db.Uuid
+  deposant     Utilisateur        @relation(fields: [deposePar], references: [id])
+  envoyeLe     DateTime?
+  // Suppression logique seulement : la purge physique relève de la politique de conservation.
+  supprimeLe   DateTime?
+  versions     DocumentVersion[]
+  acces        AccesDocument[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([centreId])
+  @@index([engagementId])
+}
+
+// Immuable : une nouvelle dépose crée une nouvelle version, jamais une modification.
+model DocumentVersion {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  documentId   String          @db.Uuid
+  document     Document        @relation(fields: [documentId], references: [id])
+  numero       Int
+  nomFichier   String
+  typeMime     String
+  tailleOctets Int
+  sha256       String
+  // Chemin opaque dans le stockage : aucun nom de centre, de fichier ou de personne.
+  cleStockage  String          @unique
+  deposePar    String          @db.Uuid
+  deposant     Utilisateur     @relation(fields: [deposePar], references: [id])
+  deposeLe     DateTime        @default(now())
+  acces        AccesDocument[]
+
+  @@unique([documentId, numero])
+}
+
+// Journal des ouvertures, écriture seule.
+model AccesDocument {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  documentId    String          @db.Uuid
+  document      Document        @relation(fields: [documentId], references: [id])
+  versionId     String          @db.Uuid
+  version       DocumentVersion @relation(fields: [versionId], references: [id])
+  utilisateurId String          @db.Uuid
+  utilisateur   Utilisateur     @relation(fields: [utilisateurId], references: [id])
+  action        ActionAcces
+  contexte      ContexteAcces
+  le            DateTime        @default(now())
+
+  @@index([documentId])
+  @@index([le])
 }
 
 // Écriture seule : l'application n'expose ni modification ni suppression. Jamais de nom de patient.

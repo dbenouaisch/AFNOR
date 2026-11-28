@@ -241,6 +241,8 @@ stateDiagram-v2
 
 Le prototype montre des fichiers « Centre seulement » au statut « Validé » (diplômes) : cas inatteignable dans ce modèle **[?]**, question 7.
 
+**Réalisé au lot 3 (28/11/2026)** : cycle ci-dessus implémenté dans `src/lib/documents/statuts.ts`. Un refus est motivé ; une nouvelle version n'est pas permise tant que le document est « À valider ». Un rôle de la qualité peut déposer un fichier « Privé qualité » (jamais visible du centre). Le collaborateur ne peut pas encore déposer (droit « tâche assignée », disponible au lot 7). La suppression logique n'a pas d'écran : à décider avec la question 7.
+
 ### 4.4 Audit et accès temporaire du siège
 
 ```mermaid
@@ -442,7 +444,7 @@ La base PostgreSQL porte les **métadonnées et les droits** ; Dropbox ne contie
 
 ```ts
 interface StorageService {
-  put(key: string, body: Readable, meta: { size: number; contentType: string; sha256: string }): Promise<{ key: string }>;
+  put(key: string, body: Buffer /* lot 3 : Buffer plutôt que Readable, preuves limitées à 25 Mo */, meta: { size: number; contentType: string; sha256: string }): Promise<{ key: string }>;
   get(key: string): Promise<{ stream: Readable; size: number; contentType: string }>;
   exists(key: string): Promise<boolean>;
   delete(key: string): Promise<void>;          // réservé aux purges de rétention

@@ -41,6 +41,9 @@ services:
     environment:
       DATABASE_URL: postgresql://cockpit:${POSTGRES_PASSWORD}@db:5432/cockpit
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
+      DROPBOX_APP_KEY: ${DROPBOX_APP_KEY:?DROPBOX_APP_KEY est obligatoire}
+      DROPBOX_APP_SECRET: ${DROPBOX_APP_SECRET:?DROPBOX_APP_SECRET est obligatoire}
+      DROPBOX_REFRESH_TOKEN: ${DROPBOX_REFRESH_TOKEN:?DROPBOX_REFRESH_TOKEN est obligatoire}
     depends_on:
       migrate:
         condition: service_completed_successfully

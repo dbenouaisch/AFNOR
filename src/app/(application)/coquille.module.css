@@ -206,3 +206,46 @@
   font-weight: 500;
   text-decoration: none;
 }
+
+/* Documents (lot 3) */
+.depot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zoneDepot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  padding: 20px;
+  border: 2px dashed #8d96ad;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-muted);
+}
+.zoneDepotActive {
+  border-color: var(--color-navy);
+  background: #e4e7f3;
+}
+.envois {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.envois li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.ligneAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
