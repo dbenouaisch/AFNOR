@@ -26,4 +26,4 @@
 ## Conséquences
 
 - Les lots suivants ajoutent des modèles Prisma et des migrations ; chaque migration est un commit.
-- `Authjs`, `argon2`, `pg-boss` et l'adaptateur Dropbox seront justifiés à leur lot (1, 3, 5).
+- ~~`Authjs`~~ (remplacé par `jose`, voir ADR 0002), `argon2` (`@node-rs/argon2`), `pg-boss` et l'adaptateur Dropbox seront justifiés à leur lot (1, 3, 5).

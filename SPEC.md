@@ -582,9 +582,9 @@ Besoins non définis : fournisseur d'e-mail, plages horaires, regroupement en r�
 21. **Parcours de certification** : qui renseigne les étapes et d'où viennent les dates ? Lien avec AFNOR (recevabilité, rapport) ?
 22. **Référentiel** : les 9 engagements et leurs règles sont « reconstitués » à partir de l'ISO 21388 ; il faut le texte officiel, un mécanisme de **versions du référentiel** et la grille d'audit complète (seul l'engagement 6 est détaillé).
 23. **Échantillonnage** : définition d'un « appareillage récent », tirage stocké et rejouable, dossiers signalés en plus, règle identique franchises et succursales ?
-24. **Succursales** : ont-elles des utilisateurs avec les mêmes rôles ? Le directeur régional peut-il agir ou seulement lire ? Les seuils diffèrent-ils (le cockpit montre deux séries) ?
+24. **Succursales** : ont-elles des utilisateurs avec les mêmes rôles ? Le directeur régional peut-il agir ou seulement lire ? Les seuils diffèrent-ils (le cockpit montre deux séries) ? **Décision du client (28/11/2026) : directeur régional en lecture seule dans le périmètre de sa région** (implémenté : succursales de sa région).
 25. **Équipements et personnel** : suit-on des données structurées (heures de formation par audioprothésiste, dates d'étalonnage) ou seulement des fichiers ?
-26. **Authentification** : mot de passe seul ou double facteur ; connexion unique (SSO) ; qui crée les comptes du siège (le prototype ne montre que l'invitation côté franchisé).
+26. **Authentification** : mot de passe seul ou double facteur ; connexion unique (SSO) ; qui crée les comptes du siège (le prototype ne montre que l'invitation côté franchisé). **Décision du client (28/11/2026) : mot de passe simple au lot 1** ; MFA prévu au lot 10 ; comptes du siège créés par l'administrateur technique (proposition).
 27. **Notifications** : fournisseur d'e-mail, heures d'envoi (07:00), fréquence, préférences.
 28. **Conservation et droits** : durées de conservation des exports, preuves, journaux et notes ; effacement d'un centre qui quitte le réseau.
 29. **Rapport d'audit** : format, contenu, génération, signature ; qui le reçoit.

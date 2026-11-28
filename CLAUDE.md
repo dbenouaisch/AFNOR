@@ -5,14 +5,15 @@ Application web métier interne : suivi de conformité NF518 de 95 centres d'aud
 **Référence unique : `SPEC.md`** (rôles, modèle, workflows, écrans, lots). Le prototype visuel est dans `prototype/` (lecture seule).
 
 ## État du projet
-`SPEC.md` validé. **Lot 0 (fondations) réalisé** : squelette Next.js, PostgreSQL + Prisma, point de santé, kit d'interface (`/demo`), Docker + Caddy, CI. Prochain : **lot 1** (comptes, rôles, périmètres). Les lots 5 et 7 restent bloqués par les questions 3 et 4 de `SPEC.md` section 9. Décisions de stack et écarts : `docs/adr/0001-stack.md`.
+`SPEC.md` validé. **Lots 0 (fondations) et 1 (comptes, rôles, périmètres) réalisés** : squelette Next.js, PostgreSQL + Prisma, kit d'interface (`/demo`), Docker + Caddy, CI ; puis modèle utilisateurs/affectations, module de droits (`src/lib/droits`, matrice 2.2), authentification par mot de passe, filtrage par centre côté serveur (`src/lib/acces`), connexion, coquille et seed de démonstration. Prochain : **lot 2**. Les lots 5 et 7 restent bloqués par les questions 3 et 4 de `SPEC.md` section 9. Décisions de stack et écarts : `docs/adr/0001-stack.md`.
 **Next.js 16 n'est pas celui que tu connais** : lire `node_modules/next/dist/docs/` avant d'écrire du code Next.js. Idem pour Prisma 7 (config dans `prisma.config.ts`, client généré dans `src/generated/prisma`, adaptateur `@prisma/adapter-pg`).
 
 ## Stack cible
 - **Next.js (App Router) en monolithe**, TypeScript strict, Node 22 LTS, pnpm.
 - Pourquoi pas React/Vite + API séparée : une seule application à déployer et à sécuriser pour 90 utilisateurs ; les droits par centre se vérifient au même endroit que les requêtes (composants serveur, route handlers) ; le flux de fichiers Dropbox passe par les route handlers sans CORS ni second serveur.
 - PostgreSQL 16 + **Prisma** (migrations versionnées dans `prisma/migrations`, jamais de modification d'une migration appliquée).
-- **Auth.js** (Credentials, sessions JWT courtes + `versionJeton` pour la révocation), hash **argon2id**, rôles par affectation (voir SPEC 2).
+- Sessions maison : JWT signé (`jose`) en cookie httpOnly, `versionJeton` pour la révocation ; hash **argon2id** (`@node-rs/argon2`) ; rôles par affectation (voir SPEC 2 et `docs/adr/0002-authentification.md`).
+- **Droits** : tout accès à des données d'un centre passe par `src/lib/acces` (`listerCentres`, `trouverCentre`, gardes) ; ne jamais requêter `centre` ou ses dépendances sans le filtre de périmètre. La matrice 2.2 vit dans `src/lib/droits/matrice.ts`.
 - **zod** pour toute entrée (formulaires, routes, variables d'environnement).
 - Worker séparé (`src/worker`) pour imports, évaluations, alertes, e-mails ; file basée sur PostgreSQL (pg-boss), pas de Redis.
 - Tests : **Vitest** (unitaires et intégration sur PostgreSQL de test), Playwright pour quelques parcours (à ajouter au lot 1).
