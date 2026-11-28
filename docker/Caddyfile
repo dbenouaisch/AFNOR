@@ -1,0 +1,15 @@
+# Reverse proxy HTTPS. DOMAIN : nom de domaine public en production ; « localhost » en local
+# (Caddy utilise alors son autorité interne, le navigateur affiche un avertissement de certificat).
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	reverse_proxy app:3000
+}

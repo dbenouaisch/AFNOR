@@ -37,3 +37,6 @@ next-env.d.ts
 
 # Client Prisma généré (pnpm db:generate)
 /src/generated/
+
+# Config de production Docker (docker/prod.env.example sert de modèle)
+/docker/prod.env

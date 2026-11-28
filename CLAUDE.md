@@ -5,7 +5,8 @@ Application web métier interne : suivi de conformité NF518 de 95 centres d'aud
 **Référence unique : `SPEC.md`** (rôles, modèle, workflows, écrans, lots). Le prototype visuel est dans `prototype/` (lecture seule).
 
 ## État du projet
-Phase documentation terminée. **Aucun code applicatif tant que `SPEC.md` et ses questions ouvertes (section 9) ne sont pas validés.** Lots de développement : `SPEC.md` section 10.
+`SPEC.md` validé. **Lot 0 (fondations) réalisé** : squelette Next.js, PostgreSQL + Prisma, point de santé, kit d'interface (`/demo`), Docker + Caddy, CI. Prochain : **lot 1** (comptes, rôles, périmètres). Les lots 5 et 7 restent bloqués par les questions 3 et 4 de `SPEC.md` section 9. Décisions de stack et écarts : `docs/adr/0001-stack.md`.
+**Next.js 16 n'est pas celui que tu connais** : lire `node_modules/next/dist/docs/` avant d'écrire du code Next.js. Idem pour Prisma 7 (config dans `prisma.config.ts`, client généré dans `src/generated/prisma`, adaptateur `@prisma/adapter-pg`).
 
 ## Stack cible
 - **Next.js (App Router) en monolithe**, TypeScript strict, Node 22 LTS, pnpm.
@@ -23,7 +24,7 @@ Phase documentation terminée. **Aucun code applicatif tant que `SPEC.md` et ses
 cockpit-nf518/
 ├─ prototype/               LECTURE SEULE (référence fonctionnelle et visuelle)
 ├─ SPEC.md  CLAUDE.md
-├─ prisma/                  schema.prisma, migrations/, seed.ts
+├─ prisma/                  schema.prisma, migrations/, seed.ts  (config : prisma.config.ts à la racine)
 ├─ src/
 │  ├─ app/                  routes Next.js : (auth)/, (siege)/, (centre)/, api/
 │  ├─ modules/<domaine>/    service.ts, policy.ts (droits), schema.ts (zod), états.ts, *.test.ts
@@ -54,17 +55,23 @@ cockpit-nf518/
 - **Vocabulaire** : « audit » = audit NF ; « journal d'activité » = journal technique ; « journal des ouvertures » = accès aux fichiers visible des centres.
 - **Interface** : reprendre les tokens et composants de `SPEC.md` 5.16 ; cibles tactiles ≥ 44 px ; contrastes AA ; toujours un `<label>` ; pas de rôle ARIA sur des `div` cliquables.
 
-## Commandes (à compléter quand elles existeront)
+## Commandes
+Prérequis : Node 22 (`.nvmrc` ; Prisma ne supporte pas Node 26), pnpm 12, Docker. Première fois : `cp .env.example .env`.
 ```
-pnpm dev            # serveur de développement          (à créer)
-pnpm build          # build de production                (à créer)
-pnpm test           # tests Vitest                       (à créer)
-pnpm lint           # ESLint + typecheck                 (à créer)
-pnpm db:migrate     # prisma migrate dev                 (à créer)
-pnpm db:seed        # données de démonstration           (à créer)
-pnpm worker         # worker de nuit en local            (à créer)
-docker compose up   # application + PostgreSQL + Caddy   (à créer)
+docker compose -f docker/docker-compose.yml up -d db   # PostgreSQL de dev (port 5433)
+pnpm install && pnpm db:generate     # dépendances + client Prisma (src/generated, non versionné)
+pnpm db:migrate                      # prisma migrate dev (crée/applique une migration)
+pnpm db:seed                         # données de démonstration (idempotent)
+pnpm dev                             # serveur de développement (http://localhost:3000, kit : /demo)
+pnpm test                            # tests unitaires (sans base)
+pnpm test:integration                # tests sur la vraie base (.env + base migrée)
+pnpm lint                            # ESLint + tsc --noEmit
+pnpm format:check | pnpm format      # Prettier
+pnpm build                           # prisma generate + next build
+docker compose -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build   # pile complète (modèle : docker/prod.env.example)
+# pnpm worker : à créer au lot 5/6
 ```
+Avant tout commit : `pnpm format:check && pnpm lint && pnpm test`. Un `pnpm add` modifie le lockfile : le committer avec `package.json`.
 
 ## Règles de travail pour Claude
 1. **Toujours proposer un plan avant de coder un lot** et attendre l'accord.

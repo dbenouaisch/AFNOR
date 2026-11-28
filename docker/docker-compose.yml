@@ -1,5 +1,7 @@
 # Développement local : base PostgreSQL seule (l'application tourne avec `pnpm dev`).
 #   docker compose -f docker/docker-compose.yml up -d db
+name: cockpit-nf518-dev
+
 services:
   db:
     image: postgres:16-alpine

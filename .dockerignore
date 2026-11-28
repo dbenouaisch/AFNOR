@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+.next
+coverage
+prototype
+docs
+docker
+*.md
+.env
+.env.*
+!.env.example
+src/generated
