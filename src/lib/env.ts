@@ -27,3 +27,22 @@ export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
 }
+
+const schemaSession = z.object({
+  // Clé de signature des cookies de session (HS256). Au moins 32 caractères aléatoires :
+  // openssl rand -base64 48. Changer la valeur déconnecte tout le monde.
+  SESSION_SECRET: z.string().min(32, 'SESSION_SECRET doit contenir au moins 32 caractères'),
+});
+
+export function parseSessionSecret(source: Record<string, string | undefined>): string {
+  const result = schemaSession.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Variables d'environnement invalides :\n${z.prettifyError(result.error)}`);
+  }
+  return result.data.SESSION_SECRET;
+}
+
+/** Lue à part de `getEnv()` : seules les requêtes authentifiées en ont besoin (pas les migrations ni le seed). */
+export function getSessionSecret(): string {
+  return parseSessionSecret(process.env);
+}

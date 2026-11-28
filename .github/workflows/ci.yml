@@ -29,6 +29,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://cockpit:cockpit@localhost:5432/cockpit
+      SESSION_SECRET: ci-uniquement-secret-de-test-de-plus-de-32-caracteres
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

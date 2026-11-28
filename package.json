@@ -23,8 +23,10 @@
     "test:integration": "INTEGRATION=1 vitest run --no-file-parallelism integration"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "jose": "^6.2.18",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
