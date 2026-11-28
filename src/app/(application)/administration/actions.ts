@@ -11,6 +11,8 @@ import {
   modifierSeuils,
 } from '@/lib/administration/service';
 import { getDb } from '@/lib/db';
+import { journaliser } from '@/lib/journal';
+import { evaluerNuit } from '@/lib/scores/evaluation';
 
 export interface EtatAdmin {
   erreur?: string;
@@ -76,4 +78,18 @@ export async function basculerCentre(f: FormData): Promise<void> {
   await changerActifCentre(getDb(), acteur, champ(f, 'centreId'), champ(f, 'actif') === 'true');
   revalidatePath('/administration');
   revalidatePath('/centres');
+}
+
+export async function lancerEvaluation(): Promise<void> {
+  const acteur = await exigerDroit('ADMINISTRATION_ECRIRE');
+  const db = getDb();
+  const bilan = await evaluerNuit(db);
+  await journaliser(db, {
+    utilisateurId: acteur.id,
+    action: 'EVALUATION_LANCEE_A_LA_MAIN',
+    entite: 'Evaluation',
+    apres: { ...bilan },
+  });
+  revalidatePath('/reseau');
+  revalidatePath('/administration');
 }

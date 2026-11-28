@@ -1,0 +1,68 @@
+.pastille {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.BIEN_PARTI {
+  background: var(--color-ok-bg);
+  color: var(--color-ok);
+}
+.ON_Y_VA {
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
+}
+.A_PRIORISER {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.NON_MESURE {
+  background: var(--color-track);
+  color: var(--color-muted);
+}
+.piste {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-track);
+  overflow: hidden;
+  min-width: 80px;
+}
+.remplissage {
+  height: 100%;
+  border-radius: 999px;
+}
+.remplissage.BIEN_PARTI {
+  background: var(--color-ok);
+}
+.remplissage.ON_Y_VA {
+  background: var(--color-warn-bar);
+}
+.remplissage.A_PRIORISER {
+  background: var(--color-danger);
+}
+.courbe {
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+}
+.courbe polyline {
+  fill: none;
+  stroke: var(--color-navy);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.courbe .repere {
+  stroke: var(--color-orange);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+.courbe text {
+  fill: var(--color-muted);
+  font-size: 10px;
+}
+.tendance {
+  font-size: 13px;
+  color: var(--color-muted);
+}

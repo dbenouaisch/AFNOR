@@ -2,7 +2,7 @@ import { exigerDroit } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
 import { seuilsDepuisParametres } from '@/lib/referentiel/bareme';
 import styles from '../coquille.module.css';
-import { basculerCentre } from './actions';
+import { basculerCentre, lancerEvaluation } from './actions';
 import {
   FormulaireCentre,
   FormulaireRegion,
@@ -33,6 +33,16 @@ export default async function PageAdministration() {
           Réseau, référentiel et seuils. Chaque changement est journalisé.
         </span>
       </header>
+      <h2>Évaluation des règles</h2>
+      <form action={lancerEvaluation}>
+        <button type="submit" className={styles.boutonSecondaire}>
+          Lancer l’évaluation maintenant
+        </button>
+        <span className={styles.sousTitre}>
+          {' '}
+          Rejouable sans risque ; l’évaluation tourne aussi chaque nuit.
+        </span>
+      </form>
       <h2>Seuils des statuts</h2>
       <FormulaireSeuils {...seuils} />
       <h2>Sociétés et régions</h2>
