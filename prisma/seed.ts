@@ -3,6 +3,10 @@ import { hacherMotDePasse } from '../src/lib/auth/mot-de-passe';
 import { getDb } from '../src/lib/db';
 import { PARAMETRES_PAR_DEFAUT } from '../src/lib/referentiel/bareme';
 import { REFERENTIEL_NF518_R6 } from '../src/lib/referentiel/nf518-r6';
+import { REGLES_PROTOTYPE } from '../src/lib/referentiel/regles-prototype';
+import { evaluerJours } from '../src/lib/scores/evaluation';
+import { genererMesuresSimulees } from '../src/lib/scores/simulation';
+import { JOUR_MS, jourUtc } from '../src/lib/scores/calcul';
 
 // Données de démonstration, idempotentes (rejouables sans doublon). Réservées au développement :
 // le mot de passe ci-dessous est public, le seed refuse donc de tourner en production.
@@ -95,6 +99,29 @@ export async function semerReferentiel(db: PrismaClient) {
   }
 }
 
+// Règles du prototype reliées aux engagements officiels (rapprochement à valider, voir regles-prototype.ts).
+export async function semerRegles(db: PrismaClient) {
+  for (const r of REGLES_PROTOTYPE) {
+    const engagement = await db.engagement.findFirstOrThrow({
+      where: { libelle: { startsWith: r.engagement } },
+    });
+    const existe = await db.regle.findFirst({
+      where: { engagementId: engagement.id, libelle: r.libelle },
+    });
+    if (existe) continue;
+    await db.regle.create({
+      data: {
+        engagementId: engagement.id,
+        libelle: r.libelle,
+        source: r.source,
+        donneeUtilisee: r.donneeUtilisee,
+        seuil: r.seuil,
+        unite: r.unite,
+      },
+    });
+  }
+}
+
 async function main() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Le seed de démonstration ne doit jamais tourner en production.');
@@ -158,6 +185,21 @@ async function main() {
     });
     await utilisateur(db, 'admin@demo.test', 'Adam', 'Admin', hash, { roleGlobal: 'ADMIN' });
     await semerReferentiel(db);
+    await semerRegles(db);
+    // Données SIMULÉES (développement seulement) : 120 jours de mesures, Brest sans données récentes.
+    const mesures = await genererMesuresSimulees(db, {
+      jours: 120,
+      sansDonneesRecentes: ['Brest'],
+    });
+    const aujourdhui = jourUtc(new Date());
+    const jours = Array.from(
+      { length: 120 },
+      (_, k) => new Date(aujourdhui.getTime() - (119 - k) * JOUR_MS),
+    );
+    const bilan = await evaluerJours(db, jours);
+    console.log(
+      `Mesures simulées : ${mesures} ; évaluations : ${bilan.evaluations} ; scores : ${bilan.scores}.`,
+    );
     console.log(
       'Seed terminé : 6 centres, 8 comptes, référentiel NF 518 r6 (8 critères, 29 engagements). Voir prisma/seed.ts.',
     );
