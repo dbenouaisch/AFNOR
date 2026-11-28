@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@/generated/prisma/client';
 import type { Acteur } from '../droits';
+import { journaliser as ecrireJournal } from '../journal';
 import { normaliserEmail } from './email';
 import type { LimiteurTentatives } from './limitation';
 import { hacherMotDePasse, verifierMotDePasse } from './mot-de-passe';
@@ -54,20 +55,18 @@ export async function authentifier(
   return { ok: true, utilisateurId: utilisateur.id, versionJeton: utilisateur.versionJeton };
 }
 
-async function journaliser(
+function journaliser(
   db: PrismaClient,
   action: string,
   utilisateurId: string | null,
   adresseIp?: string,
 ): Promise<void> {
-  await db.journalActivite.create({
-    data: {
-      utilisateurId,
-      action,
-      entite: 'Utilisateur',
-      entiteId: utilisateurId,
-      adresseIp: adresseIp ?? null,
-    },
+  return ecrireJournal(db, {
+    utilisateurId,
+    action,
+    entite: 'Utilisateur',
+    entiteId: utilisateurId,
+    adresseIp,
   });
 }
 
