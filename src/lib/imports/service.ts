@@ -208,26 +208,15 @@ export async function deposerImport(
   });
   await passer(db, acteur.id, imp, 'EN_CONTROLE');
 
-  // Un export remplacé ou rejeté ne laisse aucune donnée de l'ancien fichier.
-  const purger = async () => {
-    await db.mesure.deleteMany({ where: { importId: imp.id } });
-    if (existant?.cleStockage && (await stockage.exists(existant.cleStockage))) {
-      await stockage.delete(existant.cleStockage);
-    }
-  };
-
   const regles = await reglesDeLaSource(db, source);
   const lecture = lireExport(entree.contenu, {
     periode,
     codesAutorises: new Set(regles.keys()),
   });
   if (!lecture.ok) {
-    await purger();
+    // Le rejet n'efface rien : les mesures et la copie de l'ancien fichier restent en place.
     await passer(db, acteur.id, imp, 'REJETE', {
       message: lecture.message,
-      nbLignes: 0,
-      nbSansEquivalent: 0,
-      cleStockage: null,
     });
     return {
       id: imp.id,

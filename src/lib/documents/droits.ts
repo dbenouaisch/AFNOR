@@ -12,6 +12,8 @@ export interface DocumentDroits {
 export interface ContexteLecture {
   /** Un audit est en cours sur le centre : ouvre aux contrôleurs les fichiers « Centre ». */
   auditEnCours?: boolean;
+  /** Audit en cours du contrôleur, pour la trace des ouvertures. */
+  auditId?: string;
 }
 
 /**

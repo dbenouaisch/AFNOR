@@ -70,6 +70,7 @@ model Centre {
   scores       Score[]
   imports      Import[]
   parcours     EtapeParcours[]
+  audits       Audit[]
   dossiers     Dossier[]
 
   @@unique([societeId, nom])
@@ -104,6 +105,7 @@ model Utilisateur {
   accesDocuments    AccesDocument[]
   invitations       Invitation[]
   notifications     Notification[]
+  auditsControles   Audit[]           @relation("AuditControleur")
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
@@ -175,6 +177,8 @@ model Engagement {
   regles        Regle[]
   documents     Document[]
   scores        Score[]
+  pointsAudit   PointAudit[]
+  notesAudit    NoteAudit[]
 
   @@unique([critereId, libelle])
   @@index([critereId])
@@ -298,6 +302,8 @@ model AccesDocument {
   utilisateur   Utilisateur     @relation(fields: [utilisateurId], references: [id])
   action        ActionAcces
   contexte      ContexteAcces
+  // Audit pendant lequel le fichier a été ouvert (contexte PENDANT_AUDIT).
+  auditId       String?         @db.Uuid
   le            DateTime        @default(now())
 
   @@index([documentId])
@@ -353,6 +359,10 @@ enum TypeNotification {
   ACCES_MODIFIE
   IMPORT_MANQUANT
   TRAITEMENT_ECHEC
+  AUDIT_PLANIFIE
+  AUDIT_OUVERT
+  AUDIT_CLOTURE
+  AUDIT_ANNULE
 }
 
 // Notification dans l'application. Le texte ne contient jamais de donnée de patient.
@@ -544,4 +554,97 @@ model EtapeParcours {
   updatedAt DateTime           @updatedAt
 
   @@id([centreId, etape])
+}
+
+enum TypeAudit {
+  PROGRAMME
+  CIBLE
+}
+
+enum StatutAudit {
+  PLANIFIE
+  EN_COURS
+  CLOTURE
+  ANNULE
+}
+
+enum StatutConstat {
+  CONFORME
+  A_SURVEILLER
+  ECART
+  A_TRAITER
+}
+
+enum VisibiliteNote {
+  PARTAGEE
+  PRIVEE_QUALITE
+}
+
+// Audit d'un centre par un contrôleur (SPEC 4.4). Pendant qu'il est EN_COURS, le contrôleur assigné lit les fichiers « Centre ».
+model Audit {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  centreId          String        @db.Uuid
+  centre            Centre        @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  type              TypeAudit
+  dateAudit         DateTime      @db.Date
+  controleurId      String        @db.Uuid
+  controleur        Utilisateur   @relation("AuditControleur", fields: [controleurId], references: [id])
+  statut            StatutAudit   @default(PLANIFIE)
+  ouvertLe          DateTime?
+  clotureLe         DateTime?
+  rapportDocumentId String?       @db.Uuid
+  creePar           String        @db.Uuid
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  constats          Constat[]
+  notes             NoteAudit[]
+
+  @@index([centreId, statut])
+  @@index([controleurId, statut])
+  @@index([dateAudit])
+}
+
+// Point de contrôle d'un engagement. Liste provisoire (SPEC question : seuls les points de l'engagement 6 figurent au prototype).
+model PointAudit {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  engagementId String      @db.Uuid
+  engagement   Engagement  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  libelle      String
+  ordre        Int
+  actif        Boolean     @default(true)
+  constats     Constat[]
+
+  @@unique([engagementId, libelle])
+}
+
+model Constat {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  auditId          String        @db.Uuid
+  audit            Audit         @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  pointAuditId     String        @db.Uuid
+  pointAudit       PointAudit    @relation(fields: [pointAuditId], references: [id])
+  statut           StatutConstat @default(A_TRAITER)
+  // Origine du pré-remplissage (ex. « score 45 % »), jamais de donnée de patient.
+  preRempliPar     String?
+  confirmePar      String?       @db.Uuid
+  confirmeLe       DateTime?
+  // Tâche pour le centre (devient une Action au lot 7).
+  tacheLibelle     String?
+  tacheEcheance    DateTime?     @db.Date
+
+  @@unique([auditId, pointAuditId])
+}
+
+model NoteAudit {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  auditId      String         @db.Uuid
+  audit        Audit          @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  engagementId String         @db.Uuid
+  engagement   Engagement     @relation(fields: [engagementId], references: [id])
+  auteurId     String         @db.Uuid
+  texte        String
+  visibilite   VisibiliteNote
+  creeLe       DateTime       @default(now())
+
+  @@index([auditId])
 }

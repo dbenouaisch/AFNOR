@@ -22,6 +22,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
         </Link>
         <nav aria-label="Navigation" className={styles.navigation}>
           {peut(acteur, 'FICHE_CENTRE') ? <Link href="/centres">Centres</Link> : null}
+          {peut(acteur, 'AUDIT_LIRE') ? <Link href="/audits">Audits</Link> : null}
           {peut(acteur, 'IMPORTS_LIRE') ? <Link href="/imports">Imports</Link> : null}
           {peut(acteur, 'EQUIPE_LIRE') ? <Link href="/equipe">Équipe</Link> : null}
           <Link href="/securite">Sécurité</Link>

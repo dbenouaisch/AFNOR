@@ -97,6 +97,20 @@ export const MATRICE: Matrice = {
     ADMIN: RESEAU,
   },
   AUDIT_MENER: { CONTROLEUR: RESEAU },
+  // Hypothèse : le siège qualité, le référent et l'administrateur planifient ; le centre voit ses audits (notes partagées seulement).
+  AUDIT_PLANIFIER: {
+    SIEGE_QUALITE: aValider(RESEAU),
+    REFERENT_QUALITE: aValider(RESEAU),
+    ADMIN: aValider(RESEAU),
+  },
+  AUDIT_LIRE: {
+    GERANT: CENTRE,
+    RESPONSABLE: CENTRE,
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
   NOTE_PARTAGEE_LIRE: {
     GERANT: CENTRE,
     RESPONSABLE: CENTRE,

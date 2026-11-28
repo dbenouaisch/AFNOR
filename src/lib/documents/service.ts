@@ -6,6 +6,7 @@ import { type Acteur, peut } from '../droits';
 import { journaliser } from '../journal';
 import type { StorageService } from '../stockage';
 import type { Antivirus } from './antivirus';
+import { auditEnCoursPour } from '../audits/acces';
 import { canAccessDocument, contexteOuverture, type ContexteLecture } from './droits';
 import { detecterFormatPreuve, TAILLE_MAX_PREUVE } from './format';
 import {
@@ -309,8 +310,9 @@ export async function listerDocuments(
   db: PrismaClient,
   acteur: Acteur,
   centre: { id: string; regionId: string; type: 'FRANCHISE' | 'SUCCURSALE' },
-  ctx: ContexteLecture = {},
+  ctxDonne: ContexteLecture = {},
 ) {
+  const ctx = await contexteAudit(db, acteur, centre.id, ctxDonne);
   const documents = await db.document.findMany({
     where: { centreId: centre.id, supprimeLe: null },
     include: {
@@ -328,6 +330,19 @@ export async function listerDocuments(
   );
 }
 
+/** Complète le contexte de lecture : le contrôleur d'un audit en cours lit les fichiers « Centre » (calculé en base, jamais fourni par l'appelant). */
+async function contexteAudit(
+  db: PrismaClient,
+  acteur: Acteur,
+  centreId: string,
+  ctx: ContexteLecture,
+): Promise<ContexteLecture> {
+  const audit = await auditEnCoursPour(db, acteur, centreId);
+  return audit
+    ? { ...ctx, auditEnCours: true, auditId: audit.id }
+    : { ...ctx, auditEnCours: false };
+}
+
 export type ActionOuverture = 'VOIR' | 'TELECHARGER';
 
 /** Ouvre un document : contrôle les droits, journalise l'ouverture, puis relaie le flux. `null` si interdit ou inconnu. */
@@ -337,7 +352,7 @@ export async function ouvrirDocument(
   documentId: string,
   action: ActionOuverture,
   numeroVersion?: number,
-  ctx: ContexteLecture = {},
+  ctxDonne: ContexteLecture = {},
 ) {
   const { db } = deps;
   const d = await db.document.findFirst({
@@ -350,6 +365,7 @@ export async function ouvrirDocument(
     visibilite: d.visibilite,
     deposePar: d.deposePar,
   });
+  const ctx = await contexteAudit(db, acteur, d.centre.id, ctxDonne);
   if (!canAccessDocument(acteur, droits, ctx)) return null;
 
   const courante = d.versions[0];
@@ -368,6 +384,7 @@ export async function ouvrirDocument(
       utilisateurId: acteur.id,
       action,
       contexte: contexteOuverture(acteur, droits, ctx),
+      auditId: ctx.auditId ?? null,
     },
   });
   return {

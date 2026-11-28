@@ -37,6 +37,8 @@ const GRILLE: Record<Action, string> = {
   IMPORTS_DEPOT_MANUEL: '-  -  -  R  -  -  -  R',
   CONTROLE_CONTINU_LIRE: '-  -  -  R  R  R  G  R',
   AUDIT_MENER: '-  -  -  -  -  R  -  -',
+  AUDIT_PLANIFIER: '-  -  -  R? R? -  -  R?',
+  AUDIT_LIRE: 'C  C  -  R  R  R  -  R',
   NOTE_PARTAGEE_LIRE: 'C  C  -  R  R  R  -  R',
   NOTE_PARTAGEE_ECRIRE: '-  -  -  -  -  R  -  -',
   NOTE_PRIVEE_LIRE: '-  -  -  R  R  R  -  R',

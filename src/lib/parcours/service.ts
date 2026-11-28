@@ -80,3 +80,42 @@ export async function definirEtape(
     apres: { etape: p.data.etape, statut: p.data.statut, date: p.data.date || null },
   });
 }
+
+/**
+ * Met à jour une étape depuis un événement du système (audit ouvert, clôturé, rapport rattaché), sans passer par
+ * un droit d'acteur : l'événement est lui-même contrôlé et journalisé. Si l'enchaînement du parcours l'interdit
+ * (étape précédente non faite), rien n'est changé et la fonction rend `false` : le parcours reste à la main du siège.
+ */
+export async function synchroniserEtape(
+  db: PrismaClient,
+  centreId: string,
+  etape: EtapeCertification,
+  statut: StatutEtape,
+  date: Date,
+  maintenant: Date = new Date(),
+): Promise<boolean> {
+  const actuel = await lireParcours(db, centreId);
+  const etat: EtatParcours = {};
+  for (const e of actuel.etapes) etat[e.etape] = { statut: e.statut, date: e.date };
+  if (etat[etape]?.statut === 'FAIT' && statut !== 'FAIT') return false;
+  try {
+    verifierChangement(etat, etape, statut, date, maintenant);
+  } catch (e) {
+    if (e instanceof ChangementEtapeInterdit) return false;
+    throw e;
+  }
+  await db.etapeParcours.upsert({
+    where: { centreId_etape: { centreId, etape } },
+    create: { centreId, etape, statut, date },
+    update: { statut, date },
+  });
+  await journaliser(db, {
+    utilisateurId: null,
+    action: 'parcours.etape',
+    entite: 'Centre',
+    entiteId: centreId,
+    avant: { etape, statut: etat[etape]?.statut ?? 'A_VENIR' },
+    apres: { etape, statut, date: date.toISOString().slice(0, 10), origine: 'audit' },
+  });
+  return true;
+}

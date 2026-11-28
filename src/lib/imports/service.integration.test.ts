@@ -246,11 +246,13 @@ describe('imports en base', () => {
     expect(a.map((d) => d.code)).not.toContain(b.code);
   });
 
-  it('rejette un export mal formé en retirant les mesures de l’ancien fichier', async () => {
+  it('rejette un export mal formé en conservant les mesures de l’ancien fichier', async () => {
     const r = await deposer('COSIUM', csv(`D100;${veille};INCONNUE;1`));
     expect(r.statut).toBe('REJETE');
     expect(r.erreurs[0]?.ligne).toBe(2);
-    expect(await db.mesure.count({ where: { centreId: centre, regle: { code: CODE_C } } })).toBe(0);
+    expect(
+      await db.mesure.count({ where: { centreId: centre, regle: { code: CODE_C } } }),
+    ).toBeGreaterThan(0);
   });
 
   it('signale « manquant » un centre sans export, une seule fois, et le résout à l’arrivée d’un export', async () => {
