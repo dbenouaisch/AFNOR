@@ -15,10 +15,106 @@ enum CentreType {
   SUCCURSALE
 }
 
+enum SocieteType {
+  FRANCHISEE
+  INTEGREE
+}
+
+enum RoleGlobal {
+  SIEGE_QUALITE
+  CONTROLEUR
+  REFERENT_QUALITE
+  DIRECTEUR_REGIONAL
+  ADMIN
+}
+
+enum RoleCentre {
+  GERANT
+  RESPONSABLE
+  COLLABORATEUR
+}
+
+model Societe {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  nom       String      @unique
+  type      SocieteType
+  centres   Centre[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Region {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  nom          String        @unique
+  centres      Centre[]
+  utilisateurs Utilisateur[]
+}
+
 model Centre {
-  id        String     @id @default(uuid(7)) @db.Uuid
-  nom       String
-  type      CentreType
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id           String        @id @default(uuid(7)) @db.Uuid
+  nom          String
+  ville        String
+  departement  String
+  type         CentreType
+  actif        Boolean       @default(true)
+  societeId    String        @db.Uuid
+  societe      Societe       @relation(fields: [societeId], references: [id])
+  regionId     String        @db.Uuid
+  region       Region        @relation(fields: [regionId], references: [id])
+  affectations Affectation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@unique([societeId, nom])
+  @@index([regionId])
+}
+
+model Utilisateur {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  // Toujours stocké en minuscules (voir normaliserEmail) : l'unicité est donc insensible à la casse.
+  email             String            @unique
+  nom               String
+  prenom            String
+  motDePasseHash    String
+  roleGlobal        RoleGlobal?
+  regionId          String?           @db.Uuid
+  region            Region?           @relation(fields: [regionId], references: [id])
+  actif             Boolean           @default(true)
+  derniereConnexion DateTime?
+  // Incrémenté pour révoquer toutes les sessions de l'utilisateur.
+  versionJeton      Int               @default(0)
+  affectations      Affectation[]
+  journal           JournalActivite[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+// « Aucun accès » = absence de ligne. Un gérant multi-centres a une ligne par centre.
+model Affectation {
+  utilisateurId String      @db.Uuid
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  centreId      String      @db.Uuid
+  centre        Centre      @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  role          RoleCentre
+  createdAt     DateTime    @default(now())
+
+  @@id([utilisateurId, centreId])
+  @@index([centreId])
+}
+
+// Écriture seule : l'application n'expose ni modification ni suppression. Jamais de nom de patient.
+model JournalActivite {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  utilisateurId String?      @db.Uuid
+  utilisateur   Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+  action        String
+  entite        String
+  entiteId      String?
+  avant         Json?
+  apres         Json?
+  adresseIp     String?
+  le            DateTime     @default(now())
+
+  @@index([entite, entiteId])
+  @@index([le])
 }

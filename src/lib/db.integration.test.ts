@@ -15,8 +15,19 @@ describe('base de données', () => {
   });
 
   it('crée et relit un centre avec un identifiant UUID', async () => {
+    const societe = await db.societe.create({
+      data: { nom: 'Société de test', type: 'FRANCHISEE' },
+    });
+    const region = await db.region.create({ data: { nom: 'Région de test' } });
     const created = await db.centre.create({
-      data: { nom: 'Centre de test', type: 'FRANCHISE' },
+      data: {
+        nom: 'Centre de test',
+        ville: 'Test',
+        departement: '00',
+        type: 'FRANCHISE',
+        societeId: societe.id,
+        regionId: region.id,
+      },
     });
     try {
       expect(created.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/);
@@ -24,6 +35,8 @@ describe('base de données', () => {
       expect(found?.nom).toBe('Centre de test');
     } finally {
       await db.centre.delete({ where: { id: created.id } });
+      await db.societe.delete({ where: { id: societe.id } });
+      await db.region.delete({ where: { id: region.id } });
     }
   });
 });
