@@ -1,6 +1,7 @@
 # Image de l'application (Next.js, sortie « standalone »). Trois cibles :
 #   runner   (défaut) : l'application, utilisateur non root, sans outils de build
 #   migrator           : applique les migrations Prisma (job unique au déploiement)
+#   worker             : traitements de nuit (surveillance des imports, évaluation des scores)
 # Construire depuis la racine du dépôt : docker build -f docker/Dockerfile .
 
 ARG NODE_VERSION=22
@@ -25,6 +26,16 @@ RUN pnpm build
 
 FROM build AS migrator
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+
+FROM build AS worker
+ENV NODE_ENV=production \
+    WORKER_BATTEMENT=/tmp/worker-battement
+RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
+USER app
+# Sain tant que le worker a fini un tour (une minute) dans les trois dernières minutes.
+HEALTHCHECK --interval=60s --timeout=5s --start-period=90s --retries=3 \
+  CMD find /tmp/worker-battement -mmin -3 | grep -q . || exit 1
+CMD ["pnpm", "exec", "tsx", "src/worker/index.ts"]
 
 FROM node:${NODE_VERSION}-alpine AS runner
 ENV NODE_ENV=production \

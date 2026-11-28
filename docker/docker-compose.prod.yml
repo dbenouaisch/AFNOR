@@ -52,6 +52,20 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://cockpit:${POSTGRES_PASSWORD}@db:5432/cockpit
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
+      WORKER_HEURE_UTC: ${WORKER_HEURE_UTC:-1}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped

@@ -351,6 +351,7 @@ enum TypeNotification {
   INVITATION_ACCEPTEE
   ACCES_MODIFIE
   IMPORT_MANQUANT
+  TRAITEMENT_ECHEC
 }
 
 // Notification dans l'application. Le texte ne contient jamais de donnée de patient.
@@ -486,4 +487,32 @@ model Dossier {
   createdAt     DateTime  @default(now())
 
   @@unique([centreId, refHash])
+}
+
+enum StatutTache {
+  EN_ATTENTE
+  EN_COURS
+  TERMINEE
+  ECHEC
+}
+
+// File des traitements de nuit, en base (pas de Redis). Une ligne par tâche et par jour : un traitement
+// rejoué le même jour ne double rien. Reprise sur échec : nouvelle tentative différée, puis ECHEC.
+model TacheNocturne {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  nom        String
+  jour       DateTime    @db.Date
+  ordre      Int
+  statut     StatutTache @default(EN_ATTENTE)
+  tentatives Int         @default(0)
+  // Pas avant cette date : sert au délai entre deux tentatives.
+  apresLe    DateTime    @default(now())
+  debutLe    DateTime?
+  finLe      DateTime?
+  erreur     String?
+  resultat   Json?
+  createdAt  DateTime    @default(now())
+
+  @@unique([nom, jour])
+  @@index([statut, apresLe])
 }
