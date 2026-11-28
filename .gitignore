@@ -31,3 +31,6 @@ coverage/
 .idea/
 .vscode/
 *.log
+
+# Généré par Next.js
+next-env.d.ts

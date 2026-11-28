@@ -1,0 +1,63 @@
+/* Tokens repris du prototype (SPEC.md 5.16). Source unique des couleurs et rayons. */
+:root {
+  --color-navy: #30395c;
+  --color-navy-tint: #e4e7f3;
+  --color-orange: #ff6701;
+  --color-bg: #f1f2f6;
+  --color-surface: #ffffff;
+  --color-border: #dadde8;
+  --color-border-strong: #8d96ad;
+  --color-text: #30395c;
+  --color-text-2: #3b495b;
+  --color-muted: #5b6a7e;
+
+  --color-ok: #1e7a4c;
+  --color-ok-bg: #e3f3ea;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fcf0d4;
+  --color-warn-bar: #c98a12;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fbe4e1;
+  --color-soft: #8a3300;
+  --color-soft-bg: #ffe6d6;
+  --color-track: #e6e8f0;
+
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+}

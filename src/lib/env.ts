@@ -1,0 +1,29 @@
+import { z } from 'zod';
+
+/**
+ * Variables d'environnement validées. Toute lecture de `process.env` dans l'application
+ * passe par `getEnv()` (règle du projet : aucun secret en dur, tout est déclaré ici et
+ * dans `.env.example`).
+ */
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+});
+
+export type Env = z.infer<typeof schema>;
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = schema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Variables d'environnement invalides :\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}
+
+let cached: Env | undefined;
+
+/** Lecture paresseuse : le build Next.js n'a pas besoin des variables d'exécution. */
+export function getEnv(): Env {
+  cached ??= parseEnv(process.env);
+  return cached;
+}
