@@ -2,6 +2,8 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import { envoyerRappels } from '../actions/service';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
+import { environnementStockage, getStockage } from '../stockage';
+import { reconcilierStockage, sonderStockage } from '../stockage/sante';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
 import { jourUtc } from '../scores/calcul';
@@ -21,7 +23,25 @@ export const TACHES: readonly DefinitionTache[] = [
   { nom: 'scores.evaluation', ordre: 2, executer: (db, j) => evaluerNuit(db, j) },
   { nom: 'alertes.evaluation', ordre: 3, executer: (db, j) => evaluerAlertes(db, j) },
   { nom: 'actions.rappels', ordre: 4, executer: (db, j) => envoyerRappels(db, j) },
+  // Le stockage est lu à l'exécution : une configuration absente fait échouer la tâche, pas le chargement du module.
+  {
+    nom: 'stockage.sonde',
+    ordre: 5,
+    executer: (_db, j) =>
+      sonderStockage(getStockage(), environnementStockage(), j.toISOString().slice(0, 10)),
+  },
+  { nom: 'stockage.reconciliation', ordre: 6, executer: (db, j) => reconcilierEtSignaler(db, j) },
 ];
+
+/** Une fiche sans fichier est une preuve perdue : la tâche échoue, donc les administrateurs sont prévenus. Les orphelins sont seulement comptés. */
+async function reconcilierEtSignaler(db: PrismaClient, jour: Date) {
+  const bilan = await reconcilierStockage(db, getStockage(), environnementStockage(), jour);
+  if (bilan.manquants.length > 0)
+    throw new Error(
+      `${bilan.manquants.length} fichier(s) absent(s) du stockage : ${bilan.manquants.slice(0, 3).join(', ')}`,
+    );
+  return bilan;
+}
 
 export const MAX_TENTATIVES = 3;
 export const DELAI_ENTRE_TENTATIVES_MS = 5 * 60 * 1000;

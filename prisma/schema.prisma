@@ -491,7 +491,7 @@ model Import {
   // Dossiers présents dans un seul des deux logiciels pour cette période (rapprochement).
   nbSansEquivalent Int           @default(0)
   // Empreinte SHA-256 du fichier reçu : le même fichier rejoué ne change rien.
-  empreinte        String?
+  sha256           String?       @map("empreinte")
   // Clé de la copie pseudonymisée dans le stockage ; nom d'origine conservé en base seulement.
   cleStockage      String?
   nomOrigine       String?

@@ -5,6 +5,7 @@ import { trouverCentre } from '../acces/centres';
 import { type Acteur, peut } from '../droits';
 import { journaliser } from '../journal';
 import type { StorageService } from '../stockage';
+import { cleDocument } from '../stockage/cles';
 import type { Antivirus } from './antivirus';
 import { auditEnCoursPour } from '../audits/acces';
 import { canAccessDocument, contexteOuverture, type ContexteLecture } from './droits';
@@ -175,7 +176,7 @@ export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entre
   }
 
   const documentId = existant?.id ?? randomUUID();
-  const cle = `/cockpit-nf518/${deps.environnement}/documents/${centre.id}/${documentId}/v${numero}`;
+  const cle = cleDocument(deps.environnement, centre.id, documentId, numero);
   const sha256 = createHash('sha256').update(entree.contenu).digest('hex');
   await stockage.put(cle, entree.contenu, {
     size: entree.contenu.length,

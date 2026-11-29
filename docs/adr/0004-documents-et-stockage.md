@@ -18,3 +18,11 @@ Date : 28/11/2026. Statut : accepté.
 - Le collaborateur ne peut pas déposer avant le lot 7 (droit « tâche assignée »).
 - Pas de réconciliation nocturne base/Dropbox, pas de suppression logique à l'écran, pas de rappel d'échéance à J-60 et J-30 (notifications) : lots suivants.
 - Aperçu : PDF et images par le navigateur ; Word et Excel en téléchargement seul.
+
+## Mise à jour du 29/11/2026 : homogénéité et surveillance
+
+- Toutes les clés sont construites dans `src/lib/stockage/cles.ts` (documents, imports, sonde). Les imports réutilisent les dépendances des documents (stockage, antivirus).
+- `Import.empreinte` devient `Import.sha256` dans le code (la colonne garde son nom, `@map`). `Import.cleStockage` reste facultative : un import refusé ou en échec n'a pas de copie.
+- Deux tâches de nuit : `stockage.sonde` (écrire, relire, supprimer) et `stockage.reconciliation` (fiches sans fichier : échec ; fichiers sans fiche : comptés, jamais supprimés).
+- `pnpm stockage:verifier` : essai de bout en bout sur le stockage configuré. Jamais exécuté sur le vrai Dropbox.
+- Reste à décider : la durée de conservation par type de fichier.

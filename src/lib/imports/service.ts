@@ -10,6 +10,7 @@ import { jourUtc } from '../scores/calcul';
 import { evaluerJours } from '../scores/evaluation';
 import type { StorageService } from '../stockage';
 import { type ErreurLigne, agreger, lireExport } from './lecteur';
+import { cleImport } from '../stockage/cles';
 import { codeDossier, empreinteReference } from './pseudonymisation';
 import { STATUTS_EXPLOITABLES, verifierTransition } from './statuts';
 
@@ -161,16 +162,12 @@ export async function deposerImport(
   const av = await deps.antivirus.analyser(entree.contenu);
   if (!av.sain) throw new ErreurImport('VIRUS', av.motif ?? 'Fichier refusé par l’antivirus.');
 
-  const empreinte = createHash('sha256').update(entree.contenu).digest('hex');
+  const sha256 = createHash('sha256').update(entree.contenu).digest('hex');
   const existant = await db.import.findUnique({
     where: { source_centreId_periode: { source, centreId: centre.id, periode } },
   });
   // Idempotence : le même fichier rejoué ne change rien.
-  if (
-    existant &&
-    existant.empreinte === empreinte &&
-    STATUTS_EXPLOITABLES.includes(existant.statut)
-  ) {
+  if (existant && existant.sha256 === sha256 && STATUTS_EXPLOITABLES.includes(existant.statut)) {
     return {
       id: existant.id,
       statut: existant.statut,
@@ -194,7 +191,7 @@ export async function deposerImport(
   await passer(db, acteur.id, imp, 'RECU', {
     recuLe: maintenant,
     origine: 'MANUEL',
-    empreinte,
+    sha256,
     nomOrigine: entree.nomFichier.slice(0, 200),
     deposePar: acteur.id,
     message: '',
@@ -254,9 +251,7 @@ export async function deposerImport(
       ),
     ];
     const contenuCopie = Buffer.from(copie.join('\n') + '\n', 'utf-8');
-    const AAAA = p.data.periode.slice(0, 4);
-    const MM = p.data.periode.slice(5, 7);
-    cle = `/cockpit-nf518/${deps.environnement}/imports/${source.toLowerCase()}/${AAAA}/${MM}/${imp.id}`;
+    cle = cleImport(deps.environnement, source, p.data.periode, imp.id);
     await stockage.put(cle, contenuCopie, {
       size: contenuCopie.length,
       contentType: 'text/csv',

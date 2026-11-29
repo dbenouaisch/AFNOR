@@ -1,16 +1,8 @@
 import { getClePseudonymisation } from '../env';
-import { creerAntivirus } from '../documents/clamav';
-import { getDb } from '../db';
-import { environnementStockage, getStockage } from '../stockage';
+import { depsDocuments } from '../documents/contexte';
 import type { DepsImports } from './service';
 
-/** Dépendances réelles du module imports (ClamAV en production). */
+/** Dépendances réelles du module imports : celles des documents (stockage, antivirus) et la clé de pseudonymisation. */
 export function depsImports(): DepsImports {
-  return {
-    db: getDb(),
-    stockage: getStockage(),
-    antivirus: creerAntivirus(),
-    environnement: environnementStockage(),
-    clePseudonymisation: getClePseudonymisation(),
-  };
+  return { ...depsDocuments(), clePseudonymisation: getClePseudonymisation() };
 }
