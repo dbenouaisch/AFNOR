@@ -11,6 +11,10 @@
   justify-content: space-between;
   gap: 8px 24px;
   min-height: 56px;
+  /* Menu toujours visible : il reste en haut de l'écran pendant le défilement. */
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 .marque {
   display: flex;
@@ -279,5 +283,35 @@
   .formulaire .boutonSecondaire {
     width: 100%;
     margin-top: 8px;
+  }
+}
+
+/* Menu fixe : les ancres (point suivant d'un audit, etc.) ne se cachent pas dessous. */
+:global(html) {
+  scroll-padding-top: 88px;
+}
+
+/* Téléphone : le menu défile sur une seule ligne au lieu de prendre la moitié de l'écran. */
+@media (max-width: 640px) {
+  .entete {
+    padding: 0 12px;
+    gap: 0 12px;
+  }
+  .navigation {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+    gap: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  /* Rôle et nom masqués : « Se déconnecter » tient sur la ligne de la marque. */
+  .utilisateur .role,
+  .utilisateur > span:not(.role) {
+    display: none;
+  }
+  :global(html) {
+    scroll-padding-top: 120px;
   }
 }
