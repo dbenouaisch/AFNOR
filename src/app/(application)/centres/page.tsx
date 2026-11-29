@@ -1,8 +1,14 @@
 import Link from 'next/link';
-import { listerCentresFiltres } from '@/lib/acces/liste-centres';
+import { gerantsDuCentre, lireTri, listerCentresFiltres } from '@/lib/acces/liste-centres';
 import { exigerDroit } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
 import styles from '../coquille.module.css';
+import {
+  ChampsFiltresColonnes,
+  ChampsTriCaches,
+  EnteteTri,
+  lireFiltresColonnes,
+} from './tri-filtres';
 
 export const metadata = { title: 'Centres · Idéal Audition Qualité' };
 
@@ -16,11 +22,17 @@ export default async function PageCentres({ searchParams }: { searchParams: Para
     un(p.type) === 'FRANCHISE' || un(p.type) === 'SUCCURSALE'
       ? (un(p.type) as 'FRANCHISE' | 'SUCCURSALE')
       : undefined;
-  const filtres = { recherche: un(p.q), type, regionId: un(p.region), societeId: un(p.societe) };
+  const filtres = {
+    ...lireFiltresColonnes(p),
+    type,
+    regionId: un(p.region),
+    societeId: un(p.societe),
+  };
+  const tri = lireTri(un(p.tri), un(p.sens));
 
   const db = getDb();
   const [centres, regions, societes] = await Promise.all([
-    listerCentresFiltres(db, acteur, 'FICHE_CENTRE', filtres),
+    listerCentresFiltres(db, acteur, 'FICHE_CENTRE', filtres, tri),
     db.region.findMany({ orderBy: { nom: 'asc' } }),
     db.societe.findMany({ orderBy: { nom: 'asc' } }),
   ]);
@@ -34,10 +46,8 @@ export default async function PageCentres({ searchParams }: { searchParams: Para
         </span>
       </header>
       <form method="get" className={styles.filtres} role="search">
-        <label className={styles.champ}>
-          Recherche
-          <input name="q" defaultValue={filtres.recherche} placeholder="Nom, ville, département" />
-        </label>
+        <ChampsFiltresColonnes valeurs={filtres} />
+        <ChampsTriCaches tri={tri} />
         <label className={styles.champ}>
           Type
           <select name="type" defaultValue={type ?? ''}>
@@ -75,8 +85,16 @@ export default async function PageCentres({ searchParams }: { searchParams: Para
       <table className={styles.tableau}>
         <thead>
           <tr>
-            <th>Centre</th>
-            <th>Ville</th>
+            <EnteteTri colonne="nom" libelle="Centre" tri={tri} params={p} chemin="/centres" />
+            <EnteteTri
+              colonne="departement"
+              libelle="Département"
+              tri={tri}
+              params={p}
+              chemin="/centres"
+            />
+            <EnteteTri colonne="ville" libelle="Ville" tri={tri} params={p} chemin="/centres" />
+            <EnteteTri colonne="gerant" libelle="Gérant" tri={tri} params={p} chemin="/centres" />
             <th>Région</th>
             <th>Société</th>
             <th>Type</th>
@@ -88,9 +106,9 @@ export default async function PageCentres({ searchParams }: { searchParams: Para
               <td>
                 <Link href={`/centres/${c.id}`}>{c.nom}</Link>
               </td>
-              <td>
-                {c.ville} ({c.departement})
-              </td>
+              <td>{c.departement}</td>
+              <td>{c.ville}</td>
+              <td>{gerantsDuCentre(c) || '—'}</td>
               <td>{c.region.nom}</td>
               <td>{c.societe.nom}</td>
               <td>
