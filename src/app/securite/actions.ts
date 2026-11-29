@@ -11,9 +11,11 @@ import {
   verifierSecondFacteur,
 } from '@/lib/auth/mfa';
 import { mfaObligatoire } from '@/lib/auth/mfa-regle';
-import { sessionBrute } from '@/lib/auth/session';
+import { ouvrirSession, sessionBrute } from '@/lib/auth/session';
 import QRCode from 'qrcode';
 import { getDb } from '@/lib/db';
+import { getCourrier, urlApplication } from '@/lib/courrier';
+import { changerMotDePasse, ErreurMotDePasse } from '@/lib/auth/mot-de-passe-service';
 import { getSessionSecret } from '@/lib/env';
 
 export interface EtatSecurite {
@@ -23,6 +25,7 @@ export interface EtatSecurite {
   /** QR code (SVG) de l'URI d'activation, à scanner avec l'application d'authentification. */
   qrSvg?: string;
   codesSecours?: string[];
+  ok?: string;
 }
 
 async function acteur() {
@@ -81,4 +84,30 @@ export async function desactiver(_e: EtatSecurite, f: FormData): Promise<EtatSec
   await desactiverMfa(getDb(), a.id, a.id);
   revalidatePath('/securite');
   redirect('/connexion');
+}
+
+/** Changer son mot de passe (connecté). Les autres appareils sont déconnectés ; celui-ci reste ouvert. */
+export async function changerMonMotDePasse(_e: EtatSecurite, f: FormData): Promise<EtatSecurite> {
+  const a = await acteur();
+  const champ = (n: string) => {
+    const v = f.get(n);
+    return typeof v === 'string' ? v : '';
+  };
+  if (champ('nouveau') !== champ('confirmation')) {
+    return { erreur: 'La confirmation ne correspond pas au nouveau mot de passe.' };
+  }
+  try {
+    const { versionJeton } = await changerMotDePasse(
+      { db: getDb(), courrier: getCourrier(), urlApp: urlApplication() },
+      limiteurConnexion(),
+      a.id,
+      { actuel: champ('actuel'), nouveau: champ('nouveau') },
+    );
+    await ouvrirSession(a.id, versionJeton);
+  } catch (e) {
+    if (e instanceof ErreurMotDePasse) return { erreur: e.message };
+    throw e;
+  }
+  revalidatePath('/securite');
+  return { ok: 'Mot de passe changé. Vos autres appareils ont été déconnectés.' };
 }

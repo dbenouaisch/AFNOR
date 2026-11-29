@@ -11,7 +11,7 @@ export type ActeurConnecte = NonNullable<Awaited<ReturnType<typeof sessionCouran
 export async function exigerSession(): Promise<ActeurConnecte> {
   const brute = await sessionBrute();
   if (!brute) redirect('/connexion');
-  if (mfaManquante(brute)) redirect('/securite');
+  if (mfaManquante(brute) || brute.changerMotDePasseRequis) redirect('/securite');
   const acteur = await sessionCourante();
   if (!acteur) redirect('/connexion');
   return acteur;

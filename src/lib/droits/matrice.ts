@@ -143,6 +143,11 @@ export const MATRICE: Matrice = {
   NOTE_PRIVEE_ECRIRE: { CONTROLEUR: SIENNES },
   EQUIPE_LIRE: { GERANT: CENTRE, RESPONSABLE: aValider(CENTRE) },
   EQUIPE_ECRIRE: { GERANT: CENTRE },
+  // Le siège et l'administrateur invitent le gérant d'un centre (le premier accès d'un franchisé).
+  GERANT_INVITER: { SIEGE_QUALITE: RESEAU, ADMIN: RESEAU },
+  // Envoyer un lien de réinitialisation ou exiger un changement de mot de passe : le gérant pour son équipe (jamais un autre gérant),
+  // le siège pour les comptes des centres, l'administrateur pour tous les comptes. Les cibles autorisées sont vérifiées par le service.
+  COMPTE_REINITIALISER: { GERANT: CENTRE, SIEGE_QUALITE: RESEAU, ADMIN: RESEAU },
   // Question 21 du SPEC : qui renseigne les étapes ? Hypothèse : la qualité du siège et l'administrateur.
   PARCOURS_ECRIRE: {
     SIEGE_QUALITE: aValider(RESEAU),

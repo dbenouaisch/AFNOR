@@ -31,16 +31,26 @@ export interface InvitationCreee {
   expireLe: Date;
 }
 
-/** Vérifie que l'acteur peut gérer l'équipe de chacun de ces centres (droit EQUIPE_ECRIRE, côté serveur). */
-async function exigerDroitSurCentres(db: PrismaClient, acteur: Acteur, centreIds: string[]) {
+/**
+ * Vérifie que l'acteur peut gérer l'équipe de chacun de ces centres (droit EQUIPE_ECRIRE, côté serveur).
+ * Le siège et l'administrateur (droit GERANT_INVITER) peuvent en plus inviter un gérant, partout.
+ */
+async function exigerDroitSurCentres(
+  db: PrismaClient,
+  acteur: Acteur,
+  centreIds: string[],
+  role?: 'GERANT' | 'RESPONSABLE' | 'COLLABORATEUR',
+) {
   const centres = await db.centre.findMany({ where: { id: { in: centreIds }, actif: true } });
   if (centres.length !== new Set(centreIds).size) {
     throw new ErreurEquipe('INTROUVABLE', 'Un des centres est introuvable ou inactif.');
   }
   for (const c of centres) {
-    if (
-      !peut(acteur, 'EQUIPE_ECRIRE', { centre: { id: c.id, regionId: c.regionId, type: c.type } })
-    ) {
+    const parGerant = peut(acteur, 'EQUIPE_ECRIRE', {
+      centre: { id: c.id, regionId: c.regionId, type: c.type },
+    });
+    const parSiege = role === 'GERANT' && peut(acteur, 'GERANT_INVITER');
+    if (!parGerant && !parSiege) {
       throw new ErreurEquipe('DROIT_REFUSE', 'Vous ne pouvez pas gérer l’équipe de ce centre.');
     }
   }
@@ -56,7 +66,7 @@ export async function creerInvitation(
   const { role, centreIds } = r.data;
   const email = normaliserEmail(r.data.email);
   const ids = [...new Set(centreIds)];
-  await exigerDroitSurCentres(db, acteur, ids);
+  await exigerDroitSurCentres(db, acteur, ids, role);
 
   const existant = await db.utilisateur.findUnique({ where: { email } });
   if (existant?.roleGlobal) {
@@ -102,7 +112,7 @@ export async function creerInvitation(
 async function chargerPourGestion(db: PrismaClient, acteur: Acteur, id: string) {
   const inv = await db.invitation.findUnique({ where: { id } });
   if (!inv) throw new ErreurEquipe('INTROUVABLE', 'Invitation introuvable.');
-  await exigerDroitSurCentres(db, acteur, inv.centreIds);
+  await exigerDroitSurCentres(db, acteur, inv.centreIds, inv.role);
   return inv;
 }
 

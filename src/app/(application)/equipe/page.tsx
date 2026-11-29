@@ -5,6 +5,7 @@ import { invitationsEnCours, matriceEquipe } from '@/lib/equipe/service';
 import styles from '../coquille.module.css';
 import { annuler, modifierRole, renvoyer, retirer } from './actions';
 import { FormulaireInvitation } from './formulaire';
+import { BoutonsMotDePasse } from '../comptes/formulaires';
 
 export const metadata = { title: 'Équipe et accès · Idéal Audition Qualité' };
 
@@ -52,6 +53,7 @@ export default async function PageEquipe() {
               <th key={c.id}>{c.nom}</th>
             ))}
             <th>Connexion</th>
+            {m.peutEcrire ? <th>Mot de passe</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -110,6 +112,13 @@ export default async function PageEquipe() {
                 );
               })}
               <td>{derniere(p.derniereConnexion)}</td>
+              {m.peutEcrire ? (
+                <td>
+                  {p.id === acteur.id ? null : (
+                    <BoutonsMotDePasse cibleId={p.id} nom={`${p.prenom} ${p.nom}`} />
+                  )}
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>

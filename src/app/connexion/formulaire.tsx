@@ -41,7 +41,7 @@ export function FormulaireConnexion() {
         {enCours ? 'Connexion…' : 'Se connecter'}
       </button>
       <p className={styles.oublie}>
-        Mot de passe oublié ? Contactez l&apos;administrateur de votre réseau.
+        <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
       </p>
       <div className={styles.apres}>
         <strong>Après la connexion</strong>

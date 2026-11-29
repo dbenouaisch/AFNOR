@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: 'Connexion · Idéal Audition Qualit�
 export default async function PageConnexion({
   searchParams,
 }: {
-  searchParams: Promise<{ invitation?: string }>;
+  searchParams: Promise<{ invitation?: string; 'mot-de-passe'?: string }>;
 }) {
-  const { invitation } = await searchParams;
+  const { invitation, 'mot-de-passe': motDePasse } = await searchParams;
   const acteur = await sessionBrute();
   if (acteur) redirect(destinationApresConnexion(acteur));
   return (
@@ -33,6 +33,9 @@ export default async function PageConnexion({
         </div>
       </section>
       <section className={styles.panneau}>
+        {motDePasse === 'change' ? (
+          <p role="status">Mot de passe enregistré : connectez-vous avec le nouveau.</p>
+        ) : null}
         {invitation === 'acceptee' ? (
           <p role="status">
             Invitation acceptée : connectez-vous avec votre mot de passe habituel.

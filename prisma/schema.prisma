@@ -80,37 +80,40 @@ model Centre {
 }
 
 model Utilisateur {
-  id                 String            @id @default(uuid(7)) @db.Uuid
+  id                      String                       @id @default(uuid(7)) @db.Uuid
   // Toujours stocké en minuscules (voir normaliserEmail) : l'unicité est donc insensible à la casse.
-  email              String            @unique
-  nom                String
-  prenom             String
-  motDePasseHash     String
-  roleGlobal         RoleGlobal?
-  regionId           String?           @db.Uuid
-  region             Region?           @relation(fields: [regionId], references: [id])
-  actif              Boolean           @default(true)
-  derniereConnexion  DateTime?
+  email                   String                       @unique
+  nom                     String
+  prenom                  String
+  motDePasseHash          String
+  roleGlobal              RoleGlobal?
+  regionId                String?                      @db.Uuid
+  region                  Region?                      @relation(fields: [regionId], references: [id])
+  actif                   Boolean                      @default(true)
+  derniereConnexion       DateTime?
   // Incrémenté pour révoquer toutes les sessions de l'utilisateur.
-  versionJeton       Int               @default(0)
+  versionJeton            Int                          @default(0)
   // Double facteur (TOTP). Le secret est chiffré (AES-GCM) ; actif seulement quand mfaActifLe est renseigné.
-  mfaSecret          String?
-  mfaActifLe         DateTime?
+  mfaSecret               String?
+  mfaActifLe              DateTime?
   // Dernier pas de 30 s accepté : un même code ne sert qu'une fois.
-  mfaDernierPas      Int?
+  mfaDernierPas           Int?
   // Empreintes SHA-256 des codes de secours non utilisés.
-  mfaCodesSecours    String[]          @default([])
-  affectations       Affectation[]
-  journal            JournalActivite[]
-  documents          Document[]
-  versionsDeposees   DocumentVersion[]
-  accesDocuments     AccesDocument[]
-  invitations        Invitation[]
-  notifications      Notification[]
-  auditsControles    Audit[]           @relation("AuditControleur")
-  actionsResponsable Action[]          @relation("ActionResponsable")
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  mfaCodesSecours         String[]                     @default([])
+  // Vrai : la personne doit choisir un nouveau mot de passe avant tout autre écran (demande d'un gérant, du siège ou de l'administrateur).
+  changerMotDePasseRequis Boolean                      @default(false)
+  reinitialisations       ReinitialisationMotDePasse[]
+  affectations            Affectation[]
+  journal                 JournalActivite[]
+  documents               Document[]
+  versionsDeposees        DocumentVersion[]
+  accesDocuments          AccesDocument[]
+  invitations             Invitation[]
+  notifications           Notification[]
+  auditsControles         Audit[]                      @relation("AuditControleur")
+  actionsResponsable      Action[]                     @relation("ActionResponsable")
+  createdAt               DateTime                     @default(now())
+  updatedAt               DateTime                     @updatedAt
 }
 
 // « Aucun accès » = absence de ligne. Un gérant multi-centres a une ligne par centre.
@@ -832,4 +835,19 @@ model TentativeConnexion {
 
   @@index([cle, creeLe])
   @@index([creeLe])
+}
+
+// Lien de réinitialisation du mot de passe : à usage unique, valable peu de temps. Le jeton n'est jamais stocké, seulement son empreinte.
+model ReinitialisationMotDePasse {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  utilisateurId String      @db.Uuid
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  jetonHash     String      @unique
+  expireLe      DateTime
+  utiliseLe     DateTime?
+  // Absent : demandé par la personne elle-même (« mot de passe oublié »).
+  demandePar    String?     @db.Uuid
+  createdAt     DateTime    @default(now())
+
+  @@index([utilisateurId])
 }

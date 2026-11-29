@@ -1,7 +1,13 @@
 'use client';
 
 import { useActionState, useState, useTransition } from 'react';
-import { commencer, confirmer, desactiver, type EtatSecurite } from './actions';
+import {
+  changerMonMotDePasse,
+  commencer,
+  confirmer,
+  desactiver,
+  type EtatSecurite,
+} from './actions';
 
 const champ = { display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 280 } as const;
 
@@ -77,6 +83,37 @@ export function DesactivationMfa() {
       </label>
       <button type="submit" style={{ minHeight: 44, maxWidth: 280 }}>
         Désactiver le double facteur
+      </button>
+    </form>
+  );
+}
+
+export function ChangementMotDePasse() {
+  const [etat, action, enCours] = useActionState(changerMonMotDePasse, {} as EtatSecurite);
+  return (
+    <form action={action} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {etat.erreur ? <p role="alert">{etat.erreur}</p> : null}
+      {etat.ok ? <p role="status">{etat.ok}</p> : null}
+      <label style={champ}>
+        Mot de passe actuel
+        <input name="actuel" type="password" autoComplete="current-password" required />
+      </label>
+      <label style={champ}>
+        Nouveau mot de passe (12 caractères minimum)
+        <input name="nouveau" type="password" autoComplete="new-password" minLength={12} required />
+      </label>
+      <label style={champ}>
+        Confirmer le nouveau mot de passe
+        <input
+          name="confirmation"
+          type="password"
+          autoComplete="new-password"
+          minLength={12}
+          required
+        />
+      </label>
+      <button type="submit" disabled={enCours} style={{ minHeight: 44, maxWidth: 280 }}>
+        Changer mon mot de passe
       </button>
     </form>
   );

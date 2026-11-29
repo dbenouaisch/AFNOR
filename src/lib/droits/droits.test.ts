@@ -47,6 +47,8 @@ const GRILLE: Record<Action, string> = {
   NOTE_PRIVEE_ECRIRE: '-  -  -  -  -  N  -  -',
   EQUIPE_LIRE: 'C  C? -  -  -  -  -  -',
   EQUIPE_ECRIRE: 'C  -  -  -  -  -  -  -',
+  GERANT_INVITER: '-  -  -  R  -  -  -  R',
+  COMPTE_REINITIALISER: 'C  -  -  R  -  -  -  R',
   PARCOURS_ECRIRE: '-  -  -  R? R? -  -  R?',
   ADMINISTRATION_ECRIRE: '-  -  -  -  -  -  -  R',
   JOURNAL_OUVERTURES_LIRE: 'C  C  -  R  R  R  -  R',

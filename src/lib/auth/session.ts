@@ -61,10 +61,10 @@ export const sessionBrute = cache(async () => {
 });
 
 /**
- * Session pour l'application : refusée tant qu'un rôle qui impose le double facteur ne l'a pas activé
- * (pages, actions serveur et routes d'API passent toutes par ici).
+ * Session pour l'application : refusée tant qu'un rôle qui impose le double facteur ne l'a pas activé, ou tant qu'un
+ * changement de mot de passe exigé n'est pas fait (pages, actions serveur et routes d'API passent toutes par ici).
  */
 export const sessionCourante = cache(async () => {
   const a = await sessionBrute();
-  return a && !mfaManquante(a) ? a : null;
+  return a && !mfaManquante(a) && !a.changerMotDePasseRequis ? a : null;
 });
