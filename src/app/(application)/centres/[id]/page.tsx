@@ -15,6 +15,7 @@ import { LIBELLES_STATUT, seuilsDepuisParametres } from '@/lib/referentiel/barem
 import { syntheseCentre } from '@/lib/scores/lecture';
 import { dateFr, libelleSources } from '@/lib/scores/libelles';
 import styles from '../../coquille.module.css';
+import fiche from './fiche.module.css';
 import { ParcoursCertification } from './parcours-certification';
 
 export const metadata = { title: 'Centre · Idéal Audition Qualité' };
@@ -45,7 +46,9 @@ export default async function PageCentre({ params }: { params: Promise<{ id: str
         </span>
       </header>
       <p>
-        <Link href={`/centres/${centre.id}/documents`}>Preuves et documents</Link>
+        <Link href={`/centres/${centre.id}/documents`} className={fiche.lienDocuments}>
+          <span aria-hidden="true">📎</span> Preuves et documents
+        </Link>
       </p>
       <ParcoursCertification
         acteur={acteur}
@@ -65,13 +68,13 @@ export default async function PageCentre({ params }: { params: Promise<{ id: str
           <section aria-label="Résumé" className={styles.cartes}>
             <div className={styles.carte}>
               <small>Score global</small>
-              <strong style={{ fontSize: 32 }}>{formaterPct(synthese.scorePct)}</strong>
+              <strong>{formaterPct(synthese.scorePct)}</strong>
               <PastilleStatut statut={synthese.statut} />
               <TexteTendance tendance={synthese.tendance} />
             </div>
             <div className={styles.carte}>
               <small>Engagements mesurés</small>
-              <strong style={{ fontSize: 32 }}>
+              <strong>
                 {synthese.enBonneVoie}/{synthese.engagementsMesures}
               </strong>
               <span>
@@ -81,22 +84,27 @@ export default async function PageCentre({ params }: { params: Promise<{ id: str
             </div>
           </section>
           <h2>Évolution sur 6 mois</h2>
-          <CourbeScores
-            points={synthese.courbe}
-            objectif={bareme.bienParti}
-            titre={`Score global de ${centre.nom}`}
-          />
+          <div className={styles.carte}>
+            <CourbeScores
+              points={synthese.courbe}
+              objectif={bareme.bienParti}
+              titre={`Score global de ${centre.nom}`}
+            />
+          </div>
           <h2>Les 8 critères de la norme</h2>
           {synthese.criteres.map((c) => (
             <details
               key={c.code}
-              className={styles.carte}
+              className={fiche.critere}
               open={c.engagements.some((e) => e.statut === 'A_PRIORISER')}
             >
               <summary>
                 <strong>{c.libelle}</strong>
+                <span className={fiche.compte}>
+                  {c.engagements.length} engagement{c.engagements.length > 1 ? 's' : ''}
+                </span>
               </summary>
-              <table className={styles.tableau}>
+              <table>
                 <thead>
                   <tr>
                     <th>Engagement</th>

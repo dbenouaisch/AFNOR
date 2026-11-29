@@ -9,7 +9,13 @@ import {
   type EtatSecurite,
 } from './actions';
 
-const champ = { display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 280 } as const;
+const champ = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  fontWeight: 600,
+  fontSize: 14,
+} as const;
 
 export function ActivationMfa() {
   const [config, setConfig] = useState<EtatSecurite>({});
@@ -31,11 +37,7 @@ export function ActivationMfa() {
   if (!config.secret) {
     return (
       <div>
-        <button
-          type="button"
-          onClick={() => demarrer(async () => setConfig(await commencer()))}
-          style={{ minHeight: 44 }}
-        >
+        <button type="button" onClick={() => demarrer(async () => setConfig(await commencer()))}>
           Activer le double facteur
         </button>
         {config.erreur ? <p role="alert">{config.erreur}</p> : null}
@@ -65,7 +67,7 @@ export function ActivationMfa() {
         Code à 6 chiffres
         <input name="code" inputMode="numeric" autoComplete="one-time-code" required />
       </label>
-      <button type="submit" disabled={enCours} style={{ minHeight: 44, maxWidth: 280 }}>
+      <button type="submit" disabled={enCours}>
         Confirmer
       </button>
     </form>
@@ -81,9 +83,7 @@ export function DesactivationMfa() {
         Code actuel (ou code de secours)
         <input name="code" inputMode="numeric" autoComplete="one-time-code" required />
       </label>
-      <button type="submit" style={{ minHeight: 44, maxWidth: 280 }}>
-        Désactiver le double facteur
-      </button>
+      <button type="submit">Désactiver le double facteur</button>
     </form>
   );
 }
@@ -112,7 +112,7 @@ export function ChangementMotDePasse() {
           required
         />
       </label>
-      <button type="submit" disabled={enCours} style={{ minHeight: 44, maxWidth: 280 }}>
+      <button type="submit" disabled={enCours}>
         Changer mon mot de passe
       </button>
     </form>

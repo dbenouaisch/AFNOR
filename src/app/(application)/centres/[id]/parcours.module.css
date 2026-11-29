@@ -1,0 +1,104 @@
+.h2 {
+  margin-bottom: 16px;
+}
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  counter-reset: etape;
+}
+.etape {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 18px 18px;
+  background: var(--color-surface);
+  border: 1px solid rgb(218 221 232 / 0.7);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.fait {
+  border-color: rgb(30 122 76 / 0.35);
+  background: linear-gradient(180deg, #f3fbf6, #fff 60%);
+}
+.encours {
+  border-color: var(--color-orange);
+  box-shadow:
+    0 0 0 3px rgb(255 103 1 / 0.12),
+    var(--shadow-md);
+  background: linear-gradient(180deg, var(--color-orange-soft), #fff 60%);
+}
+.pastilleNumero {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--color-muted);
+  background: var(--color-track);
+}
+.fait .pastilleNumero {
+  background: var(--color-ok);
+  color: #fff;
+}
+.encours .pastilleNumero {
+  background: var(--color-orange);
+  color: #fff;
+}
+.titre {
+  font-family: var(--font-heading), sans-serif;
+  font-size: 19px;
+  line-height: 1.15;
+  color: var(--color-navy-deep);
+}
+.date {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.modifier {
+  margin-top: auto;
+  border-top: 1px solid #edeff5;
+  padding-top: 10px;
+}
+.modifier summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-navy);
+  list-style: none;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modifier summary::-webkit-details-marker {
+  display: none;
+}
+.modifier summary::before {
+  content: '✎';
+  font-size: 14px;
+}
+.modifier[open] summary {
+  margin-bottom: 8px;
+}
+.formulaire {
+  display: grid;
+  gap: 8px;
+}
+.formulaire select,
+.formulaire input {
+  width: 100%;
+  min-height: 40px;
+  font-size: 14px;
+}
+.formulaire button {
+  min-height: 40px;
+}

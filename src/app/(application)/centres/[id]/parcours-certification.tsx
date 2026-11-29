@@ -5,6 +5,7 @@ import { LIBELLE_ETAPE, LIBELLE_STATUT_ETAPE } from '@/lib/parcours/regles';
 import { lireParcours } from '@/lib/parcours/service';
 import { Pastille } from '@/ui/pastille';
 import styles from '../../coquille.module.css';
+import parcours from './parcours.module.css';
 import { FormulaireEtape } from './formulaire-etape';
 
 const jour = (d: Date | null) => (d ? d.toLocaleDateString('fr-FR', { timeZone: 'UTC' }) : '');
@@ -23,39 +24,43 @@ export async function ParcoursCertification({
   const courante = p.etapes.find((e) => e.statut === 'EN_COURS');
   return (
     <section aria-labelledby="parcours">
-      <h2 id="parcours">Parcours de certification</h2>
-      <ol
-        style={{
-          listStyle: 'none',
-          margin: 0,
-          padding: 0,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: 8,
-        }}
-      >
+      <h2 id="parcours" className={parcours.h2}>
+        Parcours de certification
+      </h2>
+      <ol className={parcours.liste}>
         {p.etapes.map((e, i) => (
-          <li key={e.etape} className={styles.carte} style={{ minWidth: 0 }}>
-            <small>Étape {i + 1}</small>
-            <strong>{LIBELLE_ETAPE[e.etape]}</strong>
-            <Pastille
-              variante={e.statut === 'FAIT' ? 'ok' : e.statut === 'EN_COURS' ? 'info' : 'neutre'}
-            >
-              {LIBELLE_STATUT_ETAPE[e.statut]}
-            </Pastille>
+          <li
+            key={e.etape}
+            className={`${parcours.etape} ${e.statut === 'FAIT' ? parcours.fait : e.statut === 'EN_COURS' ? parcours.encours : ''}`}
+          >
+            <span className={parcours.pastilleNumero} aria-hidden="true">
+              {e.statut === 'FAIT' ? '✓' : i + 1}
+            </span>
+            <span className="sr-only">Étape {i + 1}</span>
+            <strong className={parcours.titre}>{LIBELLE_ETAPE[e.etape]}</strong>
+            <span>
+              <Pastille
+                variante={e.statut === 'FAIT' ? 'ok' : e.statut === 'EN_COURS' ? 'info' : 'neutre'}
+              >
+                {LIBELLE_STATUT_ETAPE[e.statut]}
+              </Pastille>
+            </span>
             {e.date ? (
-              <small>
+              <small className={parcours.date}>
                 {e.statut === 'FAIT' ? 'Le' : 'Prévu le'} {jour(e.date)}
               </small>
             ) : null}
             {editer ? (
-              <FormulaireEtape
-                centreId={centre.id}
-                etape={e.etape}
-                libelle={LIBELLE_ETAPE[e.etape]}
-                statut={e.statut}
-                date={iso(e.date)}
-              />
+              <details className={parcours.modifier}>
+                <summary>Mettre à jour</summary>
+                <FormulaireEtape
+                  centreId={centre.id}
+                  etape={e.etape}
+                  libelle={LIBELLE_ETAPE[e.etape]}
+                  statut={e.statut}
+                  date={iso(e.date)}
+                />
+              </details>
             ) : null}
           </li>
         ))}

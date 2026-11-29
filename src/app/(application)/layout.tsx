@@ -4,6 +4,7 @@ import { getDb } from '@/lib/db';
 import { compterNonLues } from '@/lib/notifications/service';
 import { peut } from '@/lib/droits';
 import { destinationApresConnexion, libelleRole } from '@/lib/auth/redirection';
+import { NavLien } from './nav-lien';
 import { deconnecter } from '../connexion/actions';
 import styles from './coquille.module.css';
 
@@ -18,25 +19,30 @@ export default async function CoquilleApplication({ children }: { children: Reac
           <span aria-hidden="true" className={styles.logo}>
             IA
           </span>
-          <span>Idéal Audition · Qualité</span>
+          <span className={styles.marqueTexte}>
+            Idéal Audition
+            <small>Cockpit Qualité NF 518</small>
+          </span>
         </Link>
         <nav aria-label="Navigation" className={styles.navigation}>
-          {peut(acteur, 'FICHE_CENTRE') ? <Link href="/centres">Centres</Link> : null}
-          {peut(acteur, 'ACTION_LIRE') ? <Link href="/actions">Actions</Link> : null}
-          {peut(acteur, 'CONTROLE_CONTINU_LIRE') ? <Link href="/alertes">Alertes</Link> : null}
-          {peut(acteur, 'AUDIT_LIRE') ? <Link href="/audits">Audits</Link> : null}
-          {peut(acteur, 'IMPORTS_LIRE') ? <Link href="/imports">Imports</Link> : null}
-          {peut(acteur, 'EQUIPE_LIRE') ? <Link href="/equipe">Équipe</Link> : null}
-          {peut(acteur, 'GERANT_INVITER') ? <Link href="/gerants">Gérants</Link> : null}
-          <Link href="/securite">Sécurité</Link>
-          <Link href="/notifications">Notifications{nonLues > 0 ? ` (${nonLues})` : ''}</Link>
+          {peut(acteur, 'FICHE_CENTRE') ? <NavLien href="/centres">Centres</NavLien> : null}
+          {peut(acteur, 'ACTION_LIRE') ? <NavLien href="/actions">Actions</NavLien> : null}
+          {peut(acteur, 'CONTROLE_CONTINU_LIRE') ? (
+            <NavLien href="/alertes">Alertes</NavLien>
+          ) : null}
+          {peut(acteur, 'AUDIT_LIRE') ? <NavLien href="/audits">Audits</NavLien> : null}
+          {peut(acteur, 'IMPORTS_LIRE') ? <NavLien href="/imports">Imports</NavLien> : null}
+          {peut(acteur, 'EQUIPE_LIRE') ? <NavLien href="/equipe">Équipe</NavLien> : null}
+          {peut(acteur, 'GERANT_INVITER') ? <NavLien href="/gerants">Gérants</NavLien> : null}
+          <NavLien href="/securite">Sécurité</NavLien>
+          <NavLien href="/notifications">Notifications{nonLues > 0 ? ` (${nonLues})` : ''}</NavLien>
           {peut(acteur, 'ADMINISTRATION_ECRIRE') ? (
-            <Link href="/administration">Administration</Link>
+            <NavLien href="/administration">Administration</NavLien>
           ) : null}
         </nav>
         <div className={styles.utilisateur}>
           <span className={styles.role}>{libelleRole(acteur)}</span>
-          <span>
+          <span className={styles.nomUtilisateur}>
             {acteur.prenom} {acteur.nom}
           </span>
           <form action={deconnecter}>

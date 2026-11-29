@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import styles from '../../coquille.module.css';
+import parcours from './parcours.module.css';
 import { enregistrerEtape, type EtatEtape } from './actions';
 
 export function FormulaireEtape({
@@ -22,12 +23,10 @@ export function FormulaireEtape({
     {} as EtatEtape,
   );
   return (
-    <form action={action} style={{ display: 'grid', gap: 6 }}>
+    <form action={action} className={parcours.formulaire}>
       <input type="hidden" name="etape" value={etape} />
-      <label className={styles.champ}>
-        <span className="sr-only" style={{ position: 'absolute', left: -9999 }}>
-          Statut : {libelle}
-        </span>
+      <label>
+        <span className="sr-only">Statut : {libelle}</span>
         <select name="statut" defaultValue={statut} aria-label={`Statut : ${libelle}`}>
           <option value="A_VENIR">À venir</option>
           <option value="EN_COURS">En cours</option>

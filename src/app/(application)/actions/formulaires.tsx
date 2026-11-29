@@ -69,7 +69,7 @@ export function FormulaireCreation({
         <select name="responsableId" defaultValue="">
           <option value="">Tout le centre</option>
           {responsables.map((r) => (
-            <option key={r.id} value={r.id}>
+            <option key={`${r.id}-${r.nom}`} value={r.id}>
               {r.nom}
             </option>
           ))}
