@@ -7,6 +7,7 @@ import { getDb } from '@/lib/db';
 import { peut } from '@/lib/droits';
 import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../coquille.module.css';
+import { ChangerControleur } from './changer-controleur';
 import { FormulairePlanification } from './formulaire-planification';
 
 export const metadata = { title: 'Audits · Idéal Audition Qualité' };
@@ -79,7 +80,20 @@ export default async function PageAudits() {
                 <td>{a.centre.nom}</td>
                 <td>{a.type === 'CIBLE' ? 'Ciblé' : 'Programmé'}</td>
                 <td>
-                  {a.controleur.prenom} {a.controleur.nom}
+                  {peutPlanifier && a.statut === 'PLANIFIE' ? (
+                    <ChangerControleur
+                      auditId={a.id}
+                      controleurId={a.controleurId}
+                      controleurs={controleurs.map((c) => ({
+                        id: c.id,
+                        nom: `${c.prenom} ${c.nom}`,
+                      }))}
+                    />
+                  ) : (
+                    <>
+                      {a.controleur.prenom} {a.controleur.nom}
+                    </>
+                  )}
                 </td>
                 <td>
                   <Pastille variante={VARIANTE[a.statut] ?? 'neutre'}>

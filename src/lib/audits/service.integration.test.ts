@@ -7,6 +7,7 @@ import { InMemoryStorageService } from '../stockage/memoire';
 import {
   ajouterNote,
   annulerAudit,
+  changerControleurAudit,
   cloturerAudit,
   confirmerConstat,
   ErreurAudit,
@@ -326,6 +327,33 @@ describe('audits en base', () => {
     await annulerAudit(db, siege, b.id);
     expect((await db.audit.findUniqueOrThrow({ where: { id: b.id } })).statut).toBe('ANNULE');
     await expect(annulerAudit(db, siege, auditId)).rejects.toThrow(/ne peut pas/);
+  });
+
+  it('change le contrôleur d’un audit planifié, sans notification, et pas ailleurs', async () => {
+    const b = await planifierAudit(db, siege, entree('2026-12-12'), auj);
+    const avant = await db.notification.count({
+      where: { utilisateurId: { in: [ctrl.id, autreCtrl.id] } },
+    });
+    await expect(changerControleurAudit(db, gerant, b.id, autreCtrl.id)).rejects.toBeInstanceOf(
+      ErreurAudit,
+    );
+    await expect(changerControleurAudit(db, siege, b.id, siege.id)).rejects.toThrow(/Contrôleur/);
+    await changerControleurAudit(db, siege, b.id, autreCtrl.id);
+    expect((await db.audit.findUniqueOrThrow({ where: { id: b.id } })).controleurId).toBe(
+      autreCtrl.id,
+    );
+    expect(
+      await db.notification.count({ where: { utilisateurId: { in: [ctrl.id, autreCtrl.id] } } }),
+    ).toBe(avant);
+    const j = await db.journalActivite.findMany({
+      where: { entiteId: b.id, action: 'audit.controleur_change' },
+    });
+    expect(j).toHaveLength(1);
+    await annulerAudit(db, siege, b.id);
+    await expect(changerControleurAudit(db, siege, b.id, ctrl.id)).rejects.toThrow(/planifié/);
+    await expect(changerControleurAudit(db, siege, auditId, autreCtrl.id)).rejects.toThrow(
+      /planifié/,
+    );
   });
 
   it('journalise chaque changement d’état', async () => {

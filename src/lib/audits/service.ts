@@ -340,6 +340,39 @@ export async function annulerAudit(
   }
 }
 
+/**
+ * Change le contrôleur d'un audit encore planifié (droit `AUDIT_PLANIFIER`). Décision du client : aucune
+ * notification, ni à l'ancien ni au nouveau contrôleur ; le changement est seulement écrit au journal.
+ */
+export async function changerControleurAudit(
+  db: PrismaClient,
+  acteur: Acteur,
+  auditId: string,
+  controleurId: string,
+): Promise<void> {
+  const audit = await db.audit.findUnique({ where: { id: auditId } });
+  const centre = audit ? await trouverCentre(db, acteur, 'AUDIT_PLANIFIER', audit.centreId) : null;
+  if (!audit || !centre) throw new ErreurAudit('Audit introuvable.');
+  if (audit.statut !== 'PLANIFIE') {
+    throw new ErreurAudit('Le contrôleur ne peut être changé que sur un audit planifié.');
+  }
+  const controleur = await db.utilisateur.findFirst({
+    where: { id: controleurId, roleGlobal: 'CONTROLEUR', actif: true },
+    select: { id: true },
+  });
+  if (!controleur) throw new ErreurAudit('Contrôleur introuvable ou inactif.');
+  if (controleur.id === audit.controleurId) return;
+  await db.audit.update({ where: { id: audit.id }, data: { controleurId: controleur.id } });
+  await journaliser(db, {
+    utilisateurId: acteur.id,
+    action: 'audit.controleur_change',
+    entite: 'Audit',
+    entiteId: audit.id,
+    avant: { controleurId: audit.controleurId },
+    apres: { controleurId: controleur.id },
+  });
+}
+
 /** Audits visibles par l'acteur (droit `AUDIT_LIRE`, restreint à son périmètre de centres), du plus proche au plus lointain. */
 export async function listerAudits(db: PrismaClient, acteur: Acteur) {
   return db.audit.findMany({

@@ -6,6 +6,7 @@ import { exigerSession } from '@/lib/acces/garde';
 import {
   ajouterNote,
   annulerAudit,
+  changerControleurAudit,
   cloturerAudit,
   confirmerConstat,
   ErreurAudit,
@@ -34,6 +35,18 @@ export async function planifier(_etat: EtatAudit, f: FormData): Promise<EtatAudi
       dateAudit: champ(f, 'dateAudit'),
       controleurId: champ(f, 'controleurId'),
     });
+  } catch (e) {
+    if (e instanceof ErreurAudit) return { erreur: e.message };
+    throw e;
+  }
+  revalidatePath('/audits');
+  return { ok: true };
+}
+
+export async function changerControleur(_etat: EtatAudit, f: FormData): Promise<EtatAudit> {
+  const acteur = await exigerSession();
+  try {
+    await changerControleurAudit(getDb(), acteur, champ(f, 'auditId'), champ(f, 'controleurId'));
   } catch (e) {
     if (e instanceof ErreurAudit) return { erreur: e.message };
     throw e;
