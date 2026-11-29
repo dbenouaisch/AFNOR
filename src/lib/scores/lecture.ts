@@ -7,6 +7,7 @@ import {
   seuilsDepuisParametres,
   statutDuScore,
 } from '../referentiel/bareme';
+import { type Repartition, repartitionParStatut } from './accueil';
 import { type Tendance, ajouterJours, moyenneScores, tendance } from './calcul';
 
 const JOURS_TENDANCE = 30;
@@ -255,6 +256,8 @@ export interface SyntheseReseau {
   conformiteGlobalePct: number | null;
   enEcartMajeur: number;
   suspendus: number;
+  /** Centres par statut, sur tout le périmètre (les « prioritaires » ne sont qu'un extrait). */
+  repartition: Repartition;
   parEngagement: {
     engagementId: string;
     libelle: string;
@@ -284,6 +287,7 @@ export async function syntheseReseau(
     conformiteGlobalePct: null,
     enEcartMajeur: 0,
     suspendus: 0,
+    repartition: repartitionParStatut(cartes),
     parEngagement: [],
     courbe: [],
     prioritaires: [],
