@@ -63,33 +63,163 @@
   gap: 4px 16px;
   font-size: 14px;
 }
-.role {
-  padding: 3px 12px;
+.cloche {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  transition: background 0.15s;
+}
+.cloche:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.14);
+  background: var(--color-orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-navy-deep);
+}
+.compte {
+  position: relative;
+}
+.compteBouton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.15s;
+}
+.compteBouton::-webkit-details-marker {
+  display: none;
+}
+.compteBouton::after {
+  content: '▾';
   font-size: 12px;
-  font-weight: 600;
+  color: rgb(228 231 243 / 0.7);
+}
+.compteBouton:hover {
+  background: rgb(255 255 255 / 0.09);
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.compteNom {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.compteNom small {
+  font-size: 11.5px;
+  color: rgb(228 231 243 / 0.7);
 }
 .nomUtilisateur {
   color: #fff;
+  font-weight: 600;
+}
+.compteMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.compteMenu a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-navy);
   font-weight: 500;
+  text-decoration: none;
+}
+.compteMenu a:hover {
+  background: var(--color-navy-tint);
 }
 .deconnexion {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #fff;
+  color: var(--color-danger);
+  box-shadow: none;
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  text-align: left;
   cursor: pointer;
-  transition: background 0.15s;
 }
-.deconnexion:hover {
-  background: rgb(255 255 255 / 0.12);
+.deconnexion:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+  transform: none;
+}
+.sousNavigation {
+  order: 4;
+  flex: 1 0 100%;
+  display: flex;
+  gap: 4px;
+  padding: 8px 0 10px;
+  margin: 0 -32px;
+  padding-left: 32px;
+  padding-right: 32px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(0 0 0 / 0.16);
+  overflow-x: auto;
+}
+.sousLien,
+.sousLienActif {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(228 231 243 / 0.78);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sousLien:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+}
+.sousLienActif {
+  background: #fff;
+  color: var(--color-navy-deep);
+  font-weight: 600;
 }
 .contenu {
   max-width: 1440px;
@@ -434,9 +564,14 @@
     scrollbar-width: none;
   }
   /* Rôle et nom masqués : « Se déconnecter » tient sur la ligne de la marque. */
-  .utilisateur .role,
-  .nomUtilisateur {
+  .compteNom,
+  .compteBouton::after {
     display: none;
+  }
+  .sousNavigation {
+    margin: 0 -12px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
   :global(html) {
     scroll-padding-top: 120px;
