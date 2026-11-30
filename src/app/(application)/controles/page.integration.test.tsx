@@ -212,7 +212,7 @@ describe('page Contrôles', () => {
     expect(html).toContain('Nombre de contrôles par statut');
     for (const c of [c1, c2, c3]) expect(html).toContain(`centre=${c}`);
     // Hors des 5 couples de c1 amorcés plus haut, chaque couple de test est « Jamais vérifié ».
-    const jamais = new RegExp(`Jamais vérifié</span> (\\d+)</li>`).exec(html);
+    const jamais = /data-statut="JAMAIS">(\d+)</.exec(html);
     expect(Number(jamais?.[1])).toBeGreaterThanOrEqual(3 * nbEngagements - 5);
   });
 
@@ -254,13 +254,17 @@ describe('page Contrôles', () => {
 
   it('compteurs avec des statuts autres que « jamais vérifié »', async () => {
     const html = await rendre({ vue: 'centre', centre: c1 }, collab);
-    const n = (libelle: string) =>
-      Number(new RegExp(`${libelle}</span>(?:</span>)? (\\d+)</li>`).exec(html)?.[1]);
-    expect(n('À jour')).toBe(2);
-    expect(n('Validé sans preuve')).toBe(1);
-    expect(n('Échu')).toBe(1);
-    expect(n('Non applicable')).toBe(1);
-    expect(n('Jamais vérifié')).toBe(nbEngagements - 5);
+    const n = (statut: string) =>
+      Number(new RegExp(`data-statut="${statut}">(\\d+)<`).exec(html)?.[1]);
+    expect(n('A_JOUR')).toBe(2);
+    expect(n('SANS_PREUVE')).toBe(1);
+    expect(n('ECHU')).toBe(1);
+    // « Non applicable » n'est pas un compteur : il reste visible dans la liste.
+    expect(html).not.toContain('data-statut="NON_APPLICABLE"');
+    expect(html).toContain('Non applicable');
+    // Part à jour : 2 sur les engagements applicables du centre (tous sauf 1 non applicable).
+    expect(html).toContain(`2 sur ${nbEngagements - 1} contrôles applicables`);
+    expect(n('JAMAIS')).toBe(nbEngagements - 5);
   });
 
   it('NON_APPLICABLE : libellé affiché et pas de bouton Vérifier sur cette ligne', async () => {
@@ -347,12 +351,28 @@ describe('page Contrôles', () => {
     const cellule = (e: string) =>
       new RegExp(`href="/controles/${c1}/${e}"[^>]*>(.*?)</a>`).exec(html)?.[1] ?? '';
     // engs[3] : dernière vérification sans preuve, échue.
-    expect(cellule(engs[3]!)).toContain('Échu');
-    expect(cellule(engs[3]!)).toMatch(/_sansPreuve_[a-zA-Z0-9]+">sans preuve</);
+    expect(cellule(engs[3]!)).toContain('Échu, sans preuve');
+    expect(cellule(engs[3]!)).toMatch(/_marqueSansPreuve_/);
     // engs[0] : avec preuve ; engs[2] : « Validé sans preuve » suffit.
-    expect(cellule(engs[0]!)).not.toContain('_sansPreuve_');
+    expect(cellule(engs[0]!)).not.toContain('_marqueSansPreuve_');
     expect(cellule(engs[2]!)).toContain('Validé sans preuve');
-    expect(cellule(engs[2]!)).not.toContain('_sansPreuve_');
+    expect(cellule(engs[2]!)).not.toContain('_marqueSansPreuve_');
+    // Les vrais noms des engagements sont en en-tête, et c1 (qui a un échu) passe avant c2.
+    expect(html).toContain(`<span>Test-${s}-e1</span>`);
+    expect(html.indexOf(`centre=${c1}"`)).toBeLessThan(html.indexOf(`centre=${c2}"`));
+    expect(html).toContain('2 à traiter');
+  });
+
+  it('compteurs : un clic filtre sur le statut, un second clic retire le filtre', async () => {
+    const html = await rendre({ region: regionA }, siege);
+    expect(html).toContain(`href="/controles?region=${regionA}&amp;statut=ECHU"`);
+    const filtre = await rendre({ region: regionA, statut: 'ECHU' }, siege);
+    expect(filtre).toMatch(
+      /aria-current="true"[^>]*href="\/controles\?region=[^"&]+"|href="\/controles\?region=[^"&]+"[^>]*aria-current="true"/,
+    );
+    // Seul le carré échu de c1 reste affiché.
+    expect(filtre.match(/_carreEchu_[a-zA-Z0-9]+"/g)?.length).toBeGreaterThanOrEqual(1);
+    expect(filtre).not.toMatch(/_cellule_[^"]*"><a[^>]*><span class="[^"]*_carreAJour_/);
   });
 
   it('page du couple : preuves lisibles en lien, illisibles « preuve jointe », version absente « preuve retirée »', async () => {
