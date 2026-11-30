@@ -3,6 +3,7 @@ import { sessionCourante } from '@/lib/auth/session';
 import { depsDocuments } from '@/lib/documents/contexte';
 import { origineValide, STATUT_HTTP, TAILLE_MAX_REQUETE } from '@/lib/documents/http';
 import { ErreurDocument } from '@/lib/documents/service';
+import { StockageInactif } from '@/lib/stockage';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,13 +28,15 @@ export async function POST(requete: Request, { params }: { params: Promise<{ id:
     return Response.json({ erreur: 'Aucun fichier reçu.' }, { status: 400 });
   const titre = formulaire.get('titre');
   try {
-    const r = await deposerRapportAudit(depsDocuments(), acteur, id, {
+    const r = await deposerRapportAudit(await depsDocuments(), acteur, id, {
       nomFichier: fichier.name,
       contenu: Buffer.from(await fichier.arrayBuffer()),
       titre: typeof titre === 'string' ? titre : undefined,
     });
     return Response.json(r, { status: 201 });
   } catch (e) {
+    if (e instanceof StockageInactif)
+      return Response.json({ erreur: e.message, code: 'STOCKAGE_INACTIF' }, { status: 503 });
     if (e instanceof ErreurAudit) return Response.json({ erreur: e.message }, { status: 404 });
     if (e instanceof ErreurDocument)
       return Response.json({ erreur: e.message, code: e.code }, { status: STATUT_HTTP[e.code] });

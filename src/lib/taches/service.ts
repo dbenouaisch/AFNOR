@@ -3,7 +3,8 @@ import { envoyerRappels } from '../actions/service';
 import { invaliderCourrier } from '../courrier';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
-import { espaceStockage, getStockage } from '../stockage';
+import { espaceEffectif } from '../reglages/dropbox';
+import { espaceStockage, getStockage, invaliderStockage, resoudreStockage } from '../stockage';
 import { reconcilierStockage, sonderStockage } from '../stockage/sante';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
@@ -25,18 +26,25 @@ export const TACHES: readonly DefinitionTache[] = [
   { nom: 'alertes.evaluation', ordre: 3, executer: (db, j) => evaluerAlertes(db, j) },
   { nom: 'actions.rappels', ordre: 4, executer: (db, j) => envoyerRappels(db, j) },
   // Le stockage est lu à l'exécution : une configuration absente fait échouer la tâche, pas le chargement du module.
-  {
-    nom: 'stockage.sonde',
-    ordre: 5,
-    executer: (_db, j) =>
-      sonderStockage(getStockage(), espaceStockage(), j.toISOString().slice(0, 10)),
-  },
+  { nom: 'stockage.sonde', ordre: 5, executer: (db, j) => sonderEspaceEffectif(db, j) },
   { nom: 'stockage.reconciliation', ordre: 6, executer: (db, j) => reconcilierEtSignaler(db, j) },
 ];
 
+/** La sonde vise le dossier des dépôts (sous-dossier compris) et passe même quand les dépôts sont désactivés. */
+async function sonderEspaceEffectif(db: PrismaClient, jour: Date) {
+  const { service } = await resoudreStockage();
+  return sonderStockage(service, await espaceEffectif(db), jour.toISOString().slice(0, 10));
+}
+
 /** Une fiche sans fichier est une preuve perdue : la tâche échoue, donc les administrateurs sont prévenus. Les orphelins sont seulement comptés. */
 async function reconcilierEtSignaler(db: PrismaClient, jour: Date) {
-  const bilan = await reconcilierStockage(db, getStockage(), espaceStockage(), jour);
+  const bilan = await reconcilierStockage(
+    db,
+    getStockage(),
+    espaceStockage(),
+    jour,
+    await espaceEffectif(db),
+  );
   if (bilan.manquants.length > 0)
     throw new Error(
       `${bilan.manquants.length} fichier(s) absent(s) du stockage : ${bilan.manquants.slice(0, 3).join(', ')}`,
@@ -119,8 +127,9 @@ export async function executerTache(
   maintenant: Date = new Date(),
   defs: readonly DefinitionTache[] = TACHES,
 ): Promise<'TERMINEE' | 'REPRISE' | 'ECHEC'> {
-  // Les réglages de messagerie ont pu changer depuis un autre processus (l'application web).
+  // Les réglages de messagerie et de stockage ont pu changer depuis un autre processus (l'application web).
   invaliderCourrier();
+  invaliderStockage();
   const def = defs.find((t) => t.nom === tache.nom);
   try {
     if (!def) throw new Error('Tâche inconnue.');

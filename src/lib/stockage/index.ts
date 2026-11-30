@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { parseIdentite } from '../instance';
 import { DropboxStorageService } from './dropbox';
 import { LocalStorageService } from './local';
+import { stockageResolu } from './resolution';
 import type { StorageService } from './types';
 
 export type { StorageService } from './types';
-export { ObjetIntrouvable } from './types';
+export { ObjetIntrouvable, StockageInactif } from './types';
+export { invaliderStockage, remplacerFabriqueStockage, resoudreStockage } from './resolution';
 
 const schemaStockage = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -50,8 +52,24 @@ export function creerStockage(
   return new LocalStorageService(join(process.cwd(), '.stockage-dev'));
 }
 
-let instance: StorageService | undefined;
+/**
+ * Service qui résout la configuration (réglage en base, sinon instance.env) à chaque opération, avec un cache
+ * mémoire vidé par `invaliderStockage()`. Dépôts refusés quand l'administrateur a désactivé le stockage.
+ */
 export function getStockage(): StorageService {
-  instance ??= creerStockage();
-  return instance;
+  return stockageResolu;
+}
+
+/** Variables d'application Dropbox (instance.env) : nécessaires pour renouveler tout jeton, même enregistré en base. */
+export function applicationDropbox(
+  source: Record<string, string | undefined> = process.env,
+): { appKey: string; appSecret: string } | null {
+  const r = schemaStockage.safeParse(source);
+  if (!r.success || !r.data.DROPBOX_APP_KEY || !r.data.DROPBOX_APP_SECRET) return null;
+  return { appKey: r.data.DROPBOX_APP_KEY, appSecret: r.data.DROPBOX_APP_SECRET };
+}
+
+/** Vrai si instance.env fournit un jeton Dropbox complet (jeton de secours du serveur). */
+export function jetonServeurPresent(source: Record<string, string | undefined> = process.env) {
+  return !!applicationDropbox(source) && !!source.DROPBOX_REFRESH_TOKEN;
 }

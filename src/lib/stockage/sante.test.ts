@@ -56,6 +56,21 @@ describe('réconciliation base et stockage', () => {
     const bilan = await reconcilierStockage(dbFactice([doc], [imp, null]), s, ENV);
     expect(bilan).toEqual({ verifies: 2, manquants: [], orphelins: [] });
   });
+  it('trouve les fichiers déposés sous le sous-dossier réglé', async () => {
+    const s = new InMemoryStorageService();
+    const sous = `${ENV}/preuves/2026`;
+    const docSous = cleDocument(sous, 'c1', 'd1', 1);
+    await s.put(doc, b, meta(b));
+    await s.put(docSous, b, meta(b));
+    const bilan = await reconcilierStockage(
+      dbFactice([doc, docSous], []),
+      s,
+      ENV,
+      new Date(),
+      sous,
+    );
+    expect(bilan).toEqual({ verifies: 2, manquants: [], orphelins: [] });
+  });
   it('signale une fiche dont le fichier a disparu', async () => {
     const s = new InMemoryStorageService();
     const bilan = await reconcilierStockage(dbFactice([doc], []), s, ENV);

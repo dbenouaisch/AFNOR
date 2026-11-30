@@ -42,3 +42,12 @@ export function verifierCle(key: string): void {
     throw new Error('Clé de stockage invalide.');
   }
 }
+
+/** Dépôts désactivés par l'administrateur (Administration > Intégrations et stockage) ; la lecture reste permise. */
+export class StockageInactif extends Error {
+  constructor() {
+    super(
+      'Le dépôt de documents est désactivé par l’administrateur de l’installation (Administration > Intégrations et stockage). Les documents déjà déposés restent consultables.',
+    );
+  }
+}

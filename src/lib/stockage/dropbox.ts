@@ -139,6 +139,14 @@ export class DropboxStorageService implements StorageService {
     return DropboxStorageService.erreur(r);
   }
 
+  /** Compte Dropbox du jeton : sert à vérifier qu'un jeton pointe toujours vers le compte des documents. */
+  async compteCourant(): Promise<{ accountId: string; email: string }> {
+    const r = await this.json('users/get_current_account', null);
+    if (!r.ok) return DropboxStorageService.erreur(r);
+    const j = (await r.json()) as { account_id: string; email: string };
+    return { accountId: j.account_id, email: j.email };
+  }
+
   async delete(key: string) {
     const r = await this.json('files/delete_v2', { path: DropboxStorageService.chemin(key) });
     if (!r.ok && r.status !== 409) await DropboxStorageService.erreur(r);
