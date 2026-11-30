@@ -17,7 +17,10 @@ const JOUR_MS = 86_400_000;
 const jourUtc = (d: Date) =>
   new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
-async function utilisateursRole(db: PrismaClient, role: 'SIEGE_QUALITE' | 'REFERENT_QUALITE') {
+export async function utilisateursRole(
+  db: PrismaClient,
+  role: 'SIEGE_QUALITE' | 'REFERENT_QUALITE',
+) {
   const u = await db.utilisateur.findMany({
     where: { roleGlobal: role, actif: true },
     select: { id: true },
