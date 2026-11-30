@@ -6,7 +6,7 @@ import { cartesCentres } from '@/lib/scores/lecture';
 import { dateFr } from '@/lib/scores/libelles';
 import styles from '../coquille.module.css';
 
-export const metadata = { title: 'Mes centres · Idéal Audition Qualité' };
+export const metadata = { title: 'Mes centres' };
 
 export default async function PageMesCentres() {
   const acteur = await exigerDroit('VUE_CENTRE');

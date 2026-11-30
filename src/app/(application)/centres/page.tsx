@@ -14,7 +14,7 @@ import {
   lireFiltresColonnes,
 } from './tri-filtres';
 
-export const metadata = { title: 'Centres · Idéal Audition Qualité' };
+export const metadata = { title: 'Centres' };
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

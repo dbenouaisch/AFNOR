@@ -7,7 +7,7 @@ import { annuler, modifierRole, renvoyer, retirer } from './actions';
 import { FormulaireInvitation } from './formulaire';
 import { BoutonsMotDePasse } from '../comptes/formulaires';
 
-export const metadata = { title: 'Équipe et accès · Idéal Audition Qualité' };
+export const metadata = { title: 'Équipe et accès' };
 
 const DEFINITIONS = [
   [

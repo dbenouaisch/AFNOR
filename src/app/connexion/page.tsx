@@ -1,3 +1,4 @@
+import { titreApplication } from '@/lib/instance';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { destinationApresConnexion } from '@/lib/auth/redirection';
@@ -5,7 +6,8 @@ import { sessionBrute } from '@/lib/auth/session';
 import styles from './connexion.module.css';
 import { FormulaireConnexion } from './formulaire';
 
-export const metadata: Metadata = { title: 'Connexion · Idéal Audition Qualité' };
+export const metadata: Metadata = { title: 'Connexion' };
+export const dynamic = 'force-dynamic';
 
 export default async function PageConnexion({
   searchParams,
@@ -20,7 +22,7 @@ export default async function PageConnexion({
       <section className={styles.accroche}>
         <span className={styles.marque}>
           <span aria-hidden="true" className={styles.logo}></span>
-          <span>Idéal Audition · Qualité</span>
+          <span>{titreApplication()}</span>
         </span>
         <div className={styles.texte}>
           <h1>Content de vous revoir</h1>

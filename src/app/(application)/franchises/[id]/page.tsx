@@ -22,7 +22,7 @@ import {
 import local from '../franchises.module.css';
 import { COMPTE } from '../libelles';
 
-export const metadata = { title: 'Franchisé · Idéal Audition Qualité' };
+export const metadata = { title: 'Franchisé' };
 
 const date = (d: Date) => d.toLocaleDateString('fr-FR', { timeZone: 'UTC' });
 const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '');

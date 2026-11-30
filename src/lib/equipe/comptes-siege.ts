@@ -5,6 +5,7 @@ import { normaliserEmail } from '../auth/email';
 import { hacherMotDePasse, verifierPolitique } from '../auth/mot-de-passe';
 import type { ServiceCourrier } from '../courrier';
 import { peut, type Acteur } from '../droits';
+import { getIdentite } from '../instance';
 import { journaliser } from '../journal';
 import { envoyerCourrierInvitationSiege } from './courrier-invitation';
 import { dateExpiration, empreinteJeton, genererJeton, statutEffectif } from './jeton-invitation';
@@ -92,6 +93,7 @@ export async function inviterCompteSiege(
     urlApp: deps.urlApp,
     role: roleGlobal,
     inviteParNom: await nomActeur(db, acteur.id),
+    nomClient: getIdentite().clientNom,
     expireLe,
   });
   return { id: inv.id, email, expireLe };
@@ -132,6 +134,7 @@ export async function renvoyerInvitationSiege(
     urlApp: deps.urlApp,
     role: inv.roleGlobal,
     inviteParNom: await nomActeur(deps.db, acteur.id),
+    nomClient: getIdentite().clientNom,
     expireLe,
   });
 }

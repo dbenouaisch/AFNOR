@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { exigerDroit } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
+import { getIdentite } from '@/lib/instance';
 import { getCourrier, urlApplication } from '@/lib/courrier';
 import { envoyerCourrierInvitation } from '@/lib/equipe/courrier-invitation';
 import {
@@ -40,6 +41,7 @@ async function expedier(
       role,
       centres: centres.map((c) => c.nom),
       inviteParNom: `${acteur.prenom} ${acteur.nom}`,
+      nomClient: getIdentite().clientNom,
       expireLe: inv.expireLe,
     });
   } catch {

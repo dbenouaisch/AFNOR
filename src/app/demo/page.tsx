@@ -6,7 +6,7 @@ import { Tableau } from '@/ui/tableau';
 import { DemoZoneDepot } from './demo-zone-depot';
 import styles from './demo.module.css';
 
-export const metadata: Metadata = { title: "Kit d'interface · Idéal Audition" };
+export const metadata: Metadata = { title: "Kit d'interface" };
 
 const variantes: { variante: VariantePastille; texte: string }[] = [
   { variante: 'ok', texte: 'Conforme' },

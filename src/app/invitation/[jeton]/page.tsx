@@ -1,3 +1,4 @@
+import { titreApplication } from '@/lib/instance';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getDb } from '@/lib/db';
@@ -7,11 +8,12 @@ import styles from '../../connexion/connexion.module.css';
 import { FormulaireAcceptation } from './formulaire';
 
 export const metadata: Metadata = {
-  title: 'Invitation · Idéal Audition Qualité',
+  title: 'Invitation',
   // Le lien contient un jeton : jamais d'indexation ni de référent transmis.
   robots: { index: false },
   referrer: 'no-referrer',
 };
+export const dynamic = 'force-dynamic';
 
 export default async function PageInvitation({ params }: { params: Promise<{ jeton: string }> }) {
   const { jeton } = await params;
@@ -22,7 +24,7 @@ export default async function PageInvitation({ params }: { params: Promise<{ jet
       <section className={styles.accroche}>
         <span className={styles.marque}>
           <span aria-hidden="true" className={styles.logo}></span>
-          <span>Idéal Audition · Qualité</span>
+          <span>{titreApplication()}</span>
         </span>
         <div className={styles.texte}>
           <h1>Bienvenue dans le Cockpit Qualité</h1>

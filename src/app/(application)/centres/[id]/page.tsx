@@ -18,7 +18,7 @@ import styles from '../../coquille.module.css';
 import fiche from './fiche.module.css';
 import { ParcoursCertification } from './parcours-certification';
 
-export const metadata = { title: 'Centre · Idéal Audition Qualité' };
+export const metadata = { title: 'Centre' };
 
 // Vue centre (écran 4) pour le centre et fiche centre (écran 2) pour le siège : même page, droits différents.
 // Un centre interdit ou inconnu donne un 404. Le score n'est lu que si l'acteur a le droit de le voir.

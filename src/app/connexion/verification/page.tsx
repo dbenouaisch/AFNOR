@@ -4,7 +4,7 @@ import { lireAttenteMfa } from '@/lib/auth/session';
 import styles from '../connexion.module.css';
 import { FormulaireVerification } from './formulaire';
 
-export const metadata: Metadata = { title: 'Vérification · Idéal Audition Qualité' };
+export const metadata: Metadata = { title: 'Vérification' };
 export const dynamic = 'force-dynamic';
 
 export default async function PageVerification() {

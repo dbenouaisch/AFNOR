@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Dosis, Open_Sans } from 'next/font/google';
+import { titreApplication } from '@/lib/instance';
 import './globals.css';
 
 const heading = Dosis({
@@ -15,10 +17,15 @@ const body = Open_Sans({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: 'Idéal Audition · Qualité',
-  description: 'Cockpit Qualité NF518',
-};
+/** Lu à l'exécution : le nom du client vient de la configuration, jamais du build. */
+export async function generateMetadata(): Promise<Metadata> {
+  await connection(); // rendu à la requête : jamais d'identité figée au build
+  const titre = titreApplication();
+  return {
+    title: { default: titre, template: `%s · ${titre}` },
+    description: 'Cockpit Qualité NF518',
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

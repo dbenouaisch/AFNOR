@@ -70,3 +70,13 @@ export function getIdentite(): Identite {
 export function nomInstance(i: Identite): string {
   return `${i.clientId}-${i.environnement}`;
 }
+
+/** Titre par défaut de l'application, ex. « Client B · Qualité ». */
+export function titreApplication(i: Identite = getIdentite()): string {
+  return `${i.clientNom} · Qualité`;
+}
+
+/** Émetteur affiché dans l'application d'authentification (TOTP), ex. « Client B Qualité ». */
+export function emetteurMfa(i: Identite = getIdentite()): string {
+  return `${i.clientNom} Qualité`;
+}

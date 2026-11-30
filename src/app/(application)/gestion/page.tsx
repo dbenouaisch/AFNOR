@@ -14,7 +14,7 @@ import { Pastille, type VariantePastille } from '@/ui/pastille';
 import { BoutonsSiege, FormulaireInvitationSiege } from './formulaires';
 import styles from './gestion.module.css';
 
-export const metadata = { title: 'Administration · Idéal Audition Qualité' };
+export const metadata = { title: 'Administration' };
 
 const STATUT: Record<string, { texte: string; variante: VariantePastille }> = {
   ENVOYEE: { texte: 'En attente', variante: 'info' },

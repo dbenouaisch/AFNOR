@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { demarrerActivation } from './mfa';
+import { emetteurMfa, parseIdentite, titreApplication } from '../instance';
 import { chiffrer, dechiffrer } from './chiffrement';
 import { creerJeton, lireJeton } from './jeton';
 import { creerJetonAttenteMfa, lireJetonAttenteMfa } from './jeton-mfa';
@@ -94,5 +96,21 @@ describe('obligation du double facteur', () => {
     expect(mfaManquante({ roleGlobal: 'ADMIN', mfaActif: false })).toBe(true);
     expect(mfaManquante({ roleGlobal: 'ADMIN', mfaActif: true })).toBe(false);
     expect(mfaManquante({ roleGlobal: 'CONTROLEUR', mfaActif: false })).toBe(false);
+  });
+});
+
+describe('émetteur du double facteur', () => {
+  it('l’URL otpauth contient l’émetteur du client', async () => {
+    const db = {
+      utilisateur: {
+        findUniqueOrThrow: async () => ({ id: 'u1', email: 'a@b.fr', mfaActifLe: null }),
+        update: async () => ({}),
+      },
+    } as never;
+    const emetteur = emetteurMfa(parseIdentite({ CLIENT_NOM: 'Client B' }));
+    expect(emetteur).toBe('Client B Qualité');
+    const r = await demarrerActivation(db, 'secret-app-assez-long-0123456789', 'u1', emetteur);
+    expect(r.uri).toContain(encodeURIComponent('Client B Qualité'));
+    expect(titreApplication(parseIdentite({ CLIENT_NOM: 'Client B' }))).toBe('Client B · Qualité');
   });
 });

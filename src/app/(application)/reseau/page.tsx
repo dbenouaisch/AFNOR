@@ -16,7 +16,7 @@ import { dateFr } from '@/lib/scores/libelles';
 import { statutDuScore } from '@/lib/referentiel/bareme';
 import styles from './reseau.module.css';
 
-export const metadata = { title: 'Cockpit réseau · Idéal Audition Qualité' };
+export const metadata = { title: 'Cockpit réseau' };
 
 const FILTRES = [
   { valeur: undefined, libelle: 'Tout le réseau' },

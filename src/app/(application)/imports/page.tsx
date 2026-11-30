@@ -10,7 +10,7 @@ import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../coquille.module.css';
 import { DepotImport } from './depot-import';
 
-export const metadata = { title: 'Imports · Idéal Audition Qualité' };
+export const metadata = { title: 'Imports' };
 
 const VARIANTE: Record<string, VariantePastille> = {
   CONTROLE: 'ok',

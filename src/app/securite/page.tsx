@@ -1,3 +1,4 @@
+import { titreApplication } from '@/lib/instance';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { mfaManquante, mfaObligatoire } from '@/lib/auth/mfa-regle';
@@ -5,7 +6,7 @@ import { sessionBrute } from '@/lib/auth/session';
 import styles from '../connexion/connexion.module.css';
 import { ActivationMfa, ChangementMotDePasse, DesactivationMfa } from './formulaires';
 
-export const metadata = { title: 'Sécurité · Idéal Audition Qualité' };
+export const metadata = { title: 'Sécurité' };
 export const dynamic = 'force-dynamic';
 
 /** Hors de la coquille : seule page accessible à un rôle qui doit encore activer le double facteur. */
@@ -22,7 +23,7 @@ export default async function PageSecurite({
       <section className={styles.accroche}>
         <span className={styles.marque}>
           <span aria-hidden="true" className={styles.logo}></span>
-          <span>Idéal Audition · Qualité</span>
+          <span>{titreApplication()}</span>
         </span>
         <div className={styles.texte}>
           <h1>Sécurité du compte</h1>

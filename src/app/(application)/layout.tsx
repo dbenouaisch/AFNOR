@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { exigerSession } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
+import { getIdentite } from '@/lib/instance';
 import { compterNonLues } from '@/lib/notifications/service';
 import { peut } from '@/lib/droits';
 import { aUneAdministration } from '@/lib/administration/acces';
@@ -79,7 +80,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
         <Link href={accueil} className={styles.marque}>
           <span aria-hidden="true" className={styles.logo}></span>
           <span className={styles.marqueTexte}>
-            Idéal Audition
+            {getIdentite().clientNom}
             <small>Cockpit Qualité NF 518</small>
           </span>
         </Link>
