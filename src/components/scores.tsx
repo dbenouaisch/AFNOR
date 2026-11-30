@@ -1,13 +1,19 @@
 import type { StatutScore } from '@/lib/referentiel/bareme';
 import { LIBELLES_STATUT } from '@/lib/referentiel/bareme';
 import type { Tendance } from '@/lib/scores/calcul';
+import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from './scores.module.css';
+
+const VARIANTE: Record<StatutScore, VariantePastille> = {
+  BIEN_PARTI: 'ok',
+  ON_Y_VA: 'attention',
+  A_PRIORISER: 'danger',
+};
 
 /** Statut d'un score : toujours un texte en plus de la couleur (accessibilité). */
 export function PastilleStatut({ statut }: { statut: StatutScore | null }) {
-  if (!statut)
-    return <span className={`${styles.pastille} ${styles.NON_MESURE}`}>Pas encore mesuré</span>;
-  return <span className={`${styles.pastille} ${styles[statut]}`}>{LIBELLES_STATUT[statut]}</span>;
+  if (!statut) return <Pastille variante="neutre">Pas encore mesuré</Pastille>;
+  return <Pastille variante={VARIANTE[statut]}>{LIBELLES_STATUT[statut]}</Pastille>;
 }
 
 export function BarreScore({

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { entetes, type ReglagesMessagerie } from '@/lib/reglages/messagerie';
 import type { EtatDropbox } from '@/lib/reglages/dropbox';
-import { Carte } from '../carte';
+import { Carte } from '@/ui/carte';
 import { apercuEntetes } from './apercu';
 import { CarteDropbox, dossierEffectif, messageRetourDropbox } from './dropbox';
 import { CarteMessagerie } from './messagerie';

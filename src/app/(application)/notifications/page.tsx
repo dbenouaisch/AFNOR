@@ -5,6 +5,7 @@ import { getDb } from '@/lib/db';
 import { listerNotifications } from '@/lib/notifications/service';
 import styles from '../coquille.module.css';
 import { lire, toutLire } from './actions';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
 
 export const metadata = { title: 'Notifications' };
 
@@ -28,9 +29,7 @@ export default async function PageNotifications() {
       <header className={styles.entetePage}>
         <h1>Notifications</h1>
         <form action={toutLire}>
-          <button type="submit" className={styles.boutonSecondaire}>
-            Tout marquer comme lu
-          </button>
+          <BoutonEnvoi className={styles.boutonSecondaire}>Tout marquer comme lu</BoutonEnvoi>
         </form>
       </header>
       {liste.length === 0 ? <p>Aucune notification.</p> : null}
@@ -59,9 +58,9 @@ export default async function PageNotifications() {
                   {n.luLe ? null : (
                     <form action={lire}>
                       <input type="hidden" name="id" value={n.id} />
-                      <button type="submit" className={styles.boutonSecondaire}>
+                      <BoutonEnvoi className={styles.boutonSecondaire}>
                         Marquer comme lu
-                      </button>
+                      </BoutonEnvoi>
                     </form>
                   )}
                 </li>

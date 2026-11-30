@@ -439,14 +439,6 @@
 .tableau tbody tr:hover {
   background: var(--color-surface-2);
 }
-.pastille {
-  display: inline-block;
-  padding: 3px 11px;
-  border-radius: var(--radius-pill);
-  background: var(--color-navy-tint);
-  font-size: 12px;
-  font-weight: 600;
-}
 .erreur {
   color: var(--color-danger);
   font-weight: 600;

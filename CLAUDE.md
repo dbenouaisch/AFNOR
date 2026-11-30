@@ -32,7 +32,7 @@ cockpit-nf518/
 │  │                        domaines : auth, centres, referentiel, documents, imports, scores,
 │  │                        actions, alertes, audits, equipe, notifications, journal
 │  ├─ lib/                  db.ts, env.ts, errors.ts, storage/ (StorageService + adaptateurs), mail/
-│  ├─ ui/                   composants réutilisables (Pastille, CarteKpi, Tableau, ZoneDepot…) + tokens
+│  ├─ ui/                   composants réutilisables (Carte, Pastille, BoutonEnvoi, CarteKpi, Tableau, ZoneDepot…) + tokens
 │  └─ worker/               tâches de nuit (imports, évaluations, alertes)
 ├─ tests/e2e/
 ├─ docker/                  Dockerfile, docker-compose.yml, docker-compose.prod.yml, Caddyfile

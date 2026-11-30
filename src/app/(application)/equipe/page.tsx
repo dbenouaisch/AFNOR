@@ -6,6 +6,8 @@ import styles from '../coquille.module.css';
 import { annuler, modifierRole, renvoyer, retirer } from './actions';
 import { FormulaireInvitation } from './formulaire';
 import { BoutonsMotDePasse } from '../comptes/formulaires';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
+import { Pastille } from '@/ui/pastille';
 
 export const metadata = { title: 'Équipe et accès' };
 
@@ -72,14 +74,14 @@ export default async function PageEquipe() {
                 if (!role) {
                   return (
                     <td key={c.id}>
-                      <span className={styles.pastille}>Aucun accès</span>
+                      <Pastille variante="info">Aucun accès</Pastille>
                     </td>
                   );
                 }
                 if (!m.peutEcrire || p.id === acteur.id) {
                   return (
                     <td key={c.id}>
-                      <span className={styles.pastille}>{LIBELLE_ROLE_CENTRE[role]}</span>
+                      <Pastille variante="info">{LIBELLE_ROLE_CENTRE[role]}</Pastille>
                     </td>
                   );
                 }
@@ -97,16 +99,12 @@ export default async function PageEquipe() {
                         <option value="RESPONSABLE">Responsable</option>
                         <option value="COLLABORATEUR">Collaborateur</option>
                       </select>{' '}
-                      <button type="submit" className={styles.boutonSecondaire}>
-                        OK
-                      </button>
+                      <BoutonEnvoi className={styles.boutonSecondaire}>OK</BoutonEnvoi>
                     </form>
                     <form action={retirer}>
                       <input type="hidden" name="utilisateurId" value={p.id} />
                       <input type="hidden" name="centreId" value={c.id} />
-                      <button type="submit" className={styles.boutonSecondaire}>
-                        Retirer
-                      </button>
+                      <BoutonEnvoi className={styles.boutonSecondaire}>Retirer</BoutonEnvoi>
                     </form>
                   </td>
                 );
@@ -153,15 +151,11 @@ export default async function PageEquipe() {
                       <td>
                         <form action={renvoyer}>
                           <input type="hidden" name="id" value={i.id} />
-                          <button type="submit" className={styles.boutonSecondaire}>
-                            Renvoyer
-                          </button>
+                          <BoutonEnvoi className={styles.boutonSecondaire}>Renvoyer</BoutonEnvoi>
                         </form>
                         <form action={annuler}>
                           <input type="hidden" name="id" value={i.id} />
-                          <button type="submit" className={styles.boutonSecondaire}>
-                            Annuler
-                          </button>
+                          <BoutonEnvoi className={styles.boutonSecondaire}>Annuler</BoutonEnvoi>
                         </form>
                       </td>
                     </tr>

@@ -395,7 +395,7 @@ export function FormulaireMessagerie({
       <dl className={carte.apercu} aria-label="Aperçu des en-têtes" aria-live="polite">
         <div>
           <dt>From:</dt>
-          <dd>{apercu.from}</dd>
+          <dd>{adresse.trim() ? apercu.from : '(saisissez l’adresse d’expédition)'}</dd>
         </div>
         <div>
           <dt>Reply-To:</dt>

@@ -2,7 +2,8 @@ import type { EtatDropbox } from '@/lib/reglages/dropbox';
 import { espaceStockage } from '@/lib/stockage';
 import { RACINE_STOCKAGE } from '@/lib/stockage/cles';
 import styles from '../../coquille.module.css';
-import { Carte } from '../carte';
+import { Carte } from '@/ui/carte';
+import { Pastille, type VariantePastille } from '@/ui/pastille';
 import carte from '../carte.module.css';
 import { ActionsDropbox, FormulaireDropbox } from '../formulaires';
 
@@ -12,6 +13,14 @@ const STATUT: Record<EtatDropbox['statut'], string> = {
   inactif: 'Inactif',
   en_erreur: 'En erreur',
   a_redefinir: 'À redéfinir',
+};
+
+const VARIANTE: Record<EtatDropbox['statut'], VariantePastille> = {
+  connecte: 'ok',
+  non_connecte: 'neutre',
+  inactif: 'attention',
+  en_erreur: 'danger',
+  a_redefinir: 'attention',
 };
 
 const SOURCE: Record<EtatDropbox['source'], string> = {
@@ -91,6 +100,7 @@ export function CarteDropbox({
       id="stockage"
       titre="Intégrations et stockage"
       description="Dropbox conserve les preuves déposées dans le Cockpit (documents et imports)."
+      statut={<Pastille variante={VARIANTE[etat.statut]}>{STATUT[etat.statut]}</Pastille>}
     >
       {retour ? (
         <p
@@ -104,7 +114,7 @@ export function CarteDropbox({
         <div>
           <dt className={styles.sousTitre}>Statut</dt>
           <dd>
-            <span className={styles.pastille}>{STATUT[etat.statut]}</span> ({SOURCE[etat.source]})
+            {STATUT[etat.statut]} ({SOURCE[etat.source]})
           </dd>
         </div>
         <div>

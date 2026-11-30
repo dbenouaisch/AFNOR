@@ -9,6 +9,7 @@ import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../../coquille.module.css';
 import { annuler, cloturer, ouvrir } from '../actions';
 import { DepotRapport, FormulaireNote, FormulairePoint, FormulaireRapport } from './formulaires';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
 
 export const metadata = { title: 'Audit' };
 
@@ -87,24 +88,18 @@ export default async function PageAudit({ params }: { params: Promise<{ id: stri
           <p className={styles.note}>
             Ouvrir l’audit vous donne accès aux fichiers du centre jusqu’à la clôture.
           </p>
-          <button type="submit" className={styles.bouton}>
-            Ouvrir l’audit
-          </button>
+          <BoutonEnvoi className={styles.bouton}>Ouvrir l’audit</BoutonEnvoi>
         </form>
       ) : null}
       {peutPlanifier && audit.statut === 'PLANIFIE' ? (
         <form action={annuler.bind(null, audit.id)}>
-          <button type="submit" className={styles.boutonSecondaire}>
-            Annuler l’audit
-          </button>
+          <BoutonEnvoi className={styles.boutonSecondaire}>Annuler l’audit</BoutonEnvoi>
         </form>
       ) : null}
       {estControleur && audit.statut === 'EN_COURS' ? (
         <form action={cloturer.bind(null, audit.id)}>
           <p className={styles.note}>Clôturer ferme votre accès aux fichiers du centre.</p>
-          <button type="submit" className={styles.bouton}>
-            Clôturer l’audit
-          </button>
+          <BoutonEnvoi className={styles.bouton}>Clôturer l’audit</BoutonEnvoi>
         </form>
       ) : null}
 
