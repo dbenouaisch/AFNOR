@@ -69,7 +69,8 @@ pnpm test:integration                # tests sur la vraie base (.env + base migr
 pnpm lint                            # ESLint + tsc --noEmit
 pnpm format:check | pnpm format      # Prettier
 pnpm build                           # prisma generate + next build
-docker compose -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build   # pile complète (modèle : docker/prod.env.example)
+docker compose -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build   # pile complète, un seul client (modèle : docker/prod.env.example ; CLIENT_ID, CLIENT_NOM, ENVIRONNEMENT obligatoires)
+scripts/instance.sh creer|deployer|admin|sauvegarder|reinitialiser|etat   # une installation par client derrière Cloudflare Tunnel (docs/exploitation.md, ADR 0012)
 pnpm worker                          # traitements de nuit (surveillance des imports, évaluation) ; pnpm charge : test de charge ; pnpm mfa:reinitialiser <e-mail>
 ```
 Avant tout commit : `pnpm format:check && pnpm lint && pnpm test`. Un `pnpm add` modifie le lockfile : le committer avec `package.json`.
