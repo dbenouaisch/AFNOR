@@ -52,6 +52,8 @@ const GRILLE: Record<Action, string> = {
   PARCOURS_ECRIRE: '-  -  -  R? R? -  -  R?',
   ADMINISTRATION_ECRIRE: '-  -  -  -  -  -  -  R',
   COMPTE_SIEGE_GERER: '-  -  -  -  -  -  -  R',
+  FRANCHISE_LIRE: '-  -  -  R  R  R  -  R',
+  FRANCHISE_GERER: '-  -  -  R  -  -  -  R',
   JOURNAL_OUVERTURES_LIRE: 'C  C  -  R  R  R  -  R',
 };
 

@@ -157,6 +157,14 @@ export const MATRICE: Matrice = {
   ADMINISTRATION_ECRIRE: { ADMIN: RESEAU },
   // Inviter, désactiver ou réactiver un compte du siège (y compris un autre administrateur) : l'administrateur seul.
   COMPTE_SIEGE_GERER: { ADMIN: RESEAU },
+  // Référentiel des franchisés : le siège qualité et l'administrateur le tiennent à jour.
+  FRANCHISE_LIRE: {
+    SIEGE_QUALITE: RESEAU,
+    REFERENT_QUALITE: RESEAU,
+    CONTROLEUR: RESEAU,
+    ADMIN: RESEAU,
+  },
+  FRANCHISE_GERER: { SIEGE_QUALITE: RESEAU, ADMIN: RESEAU },
   JOURNAL_OUVERTURES_LIRE: {
     GERANT: CENTRE,
     RESPONSABLE: CENTRE,
