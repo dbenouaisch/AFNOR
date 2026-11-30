@@ -23,7 +23,7 @@ describe('base de données', () => {
       data: {
         nom: 'Centre de test',
         ville: 'Test',
-        departement: '00',
+        departement: '99',
         type: 'FRANCHISE',
         societeId: societe.id,
         regionId: region.id,

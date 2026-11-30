@@ -123,7 +123,15 @@ export function FormulaireRegion() {
   );
 }
 
-export function FormulaireCentre({ societes, regions }: { societes: Option[]; regions: Option[] }) {
+export function FormulaireCentre({
+  societes,
+  regions,
+  departements,
+}: {
+  societes: Option[];
+  regions: Option[];
+  departements: Option[];
+}) {
   const [etat, action, enCours] = useActionState(ajouterCentre, VIDE);
   return (
     <form action={action} className={styles.formulaire}>
@@ -137,7 +145,16 @@ export function FormulaireCentre({ societes, regions }: { societes: Option[]; re
       </label>
       <label className={styles.champ}>
         Département
-        <input name="departement" placeholder="42" required />
+        <select name="departement" required defaultValue="">
+          <option value="" disabled>
+            Choisir…
+          </option>
+          {departements.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nom}
+            </option>
+          ))}
+        </select>
       </label>
       <label className={styles.champ}>
         Type
@@ -158,7 +175,8 @@ export function FormulaireCentre({ societes, regions }: { societes: Option[]; re
       </label>
       <label className={styles.champ}>
         Région
-        <select name="regionId" required>
+        <select name="regionId" defaultValue="">
+          <option value="">Selon le département (par défaut)</option>
           {regions.map((r) => (
             <option key={r.id} value={r.id}>
               {r.nom}

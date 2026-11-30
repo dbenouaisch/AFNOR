@@ -69,7 +69,7 @@ export async function ajouterCentre(_e: EtatAdmin, f: FormData) {
         departement: champ(f, 'departement'),
         type: champ(f, 'type'),
         societeId: champ(f, 'societeId'),
-        regionId: champ(f, 'regionId'),
+        regionId: champ(f, 'regionId') || undefined,
       }),
     'Centre créé.',
   );

@@ -43,9 +43,12 @@ model Societe {
   updatedAt DateTime    @updatedAt
 }
 
+// Régions officielles (code INSEE) et « Hors France » (99) : voir src/lib/referentiel/geographie.ts.
 model Region {
   id           String        @id @default(uuid(7)) @db.Uuid
   nom          String        @unique
+  code         String?       @unique
+  departements Departement[]
   centres      Centre[]
   utilisateurs Utilisateur[]
 }
@@ -54,7 +57,9 @@ model Centre {
   id             String                    @id @default(uuid(7)) @db.Uuid
   nom            String
   ville          String
+  // Code du département (référentiel) ; la région du centre en est déduite par défaut.
   departement    String
+  departementRef Departement               @relation(fields: [departement], references: [code])
   type           CentreType
   actif          Boolean                   @default(true)
   // Code externe unique (majuscules) : rapprochement avec les exports Cosium et Wizzville sans dépendre du nom.
@@ -86,6 +91,7 @@ model Centre {
 
   @@unique([societeId, nom])
   @@index([regionId])
+  @@index([departement])
 }
 
 model Utilisateur {
@@ -983,4 +989,15 @@ model ApplicabiliteEngagement {
   decideLe     DateTime    @default(now())
 
   @@unique([centreId, engagementId])
+}
+
+// Départements officiels et « 99 Hors France », rattachés par défaut à leur région officielle.
+model Departement {
+  code     String   @id
+  nom      String
+  regionId String   @db.Uuid
+  region   Region   @relation(fields: [regionId], references: [id])
+  centres  Centre[]
+
+  @@index([regionId])
 }
