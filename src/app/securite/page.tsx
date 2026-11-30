@@ -1,4 +1,6 @@
 import { titreApplication } from '@/lib/instance';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
+import { deconnecter } from '../connexion/actions';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { mfaManquante, mfaObligatoire } from '@/lib/auth/mfa-regle';
@@ -70,6 +72,10 @@ export default async function PageSecurite({
           )}
           <h2>Changer mon mot de passe</h2>
           <ChangementMotDePasse />
+          {/* Hors de la coquille, le menu du compte n'est pas affiché : sans ce bouton, un rôle bloqué par le double facteur ne peut pas changer de compte. */}
+          <form action={deconnecter}>
+            <BoutonEnvoi>Se déconnecter</BoutonEnvoi>
+          </form>
         </div>
       </section>
     </main>

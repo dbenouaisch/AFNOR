@@ -29,6 +29,11 @@ function groupesMenu(acteur: Acteur, accueil: string): GroupeMenu[] {
   const groupes: GroupeMenu[] = [
     { id: 'accueil', libelle: 'Accueil', items: [{ href: accueil, libelle: 'Accueil' }] },
     {
+      id: 'controles',
+      libelle: 'Contrôles',
+      items: si(peut(acteur, 'REGISTRE_LIRE'), { href: '/controles', libelle: 'Contrôles' }),
+    },
+    {
       id: 'centres',
       libelle: 'Centres',
       items: si(peut(acteur, 'FICHE_CENTRE'), { href: '/centres', libelle: 'Centres' }),
@@ -52,6 +57,10 @@ function groupesMenu(acteur: Acteur, accueil: string): GroupeMenu[] {
         ...si(peut(acteur, 'ADMINISTRATION_ECRIRE'), {
           href: '/administration',
           libelle: 'Administration',
+        }),
+        ...si(peut(acteur, 'VALIDITE_REGLER'), {
+          href: '/administration/validite',
+          libelle: 'Durées de validité',
         }),
       ],
     },

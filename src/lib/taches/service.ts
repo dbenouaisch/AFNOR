@@ -3,6 +3,7 @@ import { envoyerRappels } from '../actions/service';
 import { invaliderCourrier } from '../courrier';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
+import { evaluerAlertesVerifications } from '../verifications/alertes';
 import { espaceEffectif } from '../reglages/dropbox';
 import { espaceStockage, getStockage, invaliderStockage } from '../stockage';
 import { stockageEffectif } from '../stockage/resolution';
@@ -26,6 +27,11 @@ export const TACHES: readonly DefinitionTache[] = [
   { nom: 'scores.evaluation', ordre: 2, executer: (db, j) => evaluerNuit(db, j) },
   { nom: 'alertes.evaluation', ordre: 3, executer: (db, j) => evaluerAlertes(db, j) },
   { nom: 'actions.rappels', ordre: 4, executer: (db, j) => envoyerRappels(db, j) },
+  {
+    nom: 'verifications.alertes',
+    ordre: 4,
+    executer: (db, j) => evaluerAlertesVerifications(db, j),
+  },
   // Le stockage est lu à l'exécution : une configuration absente fait échouer la tâche, pas le chargement du module.
   { nom: 'stockage.sonde', ordre: 5, executer: (db, j) => sonderEspaceEffectif(db, j) },
   { nom: 'stockage.reconciliation', ordre: 6, executer: (db, j) => reconcilierEtSignaler(db, j) },

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from '../db';
-import { evaluerAlertes } from './service';
+import { accueilReseau } from '../scores/accueil';
+import { evaluerAlertes, listerAlertesOuvertes } from './service';
 
 // Nécessite une base PostgreSQL migrée (pnpm test:integration).
 describe('alertes de score en base', () => {
@@ -263,5 +264,30 @@ describe('alertes de score en base', () => {
     const { etalonnagesEchus } = await import('./service');
     expect((await etalonnagesEchus(db, J0, [ids.centre!])).size).toBe(0);
     expect(doc.id).toBeTruthy();
+  });
+
+  it('les alertes de vérification restent hors des écrans d’alertes de score et des compteurs de l’accueil', async () => {
+    const siege = {
+      id: ids.siege!,
+      actif: true,
+      roleGlobal: 'SIEGE_QUALITE' as const,
+      affectations: [],
+    };
+    const avant = (await accueilReseau(db, siege)).alertes;
+    const ouvertesAvant = await listerAlertesOuvertes(db, [ids.centre!]);
+    const verif = await db.alerte.create({
+      data: {
+        centreId: ids.centre!,
+        engagementId: ids.eng!,
+        famille: 'VERIFICATION',
+        niveau: 'ESCALADE',
+      },
+    });
+    const ouvertes = await listerAlertesOuvertes(db, [ids.centre!]);
+    expect(ouvertes.map((a) => a.id)).not.toContain(verif.id);
+    expect(ouvertes).toHaveLength(ouvertesAvant.length);
+    expect(ouvertes.every((a) => a.famille !== 'VERIFICATION')).toBe(true);
+    expect((await accueilReseau(db, siege)).alertes).toEqual(avant);
+    await db.alerte.delete({ where: { id: verif.id } });
   });
 });

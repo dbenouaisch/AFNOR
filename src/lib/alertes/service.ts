@@ -17,7 +17,10 @@ const JOUR_MS = 86_400_000;
 const jourUtc = (d: Date) =>
   new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
-async function utilisateursRole(db: PrismaClient, role: 'SIEGE_QUALITE' | 'REFERENT_QUALITE') {
+export async function utilisateursRole(
+  db: PrismaClient,
+  role: 'SIEGE_QUALITE' | 'REFERENT_QUALITE',
+) {
   const u = await db.utilisateur.findMany({
     where: { roleGlobal: role, actif: true },
     select: { id: true },
@@ -320,9 +323,14 @@ async function evaluerAlertesTechniques(
   return n;
 }
 
+/** Alertes ouvertes de score et techniques ; celles des vérifications NF518 ont leur propre écran (/controles). */
 export function listerAlertesOuvertes(db: PrismaClient, centreIds?: string[]) {
   return db.alerte.findMany({
-    where: { statut: 'OUVERTE', ...(centreIds ? { centreId: { in: centreIds } } : {}) },
+    where: {
+      statut: 'OUVERTE',
+      famille: { not: 'VERIFICATION' },
+      ...(centreIds ? { centreId: { in: centreIds } } : {}),
+    },
     include: { centre: { select: { nom: true } }, engagement: { select: { libelle: true } } },
     orderBy: [{ niveau: 'desc' }, { ouverteLe: 'asc' }],
     take: 300,

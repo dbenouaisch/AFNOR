@@ -80,7 +80,8 @@ export async function accueilReseau(
     peut(acteur, 'CONTROLE_CONTINU_LIRE')
       ? db.alerte.groupBy({
           by: ['niveau'],
-          where: { centre, statut: 'OUVERTE' },
+          // Les alertes de vérification NF518 sont suivies sur /controles, pas dans ces compteurs.
+          where: { centre, statut: 'OUVERTE', famille: { not: 'VERIFICATION' } },
           _count: { _all: true },
         })
       : null,
