@@ -23,11 +23,13 @@ const form = (o: Record<string, string>) => {
   return f;
 };
 
-// Nécessite une base PostgreSQL migrée avec le référentiel actif (pnpm test:integration).
+// Nécessite une base PostgreSQL migrée (pnpm test:integration). Le test crée son propre référentiel actif :
+// la base de la CI n'est pas amorcée.
 describe('administration : durées de validité', () => {
   const db = getDb();
   let userId = '';
   let engagementId = '';
+  let referentielId = '';
   let avant = 12;
   let nb = 0;
   let siege: Acteur;
@@ -44,8 +46,33 @@ describe('administration : durées de validité', () => {
         },
       })
     ).id;
+    const s = Date.now();
+    referentielId = (
+      await db.referentiel.create({
+        data: {
+          code: `TEST-VAL-${s}`,
+          revision: '1',
+          miseAJourLe: new Date(),
+          applicableDepuis: new Date(),
+          criteres: {
+            create: {
+              code: 'C1',
+              libelle: `Test-${s}-critère`,
+              ordre: 1,
+              engagements: {
+                create: [
+                  { libelle: `Test-${s}-e1`, ordre: 1 },
+                  { libelle: `Test-${s}-e2`, ordre: 2 },
+                ],
+              },
+            },
+          },
+        },
+      })
+    ).id;
     const e = await db.engagement.findFirstOrThrow({
-      where: { critere: { referentiel: { actif: true } } },
+      where: { critere: { referentielId } },
+      orderBy: { ordre: 'asc' },
     });
     engagementId = e.id;
     avant = e.dureeValiditeMois;
@@ -55,7 +82,7 @@ describe('administration : durées de validité', () => {
   });
 
   afterAll(async () => {
-    await db.engagement.update({ where: { id: engagementId }, data: { dureeValiditeMois: avant } });
+    await db.referentiel.delete({ where: { id: referentielId } });
     await db.journalActivite.deleteMany({ where: { utilisateurId: userId } });
     await db.utilisateur.delete({ where: { id: userId } });
   });

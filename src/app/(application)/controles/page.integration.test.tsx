@@ -45,6 +45,7 @@ describe('page Contrôles', () => {
   let userId = '';
   let nbEngagements = 0;
   let engs: string[] = [];
+  let referentielId = '';
   let docOk = '';
   let docRetire = '';
   let siege: Acteur;
@@ -81,12 +82,33 @@ describe('page Contrôles', () => {
         data: { email: `test-ctl-${s}@exemple.fr`, nom: 'C', prenom: 'C', motDePasseHash: 'x' },
       })
     ).id;
+    // Référentiel actif propre au test : la base de la CI n'est pas amorcée.
+    referentielId = (
+      await db.referentiel.create({
+        data: {
+          code: `TEST-CTL-${s}`,
+          revision: '1',
+          miseAJourLe: new Date(),
+          applicableDepuis: new Date(),
+          criteres: {
+            create: {
+              code: 'C1',
+              libelle: `Test-${s}-critère`,
+              ordre: 0,
+              engagements: {
+                create: [1, 2, 3, 4, 5, 6].map((i) => ({ libelle: `Test-${s}-e${i}`, ordre: i })),
+              },
+            },
+          },
+        },
+      })
+    ).id;
     nbEngagements = await db.engagement.count({
       where: { critere: { referentiel: { actif: true } } },
     });
     engs = (
       await db.engagement.findMany({
-        where: { critere: { referentiel: { actif: true } } },
+        where: { critere: { referentielId } },
         orderBy: [{ critere: { ordre: 'asc' } }, { ordre: 'asc' }],
         select: { id: true },
         take: 5,
@@ -177,6 +199,7 @@ describe('page Contrôles', () => {
     await db.societe.delete({ where: { id: societeId } });
     await db.region.deleteMany({ where: { id: { in: [regionA, regionB] } } });
     await db.utilisateur.delete({ where: { id: userId } });
+    await db.referentiel.delete({ where: { id: referentielId } });
   });
 
   it('le référentiel actif contient des engagements', () => {
@@ -188,9 +211,9 @@ describe('page Contrôles', () => {
     expect(html).toContain('Matrice des contrôles');
     expect(html).toContain('Nombre de contrôles par statut');
     for (const c of [c1, c2, c3]) expect(html).toContain(`centre=${c}`);
-    // Chaque couple centre × engagement est « Jamais vérifié » : les compteurs le reflètent.
+    // Hors des 5 couples de c1 amorcés plus haut, chaque couple de test est « Jamais vérifié ».
     const jamais = new RegExp(`Jamais vérifié</span> (\\d+)</li>`).exec(html);
-    expect(Number(jamais?.[1])).toBeGreaterThanOrEqual(3 * nbEngagements);
+    expect(Number(jamais?.[1])).toBeGreaterThanOrEqual(3 * nbEngagements - 5);
   });
 
   it('collaborateur : vue de son centre seulement, une ligne par engagement, bouton Vérifier', async () => {
