@@ -1,7 +1,8 @@
 # Pile complète : PostgreSQL, migrations, application, Caddy (HTTPS).
 #   cp docker/prod.env.example docker/prod.env   (puis renseigner les valeurs)
-#   docker compose -p cockpit-nf518 -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build
-# Le nom de projet (-p) est obligatoire : il préfixe conteneurs, réseau et volumes (une instance par client).
+#   docker compose -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build
+# Le nom de projet préfixe conteneurs, réseau et volumes : cockpit-nf518 par défaut (client unique), -p facultatif.
+# Une installation par client : -p cockpit-<instance>, posé par scripts/instance.sh (ADR 0012).
 # Plusieurs instances derrière Cloudflare Tunnel : ajouter -f docker/docker-compose.instance.yml (voir ce fichier).
 # Seul Caddy publie des ports ; l'application et la base restent sur le réseau interne.
 name: ${COMPOSE_PROJECT_NAME:-cockpit-nf518}
