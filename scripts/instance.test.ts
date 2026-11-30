@@ -145,8 +145,10 @@ describe('instance.sh', () => {
   });
 
   it('n’agit que sur -p cockpit-<instance>', () => {
+    // Noms proches : ideal-test-test et ideal-prod partagent un préfixe avec ideal-test.
     creer('ideal-test');
-    creer('autre-prod');
+    creer('ideal-prod');
+    creer('ideal-test-test');
     const lignes = [
       lancer(['deployer', 'ideal-test']),
       lancer(['admin', 'ideal-test', 'a.b@exemple.fr', 'Anne', 'De Bois']),
@@ -156,14 +158,16 @@ describe('instance.sh', () => {
       expect(r.code, r.sortie).toBe(0);
       return r.lignesDocker;
     });
-    expect(lignes.length).toBeGreaterThanOrEqual(7);
+    expect(lignes.length).toBeGreaterThanOrEqual(8);
     for (const l of lignes) {
-      expect(l).toContain('-p cockpit-ideal-test ');
       expect([...l.matchAll(/(?:^|\s)-p\s+(\S+)/g)].map((m) => m[1])).toEqual([
         'cockpit-ideal-test',
       ]);
-      expect(l).toContain(join(instances, 'ideal-test', 'instance.env'));
-      expect(l).not.toContain('autre');
+      expect(l.split(' -p cockpit-ideal-test ')).toHaveLength(2);
+      expect([...l.matchAll(/--env-file\s+(\S+)/g)].map((m) => m[1])).toEqual([
+        join(instances, 'ideal-test', 'instance.env'),
+      ]);
+      expect(l).not.toMatch(/ideal-prod|ideal-test-test/);
     }
   });
 
@@ -182,23 +186,45 @@ describe('instance.sh', () => {
     const a = lancer(['admin', 'ideal-test', 'a.b@exemple.fr', 'Anne', 'De Bois']);
     expect(a.lignesDocker).toHaveLength(1);
     expect(a.lignesDocker[0]).toMatch(
-      / run --rm --no-deps migrate pnpm admin:creer a\.b@exemple\.fr Anne De\\ Bois$/,
+      / run --rm --no-deps --build migrate pnpm admin:creer a\.b@exemple\.fr Anne De\\ Bois$/,
     );
     const r = lancer(['reinitialiser', 'ideal-test'], 'ideal-test\n');
-    const ordre = r.lignesDocker.map((l) =>
-      / exec -T sauvegarde sauvegarder\.sh$/.test(l)
-        ? 'sauvegarder'
-        : / cp sauvegarde:\/sauvegardes\/\. /.test(l)
-          ? 'copier'
-          : / run --rm --no-deps migrate pnpm stockage:vider ideal\/test$/.test(l)
-            ? 'vider'
-            : / down -v$/.test(l)
-              ? 'down'
-              : / up -d --build$/.test(l)
-                ? 'up'
-                : l,
-    );
-    expect(ordre).toEqual(['sauvegarder', 'copier', 'vider', 'down', 'up']);
+    expect(r.code, r.sortie).toBe(0);
+    const etapes: [string, RegExp][] = [
+      ['git', /^\[dry-run\] git /],
+      ['ps', / ps --status running --services$/],
+      ['sauvegarder', / exec -T sauvegarde sauvegarder\.sh$/],
+      ['copier', / cp sauvegarde:\/sauvegardes\/\. /],
+      ['vider', / run --rm --no-deps --build migrate pnpm stockage:vider ideal\/test$/],
+      ['down', / down -v$/],
+      ['up', / up -d --build$/],
+    ];
+    const ordre = r.sortie
+      .split('\n')
+      .map((l) => etapes.find(([, re]) => re.test(l))?.[0])
+      .filter(Boolean);
+    // Le dépôt est mis à jour avant tout effacement, et pas après.
+    expect(ordre).toEqual([
+      'git',
+      'git',
+      'git',
+      'ps',
+      'sauvegarder',
+      'copier',
+      'vider',
+      'down',
+      'up',
+    ]);
+  });
+
+  it('refuse DRY_RUN autre que 0 ou 1', () => {
+    creer('ideal-test');
+    for (const valeur of ['yes', 'true', 'on', '2']) {
+      const r = lancer(['deployer', 'ideal-test'], '', { DRY_RUN: valeur });
+      expect(r.code, valeur).not.toBe(0);
+      expect(r.sortie).toMatch(/DRY_RUN doit valoir 0 ou 1/);
+      expect(r.lignesDocker).toEqual([]);
+    }
   });
 
   it('refuse si la confirmation ne correspond pas exactement', () => {
@@ -261,4 +287,83 @@ describe('vider-stockage', () => {
       '/cockpit-nf518/idealx/test/a',
     ]);
   });
+});
+
+// Exécution réelle (DRY_RUN=0) contre des faux docker et git qui journalisent leurs arguments.
+describe('instance.sh reinitialiser, ordre et arrêt sur échec', () => {
+  const FAUX_DOCKER = `#!/bin/bash
+echo "docker $*" >>"$JOURNAL"
+case " $* " in
+  *" ps --status running --services"*) [ "$ECHEC" = ps ] || echo sauvegarde ;;
+  *" exec "*)
+    [ "$ECHEC" = exec ] && exit 1
+    echo "Sauvegarde terminée : /sauvegardes/cockpit-20261130-120000.dump.enc (2048 octets)" ;;
+  *" cp "*)
+    [ "$ECHEC" = cp ] && exit 1
+    dest="\${@: -1}"
+    [ "$ECHEC" = cp-vide ] || head -c 2048 /dev/zero >"$dest/cockpit-20261130-120000.dump.enc"
+    [ "$ECHEC" = cp-ancienne ] && mv "$dest/cockpit-20261130-120000.dump.enc" "$dest/cockpit-20261129-120000.dump.enc"
+    ;;
+  *" run "*) [ "$ECHEC" = run ] && exit 1 ;;
+esac
+exit 0
+`;
+  const FAUX_GIT = `#!/bin/bash
+echo "git $*" >>"$JOURNAL"
+[ "$ECHEC" = git ] && exit 1
+exit 0
+`;
+  let bin: string;
+  let journal: string;
+  beforeEach(() => {
+    bin = mkdtempSync(join(tmpdir(), 'faux-bin-'));
+    journal = join(bin, 'journal');
+    writeFileSync(join(bin, 'docker'), FAUX_DOCKER, { mode: 0o755 });
+    writeFileSync(join(bin, 'git'), FAUX_GIT, { mode: 0o755 });
+  });
+  afterEach(() => rmSync(bin, { recursive: true, force: true }));
+
+  function reinitialiser(echec: string) {
+    creer('ideal-test');
+    const r = lancer(['reinitialiser', 'ideal-test'], 'ideal-test\n', {
+      DRY_RUN: '0',
+      PATH: `${bin}:${process.env.PATH}`,
+      JOURNAL: journal,
+      ECHEC: echec,
+    });
+    let appels: string[] = [];
+    try {
+      appels = readFileSync(journal, 'utf8').trim().split('\n');
+    } catch {
+      // aucun appel
+    }
+    return { ...r, appels };
+  }
+
+  it('enchaîne git, sauvegarde, copie vérifiée, vidage, down -v puis up', () => {
+    const r = reinitialiser('');
+    expect(r.code, r.sortie).toBe(0);
+    const resume = r.appels.map((a) =>
+      a.startsWith('git ') ? 'git' : (/ (ps|exec|cp|run|down|up) /.exec(`${a} `)?.[1] ?? a),
+    );
+    expect(resume).toEqual(['git', 'git', 'git', 'ps', 'exec', 'cp', 'run', 'down', 'up']);
+  });
+
+  for (const [echec, attendu] of [
+    ['git', /./],
+    ['ps', /doit être démarrée/],
+    ['exec', /./],
+    ['cp', /./],
+    ['cp-vide', /n'a pas été copiée/],
+    ['cp-ancienne', /n'a pas été copiée/],
+    ['run', /./],
+  ] as const) {
+    it(`s’arrête sans down -v si « ${echec} » échoue`, () => {
+      const r = reinitialiser(echec);
+      expect(r.code).not.toBe(0);
+      expect(r.sortie).toMatch(attendu);
+      expect(r.appels.filter((a) => / down/.test(a))).toEqual([]);
+      if (echec !== 'run') expect(r.appels.filter((a) => / run /.test(a))).toEqual([]);
+    });
+  }
 });

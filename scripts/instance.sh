@@ -35,6 +35,15 @@ usage() {
 }
 
 # Lance une commande, ou l'affiche seulement en DRY_RUN.
+# Toute autre valeur que 0 ou 1 est refusée : une faute de frappe ne doit pas lancer de vraies commandes.
+case "$DRY_RUN" in
+  0 | 1) ;;
+  *)
+    echo "Erreur : DRY_RUN doit valoir 0 ou 1 (reçu « $DRY_RUN »)." >&2
+    exit 1
+    ;;
+esac
+
 lancer() {
   if [ "$DRY_RUN" = "1" ]; then
     printf '[dry-run]'
@@ -214,10 +223,23 @@ cmd_deployer() {
 }
 
 deployer() {
+  mettre_a_jour_depot
+  compose up -d --build
+}
+
+mettre_a_jour_depot() {
   lancer git -C "$DEPOT" fetch
   lancer git -C "$DEPOT" checkout "$BRANCHE"
   lancer git -C "$DEPOT" pull --ff-only
-  compose up -d --build
+}
+
+# Vrai si le conteneur sauvegarde de l'instance tourne (en DRY_RUN : commande affichée, supposé vrai).
+sauvegarde_demarree() {
+  if [ "$DRY_RUN" = "1" ]; then
+    compose ps --status running --services
+    return 0
+  fi
+  compose ps --status running --services 2>/dev/null | grep -qx sauvegarde
 }
 
 cmd_admin() {
@@ -228,7 +250,7 @@ cmd_admin() {
   charger_instance "$1"
   shift
   # L'image de l'application (runner) n'a ni tsx ni scripts : on passe par la cible migrator (sources complètes).
-  compose run --rm --no-deps migrate pnpm admin:creer "$@"
+  compose run --rm --no-deps --build migrate pnpm admin:creer "$@"
 }
 
 cmd_sauvegarder() {
@@ -246,17 +268,29 @@ cmd_reinitialiser() {
   IFS= read -r reponse || true
   [ "$reponse" = "$INSTANCE" ] || erreur "confirmation incorrecte : aucune action effectuée."
 
-  local client env copie
+  local client env copie sortie dump
   client="$(lire_var CLIENT_ID "$ENV_FICHIER")"
   env="$(lire_var ENVIRONNEMENT "$ENV_FICHIER")"
   copie="$DOSSIER/sauvegardes-$(date -u +%Y%m%dT%H%M%SZ)"
-  compose exec -T sauvegarde sauvegarder.sh
+
+  # Tout ce qui peut échouer sans dommage passe avant l'effacement : dépôt à jour, sauvegarde, copie vérifiée.
+  mettre_a_jour_depot
+  sauvegarde_demarree ||
+    erreur "L'installation doit être démarrée pour être sauvegardée avant réinitialisation : lancez d'abord scripts/instance.sh deployer $INSTANCE"
+  sortie="$(compose exec -T sauvegarde sauvegarder.sh)"
+  printf '%s\n' "$sortie"
   # down -v supprime aussi le volume des sauvegardes : on en garde une copie (chiffrée) dans le dossier de l'instance.
   lancer mkdir -m 700 "$copie"
   compose cp sauvegarde:/sauvegardes/. "$copie/"
-  compose run --rm --no-deps migrate pnpm stockage:vider "$client/$env"
+  if [ "$DRY_RUN" != "1" ]; then
+    dump="$(printf '%s\n' "$sortie" | sed -n 's/.*\(cockpit-[0-9]\{8\}-[0-9]\{6\}\.dump\.enc\).*/\1/p' | tail -n 1)"
+    [ -n "$dump" ] && [ -s "$copie/$dump" ] ||
+      erreur "la sauvegarde de ce jour (${dump:-introuvable}) n'a pas été copiée dans $copie : réinitialisation abandonnée, rien n'a été effacé."
+    echo "Sauvegarde copiée : $copie/$dump"
+  fi
+  compose run --rm --no-deps --build migrate pnpm stockage:vider "$client/$env"
   compose down -v
-  deployer
+  compose up -d --build
   echo "Réinitialisation de $INSTANCE terminée. Sauvegardes conservées dans $copie."
 }
 
