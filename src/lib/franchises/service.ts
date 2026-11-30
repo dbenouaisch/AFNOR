@@ -328,6 +328,51 @@ export async function transfererCentre(
   });
 }
 
+const IdentiteSchema = z.object({
+  nom: z.string().trim().min(1).max(100),
+  prenom: z.string().trim().min(1).max(100),
+});
+
+/**
+ * Nom et prénom du franchisé. Ils vivent sur le compte (source unique : tous les écrans suivent) ; tant que
+ * l'invitation n'est pas acceptée, sur la fiche.
+ */
+export async function modifierIdentite(
+  db: PrismaClient,
+  acteur: Acteur,
+  franchiseId: string,
+  entree: unknown,
+): Promise<void> {
+  exigerGestion(acteur);
+  const r = IdentiteSchema.safeParse(entree);
+  if (!r.success) throw new ErreurFranchise('DONNEES_INVALIDES', 'Nom et prénom sont requis.');
+  const f = await db.franchise.findUnique({
+    where: { id: franchiseId },
+    include: { utilisateur: true },
+  });
+  if (!f) throw new ErreurFranchise('INTROUVABLE', 'Franchisé introuvable.');
+  const { nom, prenom } = r.data;
+  const avant = f.utilisateur
+    ? { nom: f.utilisateur.nom, prenom: f.utilisateur.prenom }
+    : { nom: f.nomProvisoire, prenom: f.prenomProvisoire };
+  if (f.utilisateur) {
+    await db.utilisateur.update({ where: { id: f.utilisateur.id }, data: { nom, prenom } });
+  } else {
+    await db.franchise.update({
+      where: { id: franchiseId },
+      data: { nomProvisoire: nom, prenomProvisoire: prenom },
+    });
+  }
+  await journaliser(db, {
+    utilisateurId: acteur.id,
+    action: 'FRANCHISE_IDENTITE_MODIFIEE',
+    entite: 'Franchise',
+    entiteId: franchiseId,
+    avant,
+    apres: { nom, prenom },
+  });
+}
+
 const ContactSchema = z.object({
   telephone: z.string().max(40).optional(),
   notes: z.string().trim().max(2000).nullable().optional(),

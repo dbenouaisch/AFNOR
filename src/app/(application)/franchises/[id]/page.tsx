@@ -93,6 +93,8 @@ export default async function PageFranchise({ params }: { params: Promise<{ id: 
             <div className={styles.carte}>
               <FormulaireContact
                 id={fiche.id}
+                nom={fiche.nom}
+                prenom={fiche.prenom}
                 telephone={fiche.telephone ? afficherTelephone(fiche.telephone) : ''}
                 notes={fiche.notes ?? ''}
                 entreeLe={iso(fiche.entreeLe)}

@@ -13,6 +13,7 @@ import {
   modifierCentre,
   modifierContact,
   modifierEmail,
+  modifierIdentite,
   rattacherCentre,
   transfererCentre,
 } from '@/lib/franchises/service';
@@ -66,6 +67,10 @@ export async function enregistrerContact(
 ): Promise<EtatFranchise> {
   const acteur = await exigerDroit('FRANCHISE_GERER');
   return executer(id, async () => {
+    await modifierIdentite(getDb(), acteur, id, {
+      nom: champ(f, 'nom'),
+      prenom: champ(f, 'prenom'),
+    });
     await modifierContact(getDb(), acteur, id, {
       telephone: champ(f, 'telephone'),
       notes: champ(f, 'notes') || null,

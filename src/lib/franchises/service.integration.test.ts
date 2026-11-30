@@ -11,6 +11,7 @@ import {
   listerFranchises,
   modifierCentre,
   modifierEmail,
+  modifierIdentite,
   rattacherCentre,
   transfererCentre,
 } from './service';
@@ -446,5 +447,31 @@ describe('référentiel des franchisés en base', () => {
     expect(
       (await db.reinitialisationMotDePasse.findUniqueOrThrow({ where: { id: lien.id } })).utiliseLe,
     ).not.toBeNull();
+  });
+
+  it('modifier le nom et le prénom : sur le compte s’il existe, sinon sur la fiche ; refusé au référent', async () => {
+    const f = await db.franchise.findFirstOrThrow({
+      where: { utilisateur: { email: mail('martin3') } },
+    });
+    await expect(
+      modifierIdentite(db, referent, f.id, { nom: 'X', prenom: 'Y' }),
+    ).rejects.toMatchObject({ code: 'DROIT_REFUSE' });
+    await expect(
+      modifierIdentite(db, admin, f.id, { nom: ' ', prenom: 'Y' }),
+    ).rejects.toMatchObject({
+      code: 'DONNEES_INVALIDES',
+    });
+    await modifierIdentite(db, admin, f.id, { nom: ' Martin-Roux ', prenom: 'Léa' });
+    expect(
+      await db.utilisateur.findUniqueOrThrow({ where: { id: f.utilisateurId! } }),
+    ).toMatchObject({
+      nom: 'Martin-Roux',
+      prenom: 'Léa',
+    });
+    // Fiche encore invitée (pas de compte) : le nom provisoire est modifié.
+    const { id } = await db.franchise.findFirstOrThrow({ where: { emailInvite: mail('react') } });
+    await modifierIdentite(db, admin, id, { nom: 'Provisoire', prenom: 'Nom' });
+    const fiche = await ficheFranchise(db, admin, id);
+    expect(fiche).toMatchObject({ nom: 'Provisoire', prenom: 'Nom' });
   });
 });

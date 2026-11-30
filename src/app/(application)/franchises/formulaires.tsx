@@ -87,11 +87,15 @@ export function FormulaireNouveauFranchise({ centres }: { centres: CentreChoix[]
 
 export function FormulaireContact({
   id,
+  nom,
+  prenom,
   telephone,
   notes,
   entreeLe,
 }: {
   id: string;
+  nom: string;
+  prenom: string;
   telephone: string;
   notes: string;
   entreeLe: string;
@@ -99,6 +103,16 @@ export function FormulaireContact({
   const [etat, action, enCours] = useActionState(enregistrerContact.bind(null, id), VIDE);
   return (
     <form action={action} className={styles.formulaire}>
+      <div className={styles.champs}>
+        <label className={styles.champ}>
+          Nom
+          <input name="nom" required maxLength={100} defaultValue={nom} autoComplete="off" />
+        </label>
+        <label className={styles.champ}>
+          Prénom
+          <input name="prenom" required maxLength={100} defaultValue={prenom} autoComplete="off" />
+        </label>
+      </div>
       <div className={styles.champs}>
         <label className={styles.champ}>
           Téléphone direct
