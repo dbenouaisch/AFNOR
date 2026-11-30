@@ -196,9 +196,84 @@ export interface MotDePasseMessagerie {
   reglagesModifiesLe: string | null;
 }
 
-// Le bouton cliqué (name="intention") choisit l'action : enregistrer ou envoyer un e-mail de test.
-const actionMessagerie = async (e: EtatAdmin, f: FormData) =>
-  f.get('intention') === 'tester' ? testerMessagerie(e, f) : reglerMessagerie(e, f);
+/** `enregistrements` : nombre d'enregistrements réussis, pour vider le mot de passe saisi après chacun. */
+type EtatFormMessagerie = EtatAdmin & { enregistrements?: number };
+
+/**
+ * Le bouton cliqué (name="intention") choisit l'action : enregistrer ou envoyer un e-mail de test. Seul un
+ * enregistrement réussi incrémente le compteur : après un test, la saisie (mot de passe compris) est conservée.
+ */
+export async function actionMessagerie(
+  e: EtatFormMessagerie,
+  f: FormData,
+): Promise<EtatFormMessagerie> {
+  const n = e.enregistrements ?? 0;
+  if (f.get('intention') === 'tester')
+    return { ...(await testerMessagerie(e, f)), enregistrements: n };
+  const r = await reglerMessagerie(e, f);
+  return { ...r, enregistrements: r.erreur ? n : n + 1 };
+}
+
+interface Connexion {
+  hote: string;
+  port: string;
+  chiffrement: string;
+  identifiant: string;
+}
+
+/**
+ * Mot de passe obligatoire à l'enregistrement : identifiant renseigné et aucun mot de passe enregistré, ou
+ * connexion modifiée (le mot de passe enregistré ne vaut que pour le même serveur, port, chiffrement et identifiant).
+ */
+export function motDePasseObligatoire(
+  initiales: ValeursMessagerie,
+  c: Connexion,
+  defini: boolean,
+): boolean {
+  if (c.identifiant.trim() === '') return false;
+  if (!defini) return true;
+  return (
+    c.hote.trim() !== initiales.hote ||
+    Number(c.port) !== (initiales.port ?? 587) ||
+    c.chiffrement !== initiales.chiffrement ||
+    c.identifiant.trim() !== initiales.identifiant
+  );
+}
+
+/**
+ * Champ mot de passe, avec son propre état : le formulaire le remonte (nouvelle `key`) après chaque enregistrement
+ * réussi, ce qui vide la saisie et referme « Remplacer » quand un mot de passe est enregistré.
+ */
+function ChampMotDePasse({ defini, requis }: { defini: boolean; requis: boolean }) {
+  const [remplacer, setRemplacer] = useState(!defini);
+  const [secret, setSecret] = useState('');
+  if (!remplacer)
+    return (
+      <p className={carte.ligne}>
+        <span>Mot de passe ou clé d’API : défini</span>
+        <button
+          type="button"
+          className={styles.boutonSecondaire}
+          onClick={() => setRemplacer(true)}
+        >
+          Remplacer
+        </button>
+      </p>
+    );
+  return (
+    <label className={styles.champ}>
+      Mot de passe ou clé d’API
+      <input
+        name="motDePasse"
+        type="password"
+        autoComplete="new-password"
+        value={secret}
+        onChange={(e) => setSecret(e.target.value)}
+        required={requis}
+      />
+    </label>
+  );
+}
 
 export function FormulaireMessagerie({
   valeurs,
@@ -207,13 +282,14 @@ export function FormulaireMessagerie({
   valeurs: ValeursMessagerie;
   motDePasse: MotDePasseMessagerie;
 }) {
-  const [etat, action, enCours] = useActionState(actionMessagerie, VIDE);
-  const [remplacer, setRemplacer] = useState(!motDePasse.defini);
+  const [etat, action, enCours] = useActionState<EtatFormMessagerie, FormData>(
+    actionMessagerie,
+    VIDE,
+  );
   const [hote, setHote] = useState(valeurs.hote);
   const [port, setPort] = useState(String(valeurs.port ?? 587));
   const [chiffrement, setChiffrement] = useState<string>(valeurs.chiffrement);
   const [identifiant, setIdentifiant] = useState(valeurs.identifiant);
-  const [secret, setSecret] = useState('');
   const [nom, setNom] = useState(valeurs.nomExpediteur);
   const [adresse, setAdresse] = useState(valeurs.adresseExpediteur);
   const [reponse, setReponse] = useState(valeurs.adresseReponse);
@@ -272,30 +348,15 @@ export function FormulaireMessagerie({
         Visible des administrateurs ; si votre fournisseur utilise la clé API comme identifiant,
         saisissez-la dans le mot de passe si possible.
       </p>
-      {remplacer ? (
-        <label className={styles.champ}>
-          Mot de passe ou clé d’API
-          <input
-            name="motDePasse"
-            type="password"
-            autoComplete="new-password"
-            value={secret}
-            onChange={(e) => setSecret(e.target.value)}
-            required={!motDePasse.defini && identifiant.trim() !== ''}
-          />
-        </label>
-      ) : (
-        <p className={carte.ligne}>
-          <span>Mot de passe ou clé d’API : défini</span>
-          <button
-            type="button"
-            className={styles.boutonSecondaire}
-            onClick={() => setRemplacer(true)}
-          >
-            Remplacer
-          </button>
-        </p>
-      )}
+      <ChampMotDePasse
+        key={etat.enregistrements ?? 0}
+        defini={motDePasse.defini}
+        requis={motDePasseObligatoire(
+          valeurs,
+          { hote, port, chiffrement, identifiant },
+          motDePasse.defini,
+        )}
+      />
       {motDePasse.reglagesModifiesLe ? (
         <p className={carte.aide}>Réglages modifiés le {motDePasse.reglagesModifiesLe}.</p>
       ) : null}
