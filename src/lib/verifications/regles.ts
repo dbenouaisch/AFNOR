@@ -24,7 +24,8 @@ export type CodeErreurVerification =
   | 'NON_APPLICABLE'
   | 'CONFIRMATION_REQUISE'
   | 'MOTIF_REQUIS'
-  | 'INTERDIT';
+  | 'INTERDIT'
+  | 'DUREE_INVALIDE';
 
 export const MESSAGE_ERREUR_VERIFICATION: Record<CodeErreurVerification, string> = {
   DATE_FUTURE: 'La date de vérification ne peut pas être dans le futur.',
@@ -35,6 +36,7 @@ export const MESSAGE_ERREUR_VERIFICATION: Record<CodeErreurVerification, string>
   CONFIRMATION_REQUISE: 'Une confirmation est requise pour poursuivre.',
   MOTIF_REQUIS: 'Indiquez un motif.',
   INTERDIT: 'Action non autorisée.',
+  DUREE_INVALIDE: 'La durée de validité doit être un nombre entier de mois entre 1 et 60.',
 };
 
 export class ErreurVerification extends Error {
