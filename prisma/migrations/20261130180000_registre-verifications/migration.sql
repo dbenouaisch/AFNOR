@@ -57,10 +57,10 @@ CREATE INDEX "Verification_centreId_engagementId_verifieLe_idx" ON "Verification
 CREATE UNIQUE INDEX "ApplicabiliteEngagement_centreId_engagementId_key" ON "ApplicabiliteEngagement"("centreId", "engagementId");
 
 -- AddForeignKey
-ALTER TABLE "Verification" ADD CONSTRAINT "Verification_centreId_fkey" FOREIGN KEY ("centreId") REFERENCES "Centre"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Verification" ADD CONSTRAINT "Verification_centreId_fkey" FOREIGN KEY ("centreId") REFERENCES "Centre"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Verification" ADD CONSTRAINT "Verification_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Verification" ADD CONSTRAINT "Verification_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Verification" ADD CONSTRAINT "Verification_verifiePar_fkey" FOREIGN KEY ("verifiePar") REFERENCES "Utilisateur"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

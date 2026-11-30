@@ -950,9 +950,9 @@ enum OrigineEcheance {
 model Verification {
   id                String           @id @default(uuid(7)) @db.Uuid
   centreId          String           @db.Uuid
-  centre            Centre           @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  centre            Centre           @relation(fields: [centreId], references: [id], onDelete: Restrict)
   engagementId      String           @db.Uuid
-  engagement        Engagement       @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  engagement        Engagement       @relation(fields: [engagementId], references: [id], onDelete: Restrict)
   verifiePar        String           @db.Uuid
   verificateur      Utilisateur      @relation("VerificationAuteur", fields: [verifiePar], references: [id])
   verifieLe         DateTime         @db.Date
