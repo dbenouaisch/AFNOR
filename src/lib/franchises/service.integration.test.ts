@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CourrierMemoire } from '../courrier/memoire';
 import { getDb } from '../db';
 import type { Acteur } from '../droits';
-import { accepterInvitation } from '../equipe/invitations';
+import { accepterInvitation, creerInvitation } from '../equipe/invitations';
 import {
   changerEtatFranchise,
   creerFranchise,
@@ -68,6 +68,12 @@ describe('référentiel des franchisés en base', () => {
       ['f', 'FRANCHISE'],
       ['g', 'FRANCHISE'],
       ['h', 'FRANCHISE'],
+      ['i', 'FRANCHISE'],
+      ['j', 'FRANCHISE'],
+      ['k', 'FRANCHISE'],
+      ['l', 'FRANCHISE'],
+      ['m', 'FRANCHISE'],
+      ['n', 'FRANCHISE'],
       ['suc', 'SUCCURSALE'],
     ] as const) {
       c[k] = (
@@ -351,5 +357,94 @@ describe('référentiel des franchisés en base', () => {
     const fiche = await ficheFranchise(db, admin, martin!.id);
     expect(fiche?.historique.length).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify({ liste, fiche })).not.toContain('jetonHash');
+  });
+
+  const depsEnPanne = {
+    ...deps,
+    courrier: {
+      envoyer: async () => {
+        throw new Error('SMTP indisponible');
+      },
+    },
+  };
+  const invite = (n: string, centreId: string) =>
+    creerFranchise(deps, admin, {
+      nom: n,
+      prenom: 'P',
+      email: mail(n),
+      telephone: '0612345678',
+      centreIds: [centreId],
+    });
+
+  it('un e-mail d’invitation qui échoue ne bloque pas un nouvel essai', async () => {
+    const e = {
+      nom: 'Echec',
+      prenom: 'P',
+      email: mail('echec'),
+      telephone: '0612345678',
+      centreIds: [c.i!],
+    };
+    await expect(creerFranchise(depsEnPanne, admin, e)).rejects.toThrow();
+    await expect(creerFranchise(deps, admin, e)).resolves.toHaveProperty('id');
+  });
+
+  it('changer l’adresse d’un invité : un échec d’envoi garde l’ancienne et permet de réessayer', async () => {
+    const { id } = await invite('chg', c.j!);
+    await expect(modifierEmail(depsEnPanne, admin, id, mail('chg2'))).rejects.toThrow();
+    expect((await db.franchise.findUniqueOrThrow({ where: { id } })).emailInvite).toBe(mail('chg'));
+    const avant = courrier.envoyes.length;
+    await modifierEmail(deps, admin, id, mail('chg2'));
+    expect((await db.franchise.findUniqueOrThrow({ where: { id } })).emailInvite).toBe(
+      mail('chg2'),
+    );
+    expect(courrier.envoyes.length).toBe(avant + 1);
+  });
+
+  it('un invité désactivé puis réactivé reçoit une nouvelle invitation au rattachement', async () => {
+    const { id } = await invite('react', c.k!);
+    await changerEtatFranchise(db, admin, id, false);
+    await changerEtatFranchise(db, admin, id, true);
+    await rattacherCentre(db, admin, id, c.l!, undefined, deps);
+    const inv = await db.invitation.findFirst({
+      where: { email: mail('react'), statut: 'ENVOYEE' },
+    });
+    expect(inv?.centreIds).toContain(c.l!);
+  });
+
+  it('l’acceptation ne retire pas un accès de gérant à un centre jamais possédé', async () => {
+    await invite('zz', c.m!);
+    await db.invitation.updateMany({ where: { email: mail('zz') }, data: { statut: 'ANNULEE' } });
+    const inv = await creerInvitation(db, admin, {
+      email: mail('zz'),
+      role: 'GERANT',
+      centreIds: [c.m!, c.h!],
+    });
+    const r = await accepterInvitation(db, { jeton: inv.jeton, nom: 'Z', prenom: 'Z', motDePasse });
+    expect(await gerantDe(c.h!)).toContain(r.utilisateurId);
+  });
+
+  it('changer l’adresse d’un invité dont un centre est désactivé ne plante pas', async () => {
+    const { id } = await invite('inact', c.n!);
+    await rattacherCentre(db, admin, id, c.i!).catch(() => undefined);
+    await db.centre.update({ where: { id: c.n! }, data: { actif: false } });
+    await expect(modifierEmail(deps, admin, id, mail('inact2'))).resolves.toBeUndefined();
+    await db.centre.update({ where: { id: c.n! }, data: { actif: true } });
+  });
+
+  it('changer l’e-mail invalide les liens de réinitialisation en cours', async () => {
+    const f = await db.franchise.findFirstOrThrow({
+      where: { utilisateur: { email: mail('martin2') } },
+    });
+    const lien = await db.reinitialisationMotDePasse.create({
+      data: {
+        utilisateurId: f.utilisateurId!,
+        jetonHash: `test-${s}-reinit`,
+        expireLe: new Date(Date.now() + 3_600_000),
+      },
+    });
+    await modifierEmail(deps, admin, f.id, mail('martin3'));
+    expect(
+      (await db.reinitialisationMotDePasse.findUniqueOrThrow({ where: { id: lien.id } })).utiliseLe,
+    ).not.toBeNull();
   });
 });

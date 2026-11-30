@@ -4,7 +4,7 @@ import { normaliserEmail } from '../auth/email';
 import type { ServiceCourrier } from '../courrier';
 import { peut, type Acteur } from '../droits';
 import { envoyerCourrierInvitation } from '../equipe/courrier-invitation';
-import { annulerInvitation, creerInvitation, ErreurEquipe } from '../equipe/invitations';
+import { creerInvitation, ErreurEquipe } from '../equipe/invitations';
 import { journaliser } from '../journal';
 import { ErreurFranchise, estDoublon } from './erreurs';
 import { normaliserTelephone } from './telephone';
@@ -119,15 +119,30 @@ async function envoyerInvitation(
     where: { id: { in: centreIds } },
     orderBy: { nom: 'asc' },
   });
-  await envoyerCourrierInvitation(deps.courrier, {
-    a: inv.email,
-    jeton: inv.jeton,
-    urlApp: deps.urlApp,
-    role: 'GERANT',
-    centres: centres.map((c) => c.nom),
-    inviteParNom: INVITE_PAR,
-    expireLe: inv.expireLe,
+  try {
+    await envoyerCourrierInvitation(deps.courrier, {
+      a: inv.email,
+      jeton: inv.jeton,
+      urlApp: deps.urlApp,
+      role: 'GERANT',
+      centres: centres.map((c) => c.nom),
+      inviteParNom: INVITE_PAR,
+      expireLe: inv.expireLe,
+    });
+  } catch (e) {
+    // E-mail non parti : l'invitation est annulée, sinon elle bloquerait tout nouvel essai pendant 7 jours.
+    await deps.db.invitation.update({ where: { id: inv.id }, data: { statut: 'ANNULEE' } });
+    throw e;
+  }
+}
+
+/** Centres actifs que le franchisé possède aujourd'hui : ceux que couvre une invitation. */
+async function centresActifsPossedes(db: PrismaClient, franchiseId: string): Promise<string[]> {
+  const ouvertes = await db.possession.findMany({
+    where: { franchiseId, fin: null, centre: { actif: true } },
+    select: { centreId: true },
   });
+  return ouvertes.map((p) => p.centreId);
 }
 
 const CreationSchema = z.object({
@@ -211,6 +226,7 @@ export async function rattacherCentre(
   franchiseId: string,
   centreId: string,
   le: Date = new Date(),
+  deps?: DepsFranchises,
 ): Promise<void> {
   exigerGestion(acteur);
   const f = await chargerFiche(db, franchiseId);
@@ -220,6 +236,21 @@ export async function rattacherCentre(
     await tx.possession.create({ data: { franchiseId, centreId, debut: jour(le) } });
     await ouvrirAcces(tx, f.utilisateurId, centreId);
   });
+  // Pas de compte et plus d'invitation valable (désactivé puis réactivé, invitation expirée) : on en renvoie une,
+  // sinon l'accès ne s'ouvrirait jamais. Une invitation en cours suffit : l'acceptation aligne sur les possessions.
+  if (!f.utilisateurId && f.emailInvite && deps) {
+    const enCours = await db.invitation.findFirst({
+      where: { email: f.emailInvite, statut: 'ENVOYEE', expireLe: { gt: new Date() } },
+    });
+    if (!enCours) {
+      await envoyerInvitation(
+        deps,
+        acteur,
+        f.emailInvite,
+        await centresActifsPossedes(db, franchiseId),
+      );
+    }
+  }
   await journaliser(db, {
     utilisateurId: acteur.id,
     action: 'CENTRE_RATTACHE',
@@ -359,10 +390,17 @@ export async function modifierEmail(
 
   if (f.utilisateur) {
     try {
-      await db.utilisateur.update({
-        where: { id: f.utilisateur.id },
-        data: { email, versionJeton: { increment: 1 } },
-      });
+      await db.$transaction([
+        db.utilisateur.update({
+          where: { id: f.utilisateur.id },
+          data: { email, versionJeton: { increment: 1 } },
+        }),
+        // Un lien envoyé à l'ancienne boîte ne doit plus permettre de choisir le mot de passe.
+        db.reinitialisationMotDePasse.updateMany({
+          where: { utilisateurId: f.utilisateur.id, utiliseLe: null },
+          data: { utiliseLe: new Date() },
+        }),
+      ]);
     } catch (e) {
       if (estDoublon(e)) throw new ErreurFranchise('DOUBLON', 'Cette adresse est déjà utilisée.');
       throw e;
@@ -379,18 +417,17 @@ export async function modifierEmail(
       });
     }
   } else {
-    const enCours = await db.invitation.findFirst({ where: { email: ancien!, statut: 'ENVOYEE' } });
-    if (enCours) await annulerInvitation(db, acteur, enCours.id);
-    await db.franchise.update({ where: { id: f.id }, data: { emailInvite: email } });
-    const ouvertes = await db.possession.findMany({ where: { franchiseId: f.id, fin: null } });
-    if (ouvertes.length > 0) {
-      await envoyerInvitation(
-        deps,
-        acteur,
-        email,
-        ouvertes.map((p) => p.centreId),
-      );
+    // Annulation directe : passer par les droits par centre échouerait si un centre a été désactivé.
+    if (ancien) {
+      await db.invitation.updateMany({
+        where: { email: ancien, statut: 'ENVOYEE' },
+        data: { statut: 'ANNULEE' },
+      });
     }
+    const centres = await centresActifsPossedes(db, f.id);
+    // L'adresse n'est enregistrée qu'une fois la nouvelle invitation partie : un échec laisse réessayer.
+    if (centres.length > 0) await envoyerInvitation(deps, acteur, email, centres);
+    await db.franchise.update({ where: { id: f.id }, data: { emailInvite: email } });
   }
   await journaliser(db, {
     utilisateurId: acteur.id,

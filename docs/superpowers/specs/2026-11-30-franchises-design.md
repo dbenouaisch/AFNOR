@@ -123,7 +123,7 @@ création du compte. Décision du builder : stocker nom/prénom provisoires sur 
 - Nouvelle action `FRANCHISE_GERER` : SIEGE_QUALITE et ADMIN (portée RESEAU).
 - Lecture de l'écran : mêmes rôles + REFERENT_QUALITE et CONTROLEUR en lecture seule (action
   `FRANCHISE_LIRE`). DIRECTEUR_REGIONAL : non (il ne voit que les succursales).
-- Tous les contrôles côté serveur ; refus = 404 comme le reste de l'application.
+- Tous les contrôles côté serveur ; refus d'accès à l'écran = page « Accès refusé » (convention de l'application), fiche inconnue = 404.
 
 ## Écran « Franchisés » (menu Réseau)
 

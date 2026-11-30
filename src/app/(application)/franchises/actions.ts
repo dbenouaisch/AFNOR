@@ -94,7 +94,7 @@ export async function rattacher(
 ): Promise<EtatFranchise> {
   const acteur = await exigerDroit('FRANCHISE_GERER');
   return executer(id, async () => {
-    await rattacherCentre(getDb(), acteur, id, champ(f, 'centre'));
+    await rattacherCentre(getDb(), acteur, id, champ(f, 'centre'), undefined, deps());
     return 'Centre rattaché : l’accès est ouvert.';
   });
 }
