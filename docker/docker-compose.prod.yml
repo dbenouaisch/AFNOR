@@ -4,6 +4,8 @@
 # Le nom de projet (-p) est obligatoire : il préfixe conteneurs, réseau et volumes (une instance par client).
 # Plusieurs instances derrière Cloudflare Tunnel : ajouter -f docker/docker-compose.instance.yml (voir ce fichier).
 # Seul Caddy publie des ports ; l'application et la base restent sur le réseau interne.
+name: ${COMPOSE_PROJECT_NAME:-cockpit-nf518}
+
 services:
   db:
     image: postgres:16-alpine
