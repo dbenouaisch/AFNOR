@@ -19,11 +19,13 @@ interface Resolu {
   service: ServiceCourrier;
   motDePasse: string | null;
 }
-let cache: Promise<Resolu> | undefined;
+// Cache sur globalThis (comme le client Prisma, db.ts) : Next.js embarque une copie de ce module par bundle
+// (actions serveur, route handlers) ; une invalidation après enregistrement doit les atteindre toutes.
+const partage = globalThis as unknown as { cacheCourrier?: Promise<Resolu> };
 
 export function invaliderCourrier(): void {
-  const ancien = cache;
-  cache = undefined;
+  const ancien = partage.cacheCourrier;
+  partage.cacheCourrier = undefined;
   // Libère les connexions du transport remplacé.
   void ancien?.then(
     ({ service }) => {
@@ -61,7 +63,7 @@ async function resoudre(): Promise<Resolu> {
 
 class CourrierResolu implements ServiceCourrier {
   async envoyer(c: Courrier): Promise<void> {
-    const demande = (cache ??= resoudre());
+    const demande = (partage.cacheCourrier ??= resoudre());
     let motDePasse: string | null = null;
     try {
       const r = await demande;
@@ -69,7 +71,7 @@ class CourrierResolu implements ServiceCourrier {
       await r.service.envoyer(c);
     } catch (e) {
       // Une résolution en échec ne doit pas rester en cache : la correction par l'administrateur serait ignorée.
-      if (cache === demande) invaliderCourrier();
+      if (partage.cacheCourrier === demande) invaliderCourrier();
       // Une erreur SMTP peut citer les identifiants : on ne laisse rien filtrer vers les journaux.
       if (motDePasse) {
         throw new Error(expurger(e instanceof Error ? e.message : String(e), motDePasse));
