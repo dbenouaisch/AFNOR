@@ -2,20 +2,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px;
-  margin: 24px 0 14px;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 14px;
 }
 .recherche input {
   min-width: min(100%, 320px);
 }
 .centres {
   margin: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--color-track, #e6e8f0);
-  border-radius: 12px;
+  padding: 14px var(--space-4);
+  border: 1px solid var(--color-track);
+  border-radius: var(--radius-md);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 .centres legend {
   padding: 0 6px;
@@ -25,7 +25,7 @@
 .case {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: 14px;
 }
 .case small,
@@ -42,14 +42,14 @@
   gap: 6px;
   align-items: baseline;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: rgb(48 57 92 / 0.07);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-navy) 7%, transparent);
   font-size: 13px;
   white-space: nowrap;
 }
 .nomLien {
   font-weight: 700;
-  color: var(--color-navy, #30395c);
+  color: var(--color-navy);
   text-decoration: none;
 }
 .nomLien:hover {
@@ -65,23 +65,23 @@
   color: inherit;
 }
 .manquant {
-  color: #b54708;
+  color: var(--color-warn);
   font-size: 13px;
 }
 .ligne {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .selectCompact {
-  padding: 6px 8px;
+  padding: 6px var(--space-2);
   font-size: 13px;
 }
 .deuxColonnes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
+  gap: var(--space-5);
 }
 .deuxColonnes > * {
   min-width: 0;
@@ -91,7 +91,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 18px 0;
-  border-bottom: 1px solid var(--color-track, #e6e8f0);
+  border-bottom: 1px solid var(--color-track);
 }
 .centreBloc:last-child {
   border-bottom: 0;
@@ -106,23 +106,23 @@
 .centreTete strong {
   font-family: var(--font-heading), system-ui, sans-serif;
   font-size: 16px;
-  color: var(--color-navy, #30395c);
+  color: var(--color-navy);
 }
 .retour {
   display: inline-block;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   color: var(--color-muted);
   text-decoration: none;
   font-size: 14px;
 }
 .retour:hover {
-  color: var(--color-navy, #30395c);
+  color: var(--color-navy);
 }
 .lecture {
   margin: 0;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
+  gap: var(--space-2) var(--space-4);
   font-size: 14px;
 }
 .lecture dt {
@@ -142,26 +142,26 @@
 .gerer {
   display: inline-block;
   padding: 6px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--color-track, #e6e8f0);
-  background: #fff;
-  color: var(--color-navy, #30395c);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-track);
+  background: var(--color-surface);
+  color: var(--color-navy);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 .gerer:hover {
-  border-color: var(--color-orange, #ff6701);
-  color: var(--color-orange, #ff6701);
+  border-color: var(--color-orange);
+  color: var(--color-orange);
 }
 .identite {
   margin: 0 0 18px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-track, #e6e8f0);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-track);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .identite div {
   display: flex;

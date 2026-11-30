@@ -17,7 +17,7 @@
 }
 
 .tableau th {
-  padding: 0 8px 10px;
+  padding: 0 var(--space-2) 10px;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-muted);
   font-family: var(--font-heading), system-ui, sans-serif;
@@ -29,7 +29,7 @@
 }
 
 .tableau td {
-  padding: 12px 8px;
+  padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--color-track);
   vertical-align: middle;
 }

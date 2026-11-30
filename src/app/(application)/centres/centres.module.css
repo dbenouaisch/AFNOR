@@ -17,13 +17,13 @@
   z-index: 1;
   display: flex;
   justify-content: center;
-  color: #fff;
+  color: var(--color-on-navy);
 }
 .heroCote :global(svg) {
-  --color-track: rgb(255 255 255 / 0.18);
+  --color-track: color-mix(in srgb, var(--color-on-navy) 18%, transparent);
 }
 .heroLegende {
-  color: #fff;
+  color: var(--color-on-navy);
 }
 .kpis {
   composes: kpis from '../reseau/reseau.module.css';
@@ -49,12 +49,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px 16px;
+  gap: var(--space-3) var(--space-4);
 }
 .filtres label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   font-size: 12px;
   font-weight: 700;
   color: var(--color-muted);
@@ -62,19 +62,19 @@
 .filtres input,
 .filtres select {
   min-height: 42px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: 14px;
   font-weight: 400;
   color: var(--color-navy);
-  background: #fff;
+  background: var(--color-surface);
 }
 .filtres input:focus,
 .filtres select:focus {
   border-color: var(--color-navy);
-  box-shadow: 0 0 0 3px rgb(48 57 92 / 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-navy) 15%, transparent);
   outline: none;
 }
 .actionsFiltres {
@@ -86,12 +86,12 @@
 /* Tableau moderne */
 .zoneTableau {
   overflow-x: auto;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow:
-    0 1px 2px rgb(48 57 92 / 0.04),
-    0 8px 24px -16px rgb(48 57 92 / 0.25);
+    0 1px 2px color-mix(in srgb, var(--color-navy) 4%, transparent),
+    0 8px 24px -16px color-mix(in srgb, var(--color-navy) 25%, transparent);
 }
 .tableau {
   width: 100%;
@@ -101,14 +101,14 @@
 .tableau th {
   position: sticky;
   top: 0;
-  padding: 14px 16px;
+  padding: 14px var(--space-4);
   text-align: left;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--color-muted);
-  background: #f8f9fc;
+  background: var(--color-surface-2);
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
@@ -124,7 +124,7 @@
   color: var(--color-orange);
 }
 .tableau td {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--color-track);
   vertical-align: middle;
 }
@@ -132,7 +132,7 @@
   transition: background 0.15s ease;
 }
 .tableau tbody tr:hover {
-  background: #f6f7fb;
+  background: var(--color-surface-2);
 }
 .nomCentre {
   display: flex;
@@ -157,20 +157,20 @@
 .type {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
   background: var(--color-navy-tint);
   color: var(--color-navy);
 }
 .typeSuccursale {
-  background: #fff0e4;
-  color: #a64300;
+  background: var(--color-orange-soft);
+  color: var(--color-orange-text);
 }
 .sansGerant {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
   background: var(--color-soft-bg);
@@ -191,19 +191,19 @@
 .scorePiste {
   flex: 1;
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-track);
   overflow: hidden;
 }
 .scoreRemplissage {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--statut);
   animation: etirer 0.8s ease-out both;
   transform-origin: left;
 }
 .vide {
-  padding: 40px 20px;
+  padding: var(--space-10) var(--space-5);
   text-align: center;
   color: var(--color-muted);
 }
@@ -215,7 +215,7 @@
 @media (max-width: 820px) {
   .hero {
     grid-template-columns: 1fr;
-    padding: 24px 20px;
+    padding: var(--space-6) var(--space-5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -228,9 +228,9 @@
   min-height: 42px;
   padding: 0 22px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--color-navy);
-  color: #fff;
+  color: var(--color-on-navy);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -239,6 +239,6 @@
     transform 0.15s ease;
 }
 .bouton:hover {
-  background: #232b49;
+  background: var(--color-navy-ink);
   transform: translateY(-1px);
 }

@@ -1,5 +1,5 @@
 .h2 {
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .liste {
   list-style: none;
@@ -7,7 +7,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
   counter-reset: etape;
 }
 .etape {
@@ -16,22 +16,22 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 20px 18px 18px;
+  padding: var(--space-5) 18px 18px;
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
 .fait {
-  border-color: rgb(30 122 76 / 0.35);
-  background: linear-gradient(180deg, #f3fbf6, #fff 60%);
+  border-color: color-mix(in srgb, var(--color-ok) 35%, transparent);
+  background: linear-gradient(180deg, var(--color-ok-tint), var(--color-surface) 60%);
 }
 .encours {
   border-color: var(--color-orange);
   box-shadow:
-    0 0 0 3px rgb(255 103 1 / 0.12),
+    0 0 0 3px color-mix(in srgb, var(--color-orange) 12%, transparent),
     var(--shadow-md);
-  background: linear-gradient(180deg, var(--color-orange-soft), #fff 60%);
+  background: linear-gradient(180deg, var(--color-orange-soft), var(--color-surface) 60%);
 }
 .pastilleNumero {
   width: 36px;
@@ -47,11 +47,11 @@
 }
 .fait .pastilleNumero {
   background: var(--color-ok);
-  color: #fff;
+  color: var(--color-on-navy);
 }
 .encours .pastilleNumero {
   background: var(--color-orange);
-  color: #fff;
+  color: var(--color-on-navy);
 }
 .titre {
   font-family: var(--font-heading), sans-serif;
@@ -65,7 +65,7 @@
 }
 .modifier {
   margin-top: auto;
-  border-top: 1px solid #edeff5;
+  border-top: 1px solid var(--color-divider);
   padding-top: 10px;
 }
 .modifier summary {
@@ -87,11 +87,11 @@
   font-size: 14px;
 }
 .modifier[open] summary {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 .formulaire {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .formulaire select,
 .formulaire input {
