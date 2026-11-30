@@ -1,0 +1,21 @@
+# Surcouche « instance » : une installation isolée par client, accessible uniquement via Cloudflare Tunnel.
+# Aucun port publié : Caddy écoute en HTTP simple (:80) sur le réseau du projet, cloudflared s'y connecte.
+#   docker compose -p cockpit-<instance> \
+#     -f docker/docker-compose.prod.yml -f docker/docker-compose.instance.yml \
+#     --env-file <dossier>/instance.env up -d --build
+# instance.env (jamais dans le dépôt) : variables de prod.env + CLIENT_ID, CLIENT_NOM, ENVIRONNEMENT, TUNNEL_TOKEN.
+# Dans Cloudflare, le nom d'hôte public de l'instance pointe vers http://caddy:80.
+services:
+  caddy:
+    ports: !reset []
+    environment:
+      CADDY_SITE: ':80'
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN est obligatoire}
+    depends_on:
+      - caddy

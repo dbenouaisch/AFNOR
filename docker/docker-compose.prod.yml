@@ -1,9 +1,9 @@
 # Pile complète : PostgreSQL, migrations, application, Caddy (HTTPS).
 #   cp docker/prod.env.example docker/prod.env   (puis renseigner les valeurs)
-#   docker compose -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build
+#   docker compose -p cockpit-nf518 -f docker/docker-compose.prod.yml --env-file docker/prod.env up -d --build
+# Le nom de projet (-p) est obligatoire : il préfixe conteneurs, réseau et volumes (une instance par client).
+# Plusieurs instances derrière Cloudflare Tunnel : ajouter -f docker/docker-compose.instance.yml (voir ce fichier).
 # Seul Caddy publie des ports ; l'application et la base restent sur le réseau interne.
-name: cockpit-nf518
-
 services:
   db:
     image: postgres:16-alpine
@@ -48,6 +48,9 @@ services:
       MAIL_SMTP_URL: ${MAIL_SMTP_URL:?MAIL_SMTP_URL est obligatoire}
       MAIL_EXPEDITEUR: ${MAIL_EXPEDITEUR:?MAIL_EXPEDITEUR est obligatoire}
       APP_URL: ${APP_URL:?APP_URL est obligatoire}
+      CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
+      CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
+      ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}
       CLAMAV_HOST: clamav
       SUPERVISION_JETON: ${SUPERVISION_JETON:-}
     depends_on:
@@ -77,6 +80,9 @@ services:
     environment:
       DATABASE_URL: postgresql://cockpit:${POSTGRES_PASSWORD}@db:5432/cockpit
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
+      CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
+      CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
+      ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}
       WORKER_HEURE_UTC: ${WORKER_HEURE_UTC:-1}
     depends_on:
       migrate:
