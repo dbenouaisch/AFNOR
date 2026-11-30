@@ -161,6 +161,18 @@ Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famil
   « preuve jointe », sans titre ni lien, et ne peut pas être jointe à une vérification. Le lien « Déposer une
   preuve » n'apparaît qu'avec le droit `FICHIER_DEPOSER` hors tâche assignée (donc pas au collaborateur).
 
+## Exigences complémentaires (décision du 30/11/2026, option C)
+
+- Critère `ORGANISATION_SUIVI` « Organisation et suivi » dans le référentiel actif, avec 5 engagements : personnel
+  diplômé et formation continue ; réclamations traitées sous 15 jours ; mesure de la satisfaction des patients ;
+  période d'essai proposée avant l'achat ; suivi tous les 6 mois après la première année. Vérifiés comme les autres
+  (preuve, échéance, alertes). Rapprochement des intitulés avec le référentiel à valider par la direction qualité.
+- Indicateurs calculés, affichés dans « Vérifier » sans changer le statut (`src/lib/verifications/indicateurs.ts`,
+  fenêtre de 12 mois) : part des réclamations clôturées sous 15 jours et réclamations ouvertes depuis plus de 15 jours ;
+  part des patients satisfaits ou très satisfaits aux séances de suivi réalisées (aucune mesure = écart).
+- Pas encore calculés : personnel (aucune donnée), période d'essai (aucune donnée), suivi semestriel (le calendrier des
+  séances ne connaît que M3, M6, M12).
+
 ## Laissé au constructeur
 
 - Mise en page fine de la matrice (31 colonnes : regroupement par thème, défilement horizontal, en-têtes figés).

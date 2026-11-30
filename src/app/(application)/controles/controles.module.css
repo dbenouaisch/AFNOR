@@ -391,3 +391,37 @@
   align-items: flex-end;
   gap: 8px;
 }
+/* Indicateurs calculés d'une exigence complémentaire (réclamations, satisfaction). */
+.indicateurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.indicateurs li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-ok);
+  border-radius: var(--radius-md);
+}
+.indicateurs li.indicateurEcart {
+  border-left-color: var(--color-orange);
+}
+.indicateurs span {
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+.indicateurs strong {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.indicateurs small {
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
