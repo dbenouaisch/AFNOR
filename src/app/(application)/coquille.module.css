@@ -573,3 +573,22 @@
     scroll-padding-top: 120px;
   }
 }
+
+.retourAdministration {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(48 57 92 / 0.07);
+  color: var(--color-navy);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.retourAdministration:hover {
+  background: rgb(48 57 92 / 0.13);
+}

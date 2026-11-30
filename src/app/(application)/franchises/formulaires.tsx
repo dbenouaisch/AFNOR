@@ -153,7 +153,7 @@ export function FormulaireRattacher({ id, centres }: { id: string; centres: Cent
   return (
     <form action={action} className={local.ligne}>
       <label className={styles.champ}>
-        Rattacher un centre sans propriétaire
+        Ajouter un centre (sans propriétaire)
         <select name="centre" required defaultValue="">
           <option value="" disabled>
             Choisir…
@@ -166,7 +166,7 @@ export function FormulaireRattacher({ id, centres }: { id: string; centres: Cent
         </select>
       </label>
       <button type="submit" disabled={enCours} className={styles.principal}>
-        Rattacher
+        Ajouter
       </button>
       <Retour etat={etat} />
     </form>
@@ -193,7 +193,7 @@ export function ActionsCentre({
         disabled={enCours}
         onClick={() => lancer(() => detacher(franchiseId, centreId))}
       >
-        Détacher
+        Retirer
       </button>
       <select
         aria-label="Transférer vers"

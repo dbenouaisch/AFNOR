@@ -116,10 +116,15 @@ export default async function PageFranchises({
             <caption className="sr-only">Franchisés et leurs centres</caption>
             <thead>
               <tr>
-                <th scope="col">Franchisé</th>
-                <th scope="col">Contact</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Prénom</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Téléphone</th>
                 <th scope="col">Centres</th>
                 <th scope="col">Compte</th>
+                <th scope="col">
+                  <span className="sr-only">Action</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -127,18 +132,21 @@ export default async function PageFranchises({
                 <tr key={f.id}>
                   <td>
                     <Link href={`/franchises/${f.id}`} className={local.nomLien}>
-                      {f.prenom} {f.nom}
+                      {f.nom.toUpperCase()}
                     </Link>
                   </td>
+                  <td>{f.prenom}</td>
                   <td>
-                    <span className={local.contact}>
-                      {f.telephone ? (
-                        <a href={`tel:${f.telephone}`}>{afficherTelephone(f.telephone)}</a>
-                      ) : (
-                        <span className={local.manquant}>Téléphone à compléter</span>
-                      )}
-                      <a href={`mailto:${f.email}`}>{f.email}</a>
-                    </span>
+                    <a href={`mailto:${f.email}`} className={local.email}>
+                      {f.email}
+                    </a>
+                  </td>
+                  <td className={local.nowrap}>
+                    {f.telephone ? (
+                      <a href={`tel:${f.telephone}`}>{afficherTelephone(f.telephone)}</a>
+                    ) : (
+                      <span className={local.manquant}>À compléter</span>
+                    )}
                   </td>
                   <td>
                     {f.centres.length === 0 ? (
@@ -157,6 +165,11 @@ export default async function PageFranchises({
                     <Pastille variante={COMPTE[f.compte].variante}>
                       {COMPTE[f.compte].texte}
                     </Pastille>
+                  </td>
+                  <td>
+                    <Link href={`/franchises/${f.id}`} className={local.gerer}>
+                      {gere ? 'Gérer' : 'Voir'}
+                    </Link>
                   </td>
                 </tr>
               ))}

@@ -7,7 +7,14 @@ import { aUneAdministration } from '@/lib/administration/acces';
 import { destinationApresConnexion, libelleRole } from '@/lib/auth/redirection';
 import type { Acteur } from '@/lib/droits';
 import { deconnecter } from '../connexion/actions';
-import { Navigation, type GroupeMenu, type ItemMenu } from './navigation';
+import { Suspense } from 'react';
+import {
+  MenuCompte,
+  Navigation,
+  RetourAdministration,
+  type GroupeMenu,
+  type ItemMenu,
+} from './navigation';
 import styles from './coquille.module.css';
 
 /**
@@ -101,7 +108,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
               <span className={styles.badge}>{nonLues > 99 ? '99+' : nonLues}</span>
             ) : null}
           </Link>
-          <details className={styles.compte}>
+          <MenuCompte className={styles.compte}>
             <summary className={styles.compteBouton}>
               <span aria-hidden="true" className={styles.avatar}>
                 {initiales}
@@ -122,10 +129,15 @@ export default async function CoquilleApplication({ children }: { children: Reac
                 </button>
               </form>
             </div>
-          </details>
+          </MenuCompte>
         </div>
       </header>
-      <main className={styles.contenu}>{children}</main>
+      <main className={styles.contenu}>
+        <Suspense fallback={null}>
+          <RetourAdministration />
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }

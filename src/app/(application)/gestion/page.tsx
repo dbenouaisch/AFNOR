@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { exigerSession } from '@/lib/acces/garde';
-import { centresSansGerant, entreesAdministration } from '@/lib/administration/acces';
+import {
+  centresSansGerant,
+  DEPUIS_ADMINISTRATION,
+  entreesAdministration,
+} from '@/lib/administration/acces';
 import { getDb } from '@/lib/db';
 import { libelleRole } from '@/lib/auth/redirection';
 import { LIBELLES_ROLE_SIEGE, listerComptesSiege } from '@/lib/equipe/comptes-siege';
@@ -87,7 +91,11 @@ export default async function PageAdministration() {
         <p className={styles.intro}>Chaque carte ouvre l’outil correspondant.</p>
         <div className={styles.grille}>
           {entrees.map((e) => (
-            <Link key={e.id} href={e.href} className={styles.acces}>
+            <Link
+              key={e.id}
+              href={e.href.startsWith('/') ? `${e.href}?${DEPUIS_ADMINISTRATION}` : e.href}
+              className={styles.acces}
+            >
               <span className={styles.accesTete}>
                 <span className={styles.accesTitre}>{e.titre}</span>
                 <span className={styles.portee}>{e.portee}</span>

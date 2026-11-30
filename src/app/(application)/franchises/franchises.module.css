@@ -131,3 +131,52 @@
 .lecture dd {
   margin: 0;
 }
+
+.email {
+  color: inherit;
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.gerer {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-track, #e6e8f0);
+  background: #fff;
+  color: var(--color-navy, #30395c);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gerer:hover {
+  border-color: var(--color-orange, #ff6701);
+  color: var(--color-orange, #ff6701);
+}
+.identite {
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-track, #e6e8f0);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.identite div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.identite dt {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.identite dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

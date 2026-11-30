@@ -276,7 +276,7 @@ export async function detacherCentre(
   if (ouvertes.length === 1) {
     throw new ErreurFranchise(
       'DONNEES_INVALIDES',
-      'C’est son dernier centre : désactivez le franchisé plutôt que de le détacher.',
+      'C’est son dernier centre : transférez-le ou désactivez le franchisé plutôt que de le retirer.',
     );
   }
   await db.$transaction(async (tx) => {

@@ -9,9 +9,14 @@ export const metadata = { title: 'Sécurité · Idéal Audition Qualité' };
 export const dynamic = 'force-dynamic';
 
 /** Hors de la coquille : seule page accessible à un rôle qui doit encore activer le double facteur. */
-export default async function PageSecurite() {
+export default async function PageSecurite({
+  searchParams,
+}: {
+  searchParams: Promise<{ depuis?: string | string[] }>;
+}) {
   const acteur = await sessionBrute();
   if (!acteur) redirect('/connexion');
+  const depuisAdministration = (await searchParams).depuis === 'administration';
   return (
     <main className={styles.page}>
       <section className={styles.accroche}>
@@ -53,7 +58,11 @@ export default async function PageSecurite() {
               ) : (
                 <DesactivationMfa />
               )}
-              {acteur.changerMotDePasseRequis ? null : <Link href="/">Retour à l’application</Link>}
+              {acteur.changerMotDePasseRequis ? null : depuisAdministration ? (
+                <Link href="/gestion">← Retour à l’administration</Link>
+              ) : (
+                <Link href="/">Retour à l’application</Link>
+              )}
             </>
           ) : (
             <ActivationMfa />

@@ -55,7 +55,7 @@ export default async function PageFranchise({ params }: { params: Promise<{ id: 
       <header className={styles.hero}>
         <div>
           <h1>
-            {fiche.prenom} {fiche.nom}
+            {fiche.nom.toUpperCase()} {fiche.prenom}
           </h1>
           <p>
             {fiche.centres.length} centre(s) ·{' '}
@@ -68,6 +68,26 @@ export default async function PageFranchise({ params }: { params: Promise<{ id: 
 
       <section className={styles.section} aria-labelledby="contact">
         <h2 id="contact">Contact</h2>
+        <dl className={`${styles.carte} ${local.identite}`}>
+          <div>
+            <dt>Nom</dt>
+            <dd>{fiche.nom || '—'}</dd>
+          </div>
+          <div>
+            <dt>Prénom</dt>
+            <dd>{fiche.prenom || '—'}</dd>
+          </div>
+          <div>
+            <dt>E-mail de connexion</dt>
+            <dd>
+              <a href={`mailto:${fiche.email}`}>{fiche.email}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>{fiche.telephone ? afficherTelephone(fiche.telephone) : 'À compléter'}</dd>
+          </div>
+        </dl>
         {gere ? (
           <div className={local.deuxColonnes}>
             <div className={styles.carte}>
@@ -99,12 +119,18 @@ export default async function PageFranchise({ params }: { params: Promise<{ id: 
       </section>
 
       <section className={styles.section} aria-labelledby="centres">
-        <h2 id="centres">Centres possédés</h2>
+        <h2 id="centres">Centres du franchisé</h2>
         <p className={styles.intro}>
-          Le franchisé est le gérant de ses centres. Lors d’un transfert, l’équipe du centre garde
-          ses accès.
+          {gere
+            ? 'Ajoutez un centre, modifiez ses coordonnées, retirez-le ou transférez-le à un autre franchisé. Ajouter ouvre l’accès du franchisé, retirer le ferme ; lors d’un transfert, l’équipe du centre garde ses accès.'
+            : 'Le franchisé est le gérant de ses centres.'}
         </p>
         <div className={styles.carte}>
+          {gere && fiche.actif ? (
+            <div className={local.centreBloc}>
+              <FormulaireRattacher id={fiche.id} centres={libres} />
+            </div>
+          ) : null}
           {centres.length === 0 ? <p className={styles.vide}>Aucun centre actuellement.</p> : null}
           {centres.map((c) => (
             <div key={c.id} className={local.centreBloc}>
@@ -139,11 +165,6 @@ export default async function PageFranchise({ params }: { params: Promise<{ id: 
               )}
             </div>
           ))}
-          {gere && fiche.actif ? (
-            <div className={local.centreBloc}>
-              <FormulaireRattacher id={fiche.id} centres={libres} />
-            </div>
-          ) : null}
         </div>
       </section>
 

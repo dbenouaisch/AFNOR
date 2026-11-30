@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@/generated/prisma/client';
 import { peut, type Acteur } from '../droits';
 
+/** Paramètre ajouté aux liens de la page Administration : la page ouverte propose d'y revenir. */
+export const DEPUIS_ADMINISTRATION = 'depuis=administration';
+
 export interface EntreeAdministration {
   id: string;
   titre: string;
