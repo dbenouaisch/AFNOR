@@ -3,6 +3,7 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import { hacherMotDePasse, verifierPolitique } from '../auth/mot-de-passe';
 import { normaliserEmail } from '../auth/email';
 import { peut, type Acteur } from '../droits';
+import { lierFicheALaConnexion } from '../franchises/liaison';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
 import { dateExpiration, empreinteJeton, genererJeton, statutEffectif } from './jeton-invitation';
@@ -233,6 +234,10 @@ export async function accepterInvitation(
         update: { role: inv.role },
         create: { utilisateurId: utilisateur.id, centreId, role: inv.role },
       });
+    }
+    // Un franchisé invité : sa fiche est liée au compte, et ses accès alignés sur ses possessions actuelles.
+    if (inv.role === 'GERANT') {
+      await lierFicheALaConnexion(tx, utilisateur.id, inv.email, inv.centreIds);
     }
     return { utilisateurId: utilisateur.id, compteCree: !existant };
   });
