@@ -76,6 +76,7 @@ const lectureDroits = (d: {
   centre: { id: string; regionId: string; type: 'FRANCHISE' | 'SUCCURSALE' };
   visibilite: 'CENTRE' | 'RESEAU_QUALITE' | 'PRIVE_QUALITE';
   deposePar: string;
+  engagementId?: string | null;
 }) => d;
 
 /** Dépose un fichier : nouveau document ou nouvelle version. Écrit les octets, puis la base ; nettoie si la base échoue. */
@@ -155,7 +156,12 @@ export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entre
     if (
       !canAccessDocument(
         acteur,
-        lectureDroits({ centre, visibilite: existant.visibilite, deposePar: existant.deposePar }),
+        lectureDroits({
+          centre,
+          visibilite: existant.visibilite,
+          deposePar: existant.deposePar,
+          engagementId: existant.engagementId,
+        }),
       )
     ) {
       throw new ErreurDocument('INTROUVABLE', 'Document introuvable.');
@@ -254,7 +260,12 @@ function exigerCentre(
   if (
     !canAccessDocument(
       acteur,
-      lectureDroits({ ...cible, visibilite: d.visibilite, deposePar: d.deposePar }),
+      lectureDroits({
+        ...cible,
+        visibilite: d.visibilite,
+        deposePar: d.deposePar,
+        engagementId: d.engagementId,
+      }),
     )
   ) {
     throw new ErreurDocument('INTROUVABLE', 'Document introuvable.');
@@ -349,7 +360,12 @@ export async function listerDocuments(
   return documents.filter((d) =>
     canAccessDocument(
       acteur,
-      lectureDroits({ centre, visibilite: d.visibilite, deposePar: d.deposePar }),
+      lectureDroits({
+        centre,
+        visibilite: d.visibilite,
+        deposePar: d.deposePar,
+        engagementId: d.engagementId,
+      }),
       ctx,
     ),
   );
@@ -367,6 +383,7 @@ export async function documentsLisibles(
     id: string;
     visibilite: 'CENTRE' | 'RESEAU_QUALITE' | 'PRIVE_QUALITE';
     deposePar: string;
+    engagementId?: string | null;
   }[],
 ): Promise<Set<string>> {
   if (documents.length === 0) return new Set();
@@ -376,7 +393,12 @@ export async function documentsLisibles(
       .filter((d) =>
         canAccessDocument(
           acteur,
-          lectureDroits({ centre, visibilite: d.visibilite, deposePar: d.deposePar }),
+          lectureDroits({
+            centre,
+            visibilite: d.visibilite,
+            deposePar: d.deposePar,
+            engagementId: d.engagementId,
+          }),
           ctx,
         ),
       )
@@ -418,6 +440,7 @@ export async function ouvrirDocument(
     centre: { id: d.centre.id, regionId: d.centre.regionId, type: d.centre.type },
     visibilite: d.visibilite,
     deposePar: d.deposePar,
+    engagementId: d.engagementId,
   });
   const ctx = await contexteAudit(db, acteur, d.centre.id, ctxDonne);
   if (!canAccessDocument(acteur, droits, ctx)) return null;
@@ -463,7 +486,7 @@ export async function journalOuvertures(
     orderBy: { le: 'desc' },
     take: limite * 4,
     include: {
-      document: { select: { titre: true, visibilite: true, deposePar: true } },
+      document: { select: { titre: true, visibilite: true, deposePar: true, engagementId: true } },
       version: { select: { numero: true } },
       utilisateur: { select: { prenom: true, nom: true } },
     },
@@ -476,6 +499,7 @@ export async function journalOuvertures(
           centre,
           visibilite: l.document.visibilite,
           deposePar: l.document.deposePar,
+          engagementId: l.document.engagementId,
         }),
       ),
     )

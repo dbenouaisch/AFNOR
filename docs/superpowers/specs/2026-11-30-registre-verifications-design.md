@@ -153,7 +153,10 @@ Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famil
 - **Alertes** : une seule alerte par couple centre × engagement, qui monte de niveau (ALERTE à J-30, ESCALADE
   à l'échéance). Destinataires : centre (GERANT, RESPONSABLE) ; à l'échéance, en plus REFERENT_QUALITE du
   centre et SIEGE_QUALITE.
-- **Visibilité des preuves (règle provisoire, en attente de la décision du demandeur)** : on ne montre et ne
+- **Visibilité des preuves** : décision du demandeur (30/11/2026) — toute l'équipe du centre, collaborateur
+  compris, lit les preuves « Centre » ou « Réseau qualité » rattachées à un engagement de son centre
+  (`canAccessDocument`, document avec `engagementId`) ; « Privé qualité » reste fermé au centre. Pour le reste, on ne
+  montre et ne
   propose que les documents que l'acteur peut ouvrir (`canAccessDocument`) ; une preuve illisible s'affiche
   « preuve jointe », sans titre ni lien, et ne peut pas être jointe à une vérification. Le lien « Déposer une
   preuve » n'apparaît qu'avec le droit `FICHIER_DEPOSER` hors tâche assignée (donc pas au collaborateur).
