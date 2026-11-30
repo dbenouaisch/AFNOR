@@ -1,7 +1,8 @@
 # Reverse proxy HTTPS. DOMAIN : nom de domaine public en production ; « localhost » en local
 # (Caddy utilise alors son autorité interne, le navigateur affiche un avertissement de certificat).
-# CADDY_SITE (prioritaire) : adresse de site explicite, p. ex. « :80 » derrière Cloudflare Tunnel (HTTP simple, TLS terminé par Cloudflare).
-{$CADDY_SITE:{$DOMAIN:localhost}} {
+# CADDY_SITE est fourni par Compose : DOMAIN par défaut, « localhost » à défaut, « :80 » derrière Cloudflare Tunnel
+# (HTTP simple, TLS terminé par Cloudflare). Caddy n'accepte pas de valeurs par défaut imbriquées.
+{$CADDY_SITE} {
 	encode zstd gzip
 
 	header {
