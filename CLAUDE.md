@@ -55,6 +55,10 @@ cockpit-nf518/
 - **Données patient** : codes pseudonymisés uniquement. Jamais de nom de patient dans le code, les fixtures, les journaux, les messages d'erreur ni les tests.
 - **Vocabulaire** : « audit » = audit NF ; « journal d'activité » = journal technique ; « journal des ouvertures » = accès aux fichiers visible des centres.
 - **Interface** : reprendre les tokens et composants de `SPEC.md` 5.16 ; cibles tactiles ≥ 44 px ; contrastes AA ; toujours un `<label>` ; pas de rôle ARIA sur des `div` cliquables.
+- **Cartes et design system** (standard de développement, à appliquer à tout nouvel écran ou écran modifié) :
+  - *Cartes quand c'est pertinent* : regrouper en carte des paramètres liés, des blocs d'indicateurs ou de statuts, des actions distinctes ou des modules indépendants. Ne pas enfermer un champ isolé dans une carte si cela alourdit la lecture.
+  - *Thème et template* : réutiliser systématiquement les jetons de `src/app/globals.css` (couleurs, typographie Dosis/Open Sans, rayons `--radius-*`, ombres `--shadow-*`, `--ring`, états hover/focus/disabled) et les composants de `src/ui` (charte Idéal Audition). Pas de couleur, rayon ou ombre en dur dans un module CSS : ajouter un jeton s'il en manque un.
+  - *Rendu moderne et premium* : hiérarchie aérée, bordures fines ou ombres douces, alignement rigoureux des libellés et des champs, badges de statut discrets via `Pastille` (ex. « Connecté », « À configurer »), retour visuel clair pendant et après une sauvegarde ou un test de connexion (bouton « en cours », message de réussite ou d'erreur dans la carte).
 
 ## Commandes
 Prérequis : Node 22 (`.nvmrc` ; Prisma ne supporte pas Node 26), pnpm 12, Docker. Première fois : `cp .env.example .env`.
