@@ -26,6 +26,14 @@ describe('sous-dossier Dropbox', () => {
     expect(validerSousDossier('Client_A-1')).toBe('Client_A-1');
   });
 
+  it('refuse un dossier réservé en tête', () => {
+    for (const s of ['documents', 'Imports/x', 'SONDE', 'documents/2026']) {
+      expect(() => validerSousDossier(s), s).toThrow('réservés');
+    }
+    expect(validerSousDossier('preuves/documents')).toBe('preuves/documents');
+    expect(validerSousDossier('documents-2026')).toBe('documents-2026');
+  });
+
   it('refuse un sous-dossier trop long', () => {
     expect(() => validerSousDossier('a'.repeat(201))).toThrow('Sous-dossier invalide');
   });

@@ -5,6 +5,7 @@ import type { Acteur } from '../droits';
 import {
   espaceStockage,
   getStockage,
+  ObjetIntrouvable,
   invaliderStockage,
   remplacerFabriqueStockage,
   StockageInactif,
@@ -21,6 +22,7 @@ import {
   lireEtatDropbox,
   modifierDropbox,
   type ReglagesDropbox,
+  revenirDropboxServeur,
   stockageUtilise,
   testerDropbox,
 } from './dropbox';
@@ -265,13 +267,21 @@ describe('réglages Dropbox en base', () => {
   });
 
   it('le test mémorise le compte du jeton du serveur, puis refuse un jeton vers un autre compte', async () => {
-    const fauxDropbox = (accountId: string) =>
+    const fauxDropbox = (accountId: string, voitLesPreuves = true) =>
       Object.assign(Object.create(DropboxStorageService.prototype), {
         put: memoire.put.bind(memoire),
         get: memoire.get.bind(memoire),
         delete: memoire.delete.bind(memoire),
+        exists: async () => voitLesPreuves,
         compteCourant: async () => ({ accountId, email: `${accountId}@exemple.fr` }),
       }) as DropboxStorageService;
+    // Un jeton qui ne voit pas les fichiers existants n'est pas mémorisé comme compte des documents.
+    remplacerFabriqueStockage(() => fauxDropbox('dbid:vide', false));
+    const vide = await testerDropbox(db, acteur);
+    expect(vide.ok).toBe(false);
+    expect(vide.message).toMatch(/ne contient pas les documents/);
+    expect(await lireReglage(db, 'dropbox')).toMatchObject({ valeur: { accountId: '' } });
+
     remplacerFabriqueStockage(() => fauxDropbox('dbid:serveur'));
     expect((await testerDropbox(db, acteur)).ok).toBe(true);
     let l = await lireReglage<ReglagesDropbox>(db, 'dropbox');
@@ -293,5 +303,60 @@ describe('réglages Dropbox en base', () => {
       compteEmail: 'serveur@exemple.fr',
     });
     expect(await lireReglage(db, 'dropbox')).toMatchObject({ etat: 'present', secret: jeton });
+  });
+
+  it('le test n’écrase pas un réglage modifié pendant la sonde', async () => {
+    await ecrireReglage(db, 'dropbox', base, jeton, acteur.id);
+    const lent = Object.assign(new InMemoryStorageService(), {
+      put: async (k: string, b: Buffer, m: typeof meta) => {
+        // Un administrateur désactive les dépôts pendant que la sonde tourne.
+        await modifierDropbox(db, acteur, { sousDossier: '', actif: false });
+        return memoire.put(k, b, m);
+      },
+      get: memoire.get.bind(memoire),
+      delete: memoire.delete.bind(memoire),
+    });
+    remplacerFabriqueStockage(() => lent);
+    expect((await testerDropbox(db, acteur)).ok).toBe(true);
+    const l = await lireReglage<ReglagesDropbox>(db, 'dropbox');
+    expect(l).toMatchObject({ etat: 'present', secret: jeton, valeur: { actif: false } });
+    expect(l.etat === 'present' && l.valeur.dernierTest?.ok).toBe(true);
+  });
+
+  it('expurge le jeton sous toutes ses formes et garde le type d’erreur', async () => {
+    await ecrireReglage(db, 'dropbox', base, jeton, acteur.id);
+    const b64 = Buffer.from(jeton).toString('base64');
+    const fuyant = Object.assign(new InMemoryStorageService(), {
+      exists: async () => {
+        throw new Error(`Authorization: Basic ${b64}`);
+      },
+    });
+    remplacerFabriqueStockage(() => fuyant);
+    const e = await getStockage()
+      .exists('/cockpit-nf518/x')
+      .catch((x: Error) => x);
+    expect(String((e as Error).message)).not.toContain(b64);
+    expect((e as Error).message).toContain('***');
+    await expect(getStockage().get('/cockpit-nf518/absent')).rejects.toBeInstanceOf(
+      ObjetIntrouvable,
+    );
+  });
+
+  it('revenir à la configuration du serveur : refusé pour un compte connu avec des documents', async () => {
+    await ecrireReglage(db, 'dropbox', base, jeton, acteur.id);
+    await expect(revenirDropboxServeur(db, acteur)).rejects.toThrow(/documents/);
+    expect((await lireReglage(db, 'dropbox')).etat).toBe('present');
+  });
+
+  it('revenir à la configuration du serveur : permis pour une ligne illisible', async () => {
+    await db.reglage.create({
+      data: { cle: 'dropbox', valeur: { ...base }, secretChiffre: 'abimé' },
+    });
+    await revenirDropboxServeur(db, acteur);
+    expect((await lireReglage(db, 'dropbox')).etat).toBe('absent');
+    const j = await db.journalActivite.findFirst({
+      where: { utilisateurId: acteur.id, action: 'DROPBOX_REVENU_SERVEUR' },
+    });
+    expect(j?.apres).toEqual({ champs: ['reglage'] });
   });
 });

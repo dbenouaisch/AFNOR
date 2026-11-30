@@ -11,7 +11,7 @@ import {
 } from '../stockage';
 import { DropboxStorageService } from '../stockage/dropbox';
 import { sonderStockage } from '../stockage/sante';
-import { ecrireReglage, lireReglage } from './depot';
+import { ecrireReglage, effacerReglage, lireReglage } from './depot';
 
 // Connexion Dropbox de l'installation (écran d'administration) : jeton de renouvellement chiffré en base, clé et
 // secret de l'application Dropbox toujours dans instance.env. Une ligne sans jeton applique ses réglages
@@ -39,20 +39,32 @@ export type EtatDropbox = {
 const MSG_SOUS_DOSSIER =
   'Sous-dossier invalide : lettres, chiffres, « - » et « _ », segments séparés par « / » (ni « / » au début ou à la fin, ni segment vide).';
 const SOUS_DOSSIER = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/;
+/** Dossiers réservés de l'espace : un sous-dossier ne doit pas se mêler aux fichiers de l'application. */
+const RESERVES = ['documents', 'imports', 'sonde'];
+const MSG_RESERVE =
+  'Sous-dossier invalide : il ne peut pas commencer par « documents », « imports » ou « sonde » (dossiers réservés).';
 
-/** `''` ou segments `[A-Za-z0-9_-]+` séparés par `/` : ne peut jamais sortir de l'espace de l'installation. */
+function sousDossierValide(s: string): string | null {
+  if (s === '') return null;
+  if (s.length > 200 || !SOUS_DOSSIER.test(s)) return MSG_SOUS_DOSSIER;
+  if (RESERVES.includes(s.split('/')[0]!.toLowerCase())) return MSG_RESERVE;
+  return null;
+}
+
+/**
+ * `''` ou segments `[A-Za-z0-9_-]+` séparés par `/`, sans dossier réservé en tête : ne peut jamais sortir de
+ * l'espace de l'installation.
+ */
 export function validerSousDossier(s: string): string {
-  if (s === '') return '';
-  if (s.length > 200 || !SOUS_DOSSIER.test(s)) throw new Error(MSG_SOUS_DOSSIER);
+  const erreur = sousDossierValide(s);
+  if (erreur) throw new Error(erreur);
   return s;
 }
 
 const Schema = z.object({
   accountId: z.string().max(200),
   compteEmail: z.string().max(254),
-  sousDossier: z.string().refine((s) => s === '' || (s.length <= 200 && SOUS_DOSSIER.test(s)), {
-    error: MSG_SOUS_DOSSIER,
-  }),
+  sousDossier: z.string().refine((s) => sousDossierValide(s) === null, { error: MSG_SOUS_DOSSIER }),
   actif: z.boolean(),
   dernierTest: z
     .object({ le: z.string(), ok: z.boolean(), message: z.string().max(1000) })
@@ -249,6 +261,40 @@ export async function deconnecterDropbox(db: PrismaClient, acteur: Acteur): Prom
 }
 
 /**
+ * « Revenir à la configuration du serveur » : efface la ligne en base (jeton, sous-dossier, actif) ; instance.env
+ * reprend la main. Refusé quand des documents existent et que la ligne désigne un compte connu : le jeton du
+ * serveur pourrait ouvrir un autre compte. Toujours permis pour une ligne illisible (seule sortie possible).
+ */
+export async function revenirDropboxServeur(db: PrismaClient, acteur: Acteur): Promise<void> {
+  exigerDroit(acteur);
+  const l = await lireReglage<unknown>(db, 'dropbox');
+  const r = l.etat === 'present' ? ancienReglage(l.valeur) : null;
+  if (r && (r.accountId || r.sousDossier) && (await stockageUtilise(db))) {
+    throw new Error(
+      'Des documents sont déjà enregistrés avec ce compte Dropbox : revenir à la configuration du serveur pourrait changer de compte ou de dossier.',
+    );
+  }
+  await effacerReglage(db, 'dropbox');
+  await journal(db, acteur, 'DROPBOX_REVENU_SERVEUR', { champs: ['reglage'] });
+  invaliderStockage();
+}
+
+/** Une clé de fichier déjà enregistrée (document ou import), pour vérifier qu'un jeton voit bien les preuves. */
+async function cleStockageExistante(db: PrismaClient): Promise<string | null> {
+  const v = await db.documentVersion.findFirst({
+    orderBy: { deposeLe: 'asc' },
+    select: { cleStockage: true },
+  });
+  if (v) return v.cleStockage;
+  const i = await db.import.findFirst({
+    where: { cleStockage: { not: null } },
+    orderBy: { createdAt: 'asc' },
+    select: { cleStockage: true },
+  });
+  return i?.cleStockage ?? null;
+}
+
+/**
  * « Tester la connexion » : la sonde écrit, relit et supprime un petit fichier dans l'espace effectif (même
  * quand les dépôts sont désactivés). Avec Dropbox, vérifie aussi que le jeton ouvre le compte enregistré ;
  * le compte du jeton de instance.env, encore inconnu, est mémorisé (il contient les documents existants).
@@ -279,6 +325,13 @@ export async function testerDropbox(
           `Le jeton ouvre le compte Dropbox ${compte.email}, pas celui enregistré (${ancien.compteEmail || ancien.accountId}).`,
         );
       }
+      // Premier enregistrement du compte alors que des fichiers existent : le jeton doit prouver qu'il les voit.
+      const temoin = ancien.accountId ? null : await cleStockageExistante(db);
+      if (temoin && !(await service.exists(temoin))) {
+        throw new Error(
+          `Le compte Dropbox ${compte.email} ne contient pas les documents déjà déposés : compte non enregistré.`,
+        );
+      }
     }
     resultat = { ok: true, message: `Écriture, relecture et suppression réussies (${ms} ms).` };
   } catch (e) {
@@ -289,12 +342,18 @@ export async function testerDropbox(
       message: `Échec du test : ${expurger(brut, jetonBase)}`.slice(0, 1000),
     };
   }
+  // Relu juste avant l'écriture : un réglage modifié pendant la sonde (sous-dossier, actif, connexion) n'est pas
+  // écrasé ; seuls le résultat du test et, s'il était inconnu, le compte sont mis à jour.
+  const frais = await lireReglage<unknown>(db, 'dropbox');
+  const courant = frais.etat === 'absent' ? DEFAUT : ancienReglage(frais.valeur);
+  if (!courant) return resultat;
   const champs = ['dernierTest'];
   const nouveau: ReglagesDropbox = {
-    ...ancien,
+    ...courant,
     dernierTest: { le: maintenant.toISOString(), ...resultat },
   };
-  if (compte && !ancien.accountId) {
+  const memeJeton = (frais.etat === 'present' ? frais.secret : null) === jetonBase;
+  if (compte && !courant.accountId && memeJeton) {
     nouveau.accountId = compte.accountId;
     nouveau.compteEmail = compte.email;
     champs.push('accountId', 'compteEmail');

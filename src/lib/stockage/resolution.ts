@@ -85,8 +85,14 @@ async function executer<T>(op: (r: StockageResout) => Promise<T>): Promise<T> {
   try {
     return await op(r);
   } catch (e) {
-    if (r.jeton && e instanceof Error && e.message.includes(r.jeton)) {
-      throw new Error(expurger(e.message, r.jeton));
+    // Toujours expurgé (jeton brut, base64, encodé URL) dès qu'un jeton en base est utilisé.
+    if (r.jeton) {
+      if (e instanceof Error) {
+        const propre = expurger(e.message, r.jeton);
+        if (propre !== e.message) throw new Error(propre);
+        throw e;
+      }
+      throw new Error(expurger(String(e), r.jeton));
     }
     throw e;
   }
