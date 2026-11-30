@@ -26,7 +26,8 @@ const CentreSchema = z.object({
     .regex(/^(\d{2,3}|2[AB])$/, 'Numéro de département invalide.'),
   type: z.enum(['FRANCHISE', 'SUCCURSALE']),
   societeId: z.uuid(),
-  regionId: z.uuid(),
+  // Facultative : par défaut, la région officielle du département.
+  regionId: z.uuid().optional(),
 });
 const SeuilsSchema = z.object({ aPrioriser: z.number(), bienParti: z.number() });
 
@@ -89,13 +90,20 @@ export async function creerRegion(db: PrismaClient, acteur: Acteur, donnees: unk
 export async function creerCentre(db: PrismaClient, acteur: Acteur, donnees: unknown) {
   exiger(acteur);
   const d = lire(CentreSchema, donnees);
-  const [societe, region] = await Promise.all([
+  const [societe, departement] = await Promise.all([
     db.societe.findUnique({ where: { id: d.societeId } }),
-    db.region.findUnique({ where: { id: d.regionId } }),
+    db.departement.findUnique({ where: { code: d.departement } }),
   ]);
-  if (!societe || !region)
-    throw new ErreurAdministration('INTROUVABLE', 'Société ou région inconnue.');
-  return creer(db, acteur, 'Centre', d, () => db.centre.create({ data: d }));
+  if (!societe) throw new ErreurAdministration('INTROUVABLE', 'Société inconnue.');
+  if (!departement) throw new ErreurAdministration('INTROUVABLE', 'Département inconnu.');
+  const regionId = d.regionId ?? departement.regionId;
+  if (d.regionId && !(await db.region.findUnique({ where: { id: d.regionId } }))) {
+    throw new ErreurAdministration('INTROUVABLE', 'Région inconnue.');
+  }
+  const donneesCentre = { ...d, regionId };
+  return creer(db, acteur, 'Centre', donneesCentre, () =>
+    db.centre.create({ data: donneesCentre }),
+  );
 }
 
 /** Désactive ou réactive un centre. Aucune suppression : l'historique du centre reste intact. */

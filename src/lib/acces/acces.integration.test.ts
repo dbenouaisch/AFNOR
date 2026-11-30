@@ -24,7 +24,7 @@ describe('accès aux centres filtré par les droits', () => {
       type: 'FRANCHISE' | 'SUCCURSALE',
     ) =>
       db.centre.create({
-        data: { nom: `${nom} ${marque}`, ville: 'V', departement: '00', type, societeId, regionId },
+        data: { nom: `${nom} ${marque}`, ville: 'V', departement: '99', type, societeId, regionId },
       });
     const [a1, a2, b1, sa, sb] = await Promise.all([
       mk('A1', societeA.id, ra.id, 'FRANCHISE'),

@@ -41,14 +41,16 @@ export default async function PageAdministration({
   const filtres = { ...lireFiltresColonnes(p), inclureInactifs: true };
   const tri = lireTri(premier(p.tri), premier(p.sens));
   const db = getDb();
-  const [societes, regions, centres, parametres, messagerie, dropbox] = await Promise.all([
-    db.societe.findMany({ orderBy: { nom: 'asc' } }),
-    db.region.findMany({ orderBy: { nom: 'asc' } }),
-    listerCentresFiltres(db, acteur, 'ADMINISTRATION_ECRIRE', filtres, tri),
-    db.parametre.findMany(),
-    lireEtatMessagerie(db),
-    lireEtatDropbox(db),
-  ]);
+  const [societes, regions, departements, centres, parametres, messagerie, dropbox] =
+    await Promise.all([
+      db.societe.findMany({ orderBy: { nom: 'asc' } }),
+      db.region.findMany({ orderBy: { nom: 'asc' } }),
+      db.departement.findMany({ orderBy: { code: 'asc' } }),
+      listerCentresFiltres(db, acteur, 'ADMINISTRATION_ECRIRE', filtres, tri),
+      db.parametre.findMany(),
+      lireEtatMessagerie(db),
+      lireEtatDropbox(db),
+    ]);
   const seuils = seuilsDepuisParametres(parametres);
   const retourDropbox = messageRetourDropbox(premier(p.dropbox), premier(p.motif));
   return (
@@ -70,7 +72,11 @@ export default async function PageAdministration({
           <FormulaireSociete />
           <FormulaireRegion />
           <h3>Centres</h3>
-          <FormulaireCentre societes={societes} regions={regions} />
+          <FormulaireCentre
+            societes={societes}
+            regions={regions}
+            departements={departements.map((d) => ({ id: d.code, nom: `${d.code} – ${d.nom}` }))}
+          />
           <form
             method="get"
             className={styles.filtres}
