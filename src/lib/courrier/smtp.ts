@@ -21,6 +21,10 @@ export class CourrierSmtp implements ServiceCourrier {
     this.replyTo = o.replyTo;
   }
 
+  close(): void {
+    this.transport.close();
+  }
+
   async envoyer(c: Courrier): Promise<void> {
     await this.transport.sendMail({
       from: this.from,

@@ -145,6 +145,22 @@ describe('réglages de messagerie en base', () => {
     ).rejects.toThrow(/invalides/);
   });
 
+  it('ancienne valeur invalide + nouvel hôte sans mot de passe : le mot de passe est effacé', async () => {
+    await enregistrerMessagerie(db, acteur, base, mdp);
+    await db.reglage.update({ where: { cle: 'messagerie' }, data: { valeur: { hote: '' } } });
+    await enregistrerMessagerie(db, acteur, { ...base, hote: 'nouveau.exemple.fr' }, undefined);
+    const ligne = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
+    expect(ligne?.secretChiffre).toBeNull();
+  });
+
+  it('changer le chiffrement exige de ressaisir le mot de passe', async () => {
+    await enregistrerMessagerie(db, acteur, base, mdp);
+    const r = await envoyerTest(db, acteur, { ...base, chiffrement: 'TLS' }, undefined, () => {
+      throw new Error('ne doit pas être appelée');
+    });
+    expect(r.ok).toBe(false);
+  });
+
   it('revenir au serveur : la ligne disparaît et instance.env reprend la main', async () => {
     process.env.MAIL_SMTP_URL = 'smtps://u:pw-env@serveur-env.fr';
     process.env.MAIL_EXPEDITEUR = 'Env <env@exemple.fr>';

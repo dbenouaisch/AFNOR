@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { PrismaClient } from '@/generated/prisma/client';
+import { expurger } from '../courrier/expurger';
 import { invaliderCourrier, fabriqueSmtp, type ConfigSmtp } from '../courrier/resolution';
 import type { ServiceCourrier } from '../courrier/types';
 import { peut, type Acteur } from '../droits';
@@ -175,7 +176,10 @@ const CHAMPS: (keyof ReglagesMessagerie)[] = [
 ];
 
 const memeConnexion = (a: ReglagesMessagerie, b: ReglagesMessagerie) =>
-  a.hote === b.hote && a.port === b.port && a.identifiant === b.identifiant;
+  a.hote === b.hote &&
+  a.port === b.port &&
+  a.chiffrement === b.chiffrement &&
+  a.identifiant === b.identifiant;
 
 function ancienReglage(valeur: unknown): ReglagesMessagerie | null {
   try {
@@ -199,7 +203,7 @@ export async function enregistrerMessagerie(
   const nouveau = motDePasse !== undefined && motDePasse !== '';
   if (nouveau) champs.push('motDePasse');
   // Un mot de passe enregistré ne suit jamais un autre serveur ou un autre identifiant : il est effacé.
-  const secret = nouveau ? motDePasse : ancien && !memeConnexion(ancien, r) ? null : undefined;
+  const secret = nouveau ? motDePasse : !ancien || !memeConnexion(ancien, r) ? null : undefined;
   if (secret === null && l.etat !== 'absent') champs.push('motDePasse');
   await ecrireReglage(db, 'messagerie', r, secret, acteur.id);
   await journaliser(db, {
@@ -267,7 +271,7 @@ export async function envoyerTest(
     return { ok: true };
   } catch (e) {
     let msg = e instanceof Error ? e.message : 'Échec de l’envoi.';
-    if (pass) msg = msg.split(pass).join('***');
+    msg = expurger(msg, pass);
     return { ok: false, erreur: `Échec de l’envoi : ${msg}` };
   }
 }

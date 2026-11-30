@@ -2,6 +2,7 @@ import { getDb } from '../db';
 import { lireReglage } from '../reglages/depot';
 import { configSmtp, validerMessagerie } from '../reglages/messagerie';
 import { creerCourrier } from './index';
+import { expurger } from './expurger';
 import { CourrierSmtp, type OptionsCourrierSmtp } from './smtp';
 import type { Courrier, ServiceCourrier } from './types';
 
@@ -14,19 +15,31 @@ export function remplacerFabriqueSmtp(f?: (c: ConfigSmtp) => ServiceCourrier): v
   invaliderCourrier();
 }
 
-let cache: Promise<ServiceCourrier> | undefined;
+interface Resolu {
+  service: ServiceCourrier;
+  motDePasse: string | null;
+}
+let cache: Promise<Resolu> | undefined;
 
 export function invaliderCourrier(): void {
+  const ancien = cache;
   cache = undefined;
+  // Libère les connexions du transport remplacé.
+  void ancien?.then(
+    ({ service }) => {
+      (service as { close?: () => void }).close?.();
+    },
+    () => undefined,
+  );
 }
 
 /**
  * Réglage en base d'abord : s'il existe, il est utilisé tel quel ou l'envoi échoue (pas de repli silencieux sur
  * instance.env, qui enverrait avec d'autres identifiants). Sans ligne : variables d'environnement.
  */
-async function resoudre(): Promise<ServiceCourrier> {
+async function resoudre(): Promise<Resolu> {
   const l = await lireReglage<unknown>(getDb(), 'messagerie');
-  if (l.etat === 'absent') return creerCourrier();
+  if (l.etat === 'absent') return { service: creerCourrier(), motDePasse: null };
   if (l.etat === 'a_redefinir') {
     throw new Error(
       'Le mot de passe de la messagerie doit être saisi à nouveau (Administration > Messagerie).',
@@ -43,17 +56,22 @@ async function resoudre(): Promise<ServiceCourrier> {
   if (r.identifiant && !l.secret) {
     throw new Error('Le mot de passe de la messagerie est manquant (Administration > Messagerie).');
   }
-  return fabriqueSmtp(configSmtp(r, l.secret));
+  return { service: fabriqueSmtp(configSmtp(r, l.secret)), motDePasse: l.secret };
 }
 
 class CourrierResolu implements ServiceCourrier {
   async envoyer(c: Courrier): Promise<void> {
     const demande = (cache ??= resoudre());
+    let motDePasse: string | null = null;
     try {
-      await (await demande).envoyer(c);
+      const r = await demande;
+      motDePasse = r.motDePasse;
+      await r.service.envoyer(c);
     } catch (e) {
       // Une résolution en échec ne doit pas rester en cache : la correction par l'administrateur serait ignorée.
       if (cache === demande) cache = undefined;
+      // Une erreur SMTP peut citer les identifiants : on ne laisse rien filtrer vers les journaux.
+      if (e instanceof Error && motDePasse) e.message = expurger(e.message, motDePasse);
       throw e;
     }
   }
