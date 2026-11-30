@@ -85,6 +85,10 @@ services:
       CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
       CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
       ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}
+      # Tâches de nuit stockage.sonde et stockage.reconciliation, et scripts (stockage:verifier).
+      DROPBOX_APP_KEY: ${DROPBOX_APP_KEY:?DROPBOX_APP_KEY est obligatoire}
+      DROPBOX_APP_SECRET: ${DROPBOX_APP_SECRET:?DROPBOX_APP_SECRET est obligatoire}
+      DROPBOX_REFRESH_TOKEN: ${DROPBOX_REFRESH_TOKEN:?DROPBOX_REFRESH_TOKEN est obligatoire}
       WORKER_HEURE_UTC: ${WORKER_HEURE_UTC:-1}
     depends_on:
       migrate:
