@@ -28,6 +28,7 @@
     "franchises:initialiser": "tsx scripts/initialiser-franchises.ts",
     "mfa:reinitialiser": "tsx scripts/reinitialiser-mfa.ts",
     "stockage:verifier": "tsx scripts/verifier-stockage.ts",
+    "stockage:vider": "tsx scripts/vider-stockage.ts",
     "test:integration": "INTEGRATION=1 vitest run --no-file-parallelism integration"
   },
   "dependencies": {

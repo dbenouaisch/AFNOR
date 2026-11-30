@@ -6,6 +6,18 @@
 # instance.env (jamais dans le dépôt) : variables de prod.env + CLIENT_ID, CLIENT_NOM, ENVIRONNEMENT, TUNNEL_TOKEN.
 # Dans Cloudflare, le nom d'hôte public de l'instance pointe vers http://caddy:80.
 services:
+  # Scripts d'exploitation (admin:creer, stockage:vider) lancés par scripts/instance.sh dans un conteneur
+  # migrate éphémère (seule cible avec sources et tsx) : identité de l'installation et accès Dropbox.
+  migrate:
+    environment:
+      NODE_ENV: production
+      CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
+      CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
+      ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}
+      DROPBOX_APP_KEY: ${DROPBOX_APP_KEY:?DROPBOX_APP_KEY est obligatoire}
+      DROPBOX_APP_SECRET: ${DROPBOX_APP_SECRET:?DROPBOX_APP_SECRET est obligatoire}
+      DROPBOX_REFRESH_TOKEN: ${DROPBOX_REFRESH_TOKEN:?DROPBOX_REFRESH_TOKEN est obligatoire}
+
   caddy:
     ports: !reset []
     environment:
