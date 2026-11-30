@@ -69,9 +69,11 @@ class CourrierResolu implements ServiceCourrier {
       await r.service.envoyer(c);
     } catch (e) {
       // Une résolution en échec ne doit pas rester en cache : la correction par l'administrateur serait ignorée.
-      if (cache === demande) cache = undefined;
+      if (cache === demande) invaliderCourrier();
       // Une erreur SMTP peut citer les identifiants : on ne laisse rien filtrer vers les journaux.
-      if (e instanceof Error && motDePasse) e.message = expurger(e.message, motDePasse);
+      if (motDePasse) {
+        throw new Error(expurger(e instanceof Error ? e.message : String(e), motDePasse));
+      }
       throw e;
     }
   }

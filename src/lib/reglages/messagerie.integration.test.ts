@@ -158,7 +158,15 @@ describe('réglages de messagerie en base', () => {
     const r = await envoyerTest(db, acteur, { ...base, chiffrement: 'TLS' }, undefined, () => {
       throw new Error('ne doit pas être appelée');
     });
-    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ ok: false });
+    expect(r.ok === false && r.erreur).toMatch(/Saisissez le mot de passe/);
+  });
+
+  it('enregistrer avec un autre chiffrement sans mot de passe efface le mot de passe', async () => {
+    await enregistrerMessagerie(db, acteur, base, mdp);
+    await enregistrerMessagerie(db, acteur, { ...base, chiffrement: 'TLS' }, undefined);
+    const ligne = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
+    expect(ligne?.secretChiffre).toBeNull();
   });
 
   it('revenir au serveur : la ligne disparaît et instance.env reprend la main', async () => {
