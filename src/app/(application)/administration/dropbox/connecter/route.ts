@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { sessionCourante } from '@/lib/auth/session';
 import { urlApplication } from '@/lib/courrier';
-import { peut } from '@/lib/droits';
 import { getEnv, getSessionSecret } from '@/lib/env';
 import {
   CHEMIN_COOKIE_ETAT,
+  connexionAutorisee,
   COOKIE_ETAT,
   creerEtat,
   DUREE_ETAT_SECONDES,
@@ -16,19 +16,22 @@ import { applicationDropbox } from '@/lib/stockage';
 
 export const dynamic = 'force-dynamic';
 
-/** « Connecter Dropbox » : pose le `state` signé (10 minutes) puis redirige vers l'autorisation Dropbox. */
-export async function GET() {
+/**
+ * « Connecter Dropbox » (formulaire POST, pas de GET) : pose le `state` signé et lié à l'administrateur
+ * (10 minutes) puis redirige vers l'autorisation Dropbox.
+ */
+export async function POST(requete: Request) {
   const acteur = await sessionCourante();
-  // Refus sans fuite : même réponse que pour une page inexistante.
-  if (!acteur || !peut(acteur, 'ADMINISTRATION_ECRIRE')) {
+  // Refus sans fuite (autre origine, non connecté, droit manquant) : même réponse qu'une page inexistante.
+  if (!acteur || !connexionAutorisee(requete, acteur)) {
     return new Response('Introuvable', { status: 404 });
   }
   const base = urlApplication();
   const app = applicationDropbox();
   if (!app) {
-    return NextResponse.redirect(new URL(urlResultat('configuration'), base), 303);
+    return NextResponse.redirect(`${base}${urlResultat('configuration')}`, 303);
   }
-  const { state, cookie } = await creerEtat(getSessionSecret());
+  const { state, cookie } = await creerEtat(getSessionSecret(), acteur.id);
   const reponse = NextResponse.redirect(
     urlAutorisation(app.appKey, state, `${base}${URL_RETOUR}`),
     303,

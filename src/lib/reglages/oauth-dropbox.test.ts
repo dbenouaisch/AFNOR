@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Acteur } from '../droits';
 import { CompteDropboxVerrouille } from './dropbox';
 import {
+  connexionAutorisee,
   compteCourant,
   creerEtat,
   DUREE_ETAT_SECONDES,
@@ -13,6 +15,7 @@ import {
 const SECRET = 's'.repeat(40);
 const CONFIG = { appKey: 'cle-app', appSecret: 'secret-app' };
 const REDIRECT = `http://localhost:3000${URL_RETOUR}`;
+const ADMIN = 'u-admin';
 
 function reponse(status: number, corps: unknown): Response {
   return new Response(JSON.stringify(corps), {
@@ -47,7 +50,7 @@ function fauxDropbox(options: { echange?: number; compte?: number } = {}) {
 }
 
 async function etatValide(maintenant = new Date()) {
-  return creerEtat(SECRET, maintenant);
+  return creerEtat(SECRET, ADMIN, maintenant);
 }
 
 describe('urlAutorisation', () => {
@@ -103,6 +106,7 @@ describe('retour OAuth', () => {
       http,
       d: {
         cookie,
+        utilisateurId: ADMIN,
         secret: SECRET,
         config: CONFIG,
         redirectUri: REDIRECT,
@@ -122,8 +126,10 @@ describe('retour OAuth', () => {
       [cookie, state, new Date(Date.now() + (DUREE_ETAT_SECONDES + 5) * 1000)], // expiré
       ['cookie-forge', state, undefined], // cookie non signé
     ];
-    const autre = await creerEtat('t'.repeat(40));
+    const autre = await creerEtat('t'.repeat(40), ADMIN);
     cas.push([autre.cookie, autre.state, undefined]); // signé avec un autre secret
+    const autreAdmin = await creerEtat(SECRET, 'u-autre-admin');
+    cas.push([autreAdmin.cookie, autreAdmin.state, undefined]); // valide, mais pour un autre utilisateur
     for (const [c, s, quand] of cas) {
       const { d, enregistrer, http } = deps(c, fauxDropbox(), quand);
       const params = new URLSearchParams({ code: 'code-1' });
@@ -187,5 +193,30 @@ describe('retour OAuth', () => {
       '/administration?dropbox=erreur&motif=echange',
     );
     expect(http).not.toHaveBeenCalled();
+  });
+});
+
+describe('garde de « Connecter Dropbox »', () => {
+  const admin: Acteur = { id: ADMIN, actif: true, affectations: [], roleGlobal: 'ADMIN' };
+  const autre: Acteur = {
+    id: 'u-dr',
+    actif: true,
+    affectations: [],
+    roleGlobal: 'DIRECTEUR_REGIONAL',
+  };
+  const requete = (origin: string | null) =>
+    new Request('https://cockpit.exemple.fr/administration/dropbox/connecter', {
+      method: 'POST',
+      headers: { host: 'cockpit.exemple.fr', ...(origin ? { origin } : {}) },
+    });
+
+  it('accepte un administrateur depuis notre origine', () => {
+    expect(connexionAutorisee(requete('https://cockpit.exemple.fr'), admin)).toBe(true);
+  });
+
+  it('refuse une autre origine, un non-connecté et un acteur sans droit', () => {
+    expect(connexionAutorisee(requete('https://pirate.exemple'), admin)).toBe(false);
+    expect(connexionAutorisee(requete('https://cockpit.exemple.fr'), null)).toBe(false);
+    expect(connexionAutorisee(requete('https://cockpit.exemple.fr'), autre)).toBe(false);
   });
 });

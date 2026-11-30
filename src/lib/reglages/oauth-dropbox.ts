@@ -1,5 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { jwtVerify, SignJWT } from 'jose';
+import { origineValide } from '../documents/http';
+import { type Acteur, peut } from '../droits';
 import { DropboxStorageService, ErreurDropbox } from '../stockage/dropbox';
 import { CompteDropboxVerrouille } from './dropbox';
 
@@ -36,14 +38,16 @@ export function urlAutorisation(appKey: string, state: string, redirectUri: stri
 // Clé dérivée de SESSION_SECRET, distincte de celle des sessions et de l'attente MFA.
 const cle = (secret: string) => new TextEncoder().encode(`${secret}|oauth-dropbox`);
 
-/** Nouveau `state` aléatoire et le cookie signé qui le porte (valable 10 minutes). */
+/** Nouveau `state` aléatoire et le cookie signé qui le porte, lié à l'administrateur (valable 10 minutes). */
 export async function creerEtat(
   secret: string,
+  utilisateurId: string,
   maintenant: Date = new Date(),
 ): Promise<{ state: string; cookie: string }> {
   const state = randomBytes(32).toString('base64url');
   const cookie = await new SignJWT({ p: 'oauth-dropbox', s: state })
     .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(utilisateurId)
     .setIssuedAt(maintenant)
     .setExpirationTime(Math.floor(maintenant.getTime() / 1000) + DUREE_ETAT_SECONDES)
     .sign(cle(secret));
@@ -57,11 +61,15 @@ function egalTempsConstant(a: string, b: string): boolean {
   return timingSafeEqual(ha, hb);
 }
 
-/** Vrai si le cookie est signé, non expiré, et porte exactement le `state` reçu. Ne lève jamais. */
+/**
+ * Vrai si le cookie est signé, non expiré, émis pour cet utilisateur et porte exactement le `state` reçu.
+ * Ne lève jamais.
+ */
 export async function verifierEtat(
   cookie: string | undefined,
   state: string | null,
   secret: string,
+  utilisateurId: string,
   maintenant: Date = new Date(),
 ): Promise<boolean> {
   if (!cookie || !state) return false;
@@ -71,6 +79,7 @@ export async function verifierEtat(
       currentDate: maintenant,
     });
     if (payload['p'] !== 'oauth-dropbox' || typeof payload['s'] !== 'string') return false;
+    if (payload.sub !== utilisateurId) return false;
     return egalTempsConstant(payload['s'], state);
   } catch {
     return false;
@@ -120,6 +129,8 @@ export const urlResultat = (motif?: MotifErreur) =>
 
 export interface DepsRetour {
   cookie: string | undefined;
+  /** Administrateur connecté : le `state` doit avoir été émis pour lui. */
+  utilisateurId: string;
   secret: string;
   config: ApplicationDropbox;
   redirectUri: string;
@@ -135,7 +146,9 @@ export interface DepsRetour {
 
 /** Traite le retour de Dropbox ; renvoie le chemin de redirection (jamais le code ni le jeton). */
 export async function traiterRetour(params: URLSearchParams, d: DepsRetour): Promise<string> {
-  if (!(await verifierEtat(d.cookie, params.get('state'), d.secret, d.maintenant))) {
+  if (
+    !(await verifierEtat(d.cookie, params.get('state'), d.secret, d.utilisateurId, d.maintenant))
+  ) {
     return urlResultat('state');
   }
   if (params.get('error')) return urlResultat('refus');
@@ -158,4 +171,9 @@ export async function traiterRetour(params: URLSearchParams, d: DepsRetour): Pro
     );
   }
   return urlResultat();
+}
+
+/** « Connecter Dropbox » (POST) : notre propre origine et le droit ADMINISTRATION_ECRIRE. */
+export function connexionAutorisee(requete: Request, acteur: Acteur | null): boolean {
+  return origineValide(requete) && !!acteur && peut(acteur, 'ADMINISTRATION_ECRIRE');
 }

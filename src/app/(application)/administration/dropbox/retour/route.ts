@@ -28,13 +28,14 @@ export async function GET(requete: NextRequest) {
   const cible = app
     ? await traiterRetour(requete.nextUrl.searchParams, {
         cookie,
+        utilisateurId: acteur.id,
         secret: getSessionSecret(),
         config: app,
         redirectUri: `${base}${URL_RETOUR}`,
         enregistrer: (donnees) => enregistrerConnexionDropbox(getDb(), acteur, donnees),
       })
     : urlResultat('configuration');
-  const reponse = NextResponse.redirect(new URL(cible, base), 303);
+  const reponse = NextResponse.redirect(`${base}${cible}`, 303);
   reponse.cookies.delete({ name: COOKIE_ETAT, path: CHEMIN_COOKIE_ETAT });
   return reponse;
 }
