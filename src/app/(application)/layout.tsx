@@ -68,9 +68,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
     <div className={styles.coquille}>
       <header className={styles.entete}>
         <Link href={accueil} className={styles.marque}>
-          <span aria-hidden="true" className={styles.logo}>
-            IA
-          </span>
+          <span aria-hidden="true" className={styles.logo}></span>
           <span className={styles.marqueTexte}>
             Idéal Audition
             <small>Cockpit Qualité NF 518</small>

@@ -28,15 +28,12 @@
   color: #fff;
 }
 .logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #ff8a3d, var(--color-orange));
-  box-shadow: 0 6px 18px rgb(255 103 1 / 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
+  width:48px;
+  height:48px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: url(/logo.png) center / cover no-repeat;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.4), 0 0 0 1.5px rgb(255 255 255 / 0.35);
 }
 .texte {
   display: flex;

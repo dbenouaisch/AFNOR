@@ -9,9 +9,7 @@ export default function PageOubli() {
     <div className={styles.page}>
       <section className={styles.accroche}>
         <span className={styles.marque}>
-          <span aria-hidden="true" className={styles.logo}>
-            IA
-          </span>
+          <span aria-hidden="true" className={styles.logo}></span>
           <span>Idéal Audition · Qualité</span>
         </span>
       </section>
