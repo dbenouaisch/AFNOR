@@ -67,6 +67,7 @@ docker compose -f docker/docker-compose.yml up -d db   # PostgreSQL de dev (port
 pnpm install && pnpm db:generate     # dépendances + client Prisma (src/generated, non versionné)
 pnpm db:migrate                      # prisma migrate dev (crée/applique une migration)
 pnpm db:seed                         # données de démonstration (idempotent)
+pnpm referentiel:maj                 # référentiel NF 518 et exigences complémentaires en base (idempotent, sans démo ; lancé au déploiement par le conteneur migrate ; en local : exporter le .env)
 pnpm dev                             # serveur de développement (http://localhost:3000, kit : /demo)
 pnpm test                            # tests unitaires (sans base)
 pnpm test:integration                # tests sur la vraie base (.env + base migrée)

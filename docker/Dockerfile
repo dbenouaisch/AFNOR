@@ -25,7 +25,8 @@ ENV DATABASE_URL="postgresql://build:build@localhost:5432/build" \
 RUN pnpm build
 
 FROM build AS migrator
-CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
+# Migrations, puis mise à jour idempotente du référentiel NF 518 (critères, engagements, paramètres par défaut).
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && pnpm referentiel:maj"]
 
 FROM build AS worker
 ENV NODE_ENV=production \
