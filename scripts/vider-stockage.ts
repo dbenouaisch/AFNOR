@@ -1,12 +1,16 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { creerStockage, espaceStockage, type StorageService } from '../src/lib/stockage';
+import { getDb } from '../src/lib/db';
+import { espaceStockage, type StorageService } from '../src/lib/stockage';
 import { racineEspace } from '../src/lib/stockage/cles';
+import { stockageEffectif } from '../src/lib/stockage/resolution';
 
 // Vide l'espace de stockage d'une installation (réinitialisation) : supprime tous les objets sous
 // /cockpit-nf518/<client>/<env>/ et rien d'autre. Lancé par scripts/instance.sh reinitialiser :
 //   docker compose ... run --rm --no-deps migrate pnpm stockage:vider <client>/<env>
 // L'argument doit répéter l'espace lu dans l'environnement du conteneur (garde-fou contre une erreur d'instance).
+// Le compte vidé est celui qu'utilise l'application : réglage en base d'abord (Administration > Intégrations et
+// stockage, jeton déchiffré avec SESSION_SECRET), sinon DROPBOX_* de instance.env.
 
 const ESPACE = /^[a-z][a-z0-9-]{1,29}\/(dev|test|prod)$/;
 
@@ -27,16 +31,24 @@ export async function viderEspace(stockage: StorageService, espace: string): Pro
   return cles.length;
 }
 
-async function main() {
+/** Vide l'espace de l'installation sur le compte effectif, après contrôle de l'espace attendu. */
+export async function viderInstallation(attendu: string | undefined): Promise<number> {
   const espace = espaceStockage();
-  const attendu = process.argv[2];
   if (attendu !== espace) {
     throw new Error(
       `L'espace à vider (« ${attendu ?? ''} ») ne correspond pas à celui de l'installation (« ${espace} »).`,
     );
   }
-  const n = await viderEspace(creerStockage(), espace);
-  console.log(`Stockage vidé : ${n} objet(s) supprimé(s) sous ${racineEspace(espace)}`);
+  return viderEspace(await stockageEffectif(), espace);
+}
+
+async function main() {
+  try {
+    const n = await viderInstallation(process.argv[2]);
+    console.log(`Stockage vidé : ${n} objet(s) supprimé(s) sous ${racineEspace(espaceStockage())}`);
+  } finally {
+    await getDb().$disconnect();
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,12 +1,20 @@
 import { createHash } from 'node:crypto';
-import { creerStockage, espaceStockage } from '../src/lib/stockage';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { getDb } from '../src/lib/db';
+import { espaceStockage, type StorageService } from '../src/lib/stockage';
 import { racineEspace } from '../src/lib/stockage/cles';
+import { stockageEffectif } from '../src/lib/stockage/resolution';
 
 // Essai de bout en bout du stockage réellement configuré (Dropbox en production). N'écrit que sous
 // /cockpit-nf518/<client>/<env>/essai/ et nettoie après lui. À lancer une fois à la mise en service, puis après tout
 // changement de jeton : docker compose ... run --rm worker pnpm stockage:verifier
-async function main() {
-  const stockage = creerStockage();
+// Le compte essayé est celui qu'utilise l'application : réglage en base d'abord (Administration > Intégrations et
+// stockage), sinon DROPBOX_* de instance.env ; l'essai passe même quand les dépôts sont désactivés.
+
+/** Déroule l'essai et renvoie le nombre d'étapes en échec. */
+export async function verifierStockage(stockage?: StorageService): Promise<number> {
+  stockage ??= await stockageEffectif();
   const dossier = `${racineEspace(espaceStockage())}essai/${Date.now()}`;
   const a = `${dossier}/a`;
   const b = `${dossier}/b`;
@@ -60,6 +68,16 @@ async function main() {
   await stockage.delete(a).catch(() => undefined);
   await stockage.delete(b).catch(() => undefined);
   console.log(echecs === 0 ? '\nLe stockage est utilisable.' : `\n${echecs} étape(s) en échec.`);
+  return echecs;
+}
+
+async function main() {
+  let echecs: number;
+  try {
+    echecs = await verifierStockage();
+  } finally {
+    await getDb().$disconnect();
+  }
   process.exit(echecs === 0 ? 0 : 1);
 }
 
@@ -67,7 +85,9 @@ function assertOk(condition: boolean, message: string) {
   if (!condition) throw new Error(message);
 }
 
-main().catch((e: unknown) => {
-  console.error(e instanceof Error ? e.message : e);
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e: unknown) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

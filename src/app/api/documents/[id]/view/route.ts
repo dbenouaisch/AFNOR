@@ -15,7 +15,7 @@ export async function GET(requete: Request, { params }: { params: Promise<{ id: 
   const v = new URL(requete.url).searchParams.get('v');
   const version = v && /^\d{1,4}$/.test(v) ? Number(v) : undefined;
 
-  const doc = await ouvrirDocument(depsDocuments(), acteur, id, 'VOIR', version);
+  const doc = await ouvrirDocument(await depsDocuments(), acteur, id, 'VOIR', version);
   // Document inconnu et document interdit : même réponse.
   if (!doc) return Response.json({ erreur: 'Introuvable' }, { status: 404 });
   return new Response(Readable.toWeb(doc.stream) as ReadableStream, {

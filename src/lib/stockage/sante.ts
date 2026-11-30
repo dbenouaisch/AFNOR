@@ -48,6 +48,8 @@ export async function reconcilierStockage(
   stockage: StorageService,
   espace: string,
   maintenant: Date = new Date(),
+  /** Espace des dépôts (sous-dossier réglé compris) ; toujours à l'intérieur de `espace`. */
+  espaceDepots: string = espace,
 ): Promise<BilanReconciliation> {
   const [versions, imports] = await Promise.all([
     db.documentVersion.findMany({ select: { cleStockage: true } }),
@@ -59,7 +61,9 @@ export async function reconcilierStockage(
       .map(norm),
   );
   const presentes = new Map<string, Date>();
-  for (const prefixe of [prefixeDocuments(espace), prefixeImports(espace)]) {
+  const espaces = [...new Set([espace, espaceDepots])];
+  const prefixes = espaces.flatMap((e) => [prefixeDocuments(e), prefixeImports(e)]);
+  for (const prefixe of prefixes) {
     for await (const o of stockage.list(prefixe)) presentes.set(norm(o.key), o.modifiedAt);
   }
   const manquants = [...attendues].filter((k) => !presentes.has(k));

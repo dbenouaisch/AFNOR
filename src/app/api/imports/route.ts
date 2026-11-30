@@ -2,6 +2,7 @@ import { garderApi } from '@/lib/acces/garde';
 import { origineValide, TAILLE_MAX_REQUETE } from '@/lib/documents/http';
 import { depsImports } from '@/lib/imports/contexte';
 import { deposerImport, ErreurImport, STATUT_HTTP_IMPORT } from '@/lib/imports/service';
+import { StockageInactif } from '@/lib/stockage';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,7 @@ export async function POST(requete: Request) {
     return Response.json({ erreur: 'Aucun fichier reçu.' }, { status: 400 });
 
   try {
-    const r = await deposerImport(depsImports(), garde.acteur, {
+    const r = await deposerImport(await depsImports(), garde.acteur, {
       source: champ(formulaire, 'source'),
       centreId: champ(formulaire, 'centreId'),
       periode: champ(formulaire, 'periode'),
@@ -39,6 +40,8 @@ export async function POST(requete: Request) {
     });
     return Response.json(r, { status: 201 });
   } catch (e) {
+    if (e instanceof StockageInactif)
+      return Response.json({ erreur: e.message, code: 'STOCKAGE_INACTIF' }, { status: 503 });
     if (e instanceof ErreurImport)
       return Response.json(
         { erreur: e.message, code: e.code },

@@ -2,9 +2,11 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { CourrierFichier } from './fichier';
 import { CourrierSmtp } from './smtp';
+import { courrierResolu } from './resolution';
 import type { ServiceCourrier } from './types';
 
 export type { Courrier, ServiceCourrier } from './types';
+export { invaliderCourrier } from './resolution';
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -14,7 +16,7 @@ const schema = z.object({
 
 /**
  * SMTP si MAIL_SMTP_URL et MAIL_EXPEDITEUR sont présentes. Sans elles : fichiers locaux en développement,
- * refus en production (un e-mail d'invitation ne doit jamais disparaître en silence).
+ * erreur à l'envoi en production (un e-mail d'invitation ne doit jamais disparaître en silence).
  */
 export function creerCourrier(
   source: Record<string, string | undefined> = process.env,
@@ -24,7 +26,11 @@ export function creerCourrier(
     throw new Error(`Variables de messagerie invalides :\n${z.prettifyError(r.error)}`);
   const e = r.data;
   if (e.MAIL_SMTP_URL && e.MAIL_EXPEDITEUR)
-    return new CourrierSmtp(e.MAIL_SMTP_URL, e.MAIL_EXPEDITEUR);
+    return new CourrierSmtp({
+      transport: e.MAIL_SMTP_URL,
+      from: e.MAIL_EXPEDITEUR,
+      replyTo: null,
+    });
   if (e.MAIL_SMTP_URL || e.MAIL_EXPEDITEUR) {
     throw new Error(
       'Configuration de messagerie incomplète : MAIL_SMTP_URL et MAIL_EXPEDITEUR sont requis.',
@@ -38,10 +44,9 @@ export function creerCourrier(
   return new CourrierFichier(join(process.cwd(), '.courriers-dev'));
 }
 
-let instance: ServiceCourrier | undefined;
+/** Service qui résout la configuration (base, sinon instance.env) à chaque envoi, avec un cache mémoire. */
 export function getCourrier(): ServiceCourrier {
-  instance ??= creerCourrier();
-  return instance;
+  return courrierResolu;
 }
 
 /** Adresse publique de l'application, pour les liens des e-mails (APP_URL, sans barre finale). */

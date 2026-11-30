@@ -22,7 +22,7 @@ export default defineConfig({
       'node_modules',
       '.next',
       'prototype',
-      ...(integration ? [] : ['**/*.integration.test.ts']),
+      ...(integration ? [] : ['**/*.integration.test.{ts,tsx}']),
     ],
   },
 });

@@ -71,6 +71,8 @@ function fauxDropbox() {
         }));
       return reponse({ entries, has_more: false, cursor: 'c' });
     }
+    if (url.endsWith('/users/get_current_account'))
+      return reponse({ account_id: 'dbid:compte-a', email: 'a@exemple.fr' });
     return reponse('inconnu', 404);
   };
   return { fetch: f, fichiers, appels };
@@ -206,6 +208,15 @@ describe('configuration du stockage', () => {
   it('refuse une configuration Dropbox incomplète et la production sans Dropbox', () => {
     expect(() => creerStockage({ DROPBOX_APP_KEY: 'a' })).toThrow('incomplète');
     expect(() => creerStockage({ NODE_ENV: 'production' })).toThrow('obligatoire');
+  });
+  it('donne le compte du jeton Dropbox', async () => {
+    const s = new DropboxStorageService({
+      appKey: 'k',
+      appSecret: 's',
+      refreshToken: 'r',
+      fetch: fauxDropbox().fetch,
+    });
+    expect(await s.compteCourant()).toEqual({ accountId: 'dbid:compte-a', email: 'a@exemple.fr' });
   });
   it('valide les clés', () => {
     expect(() => verifierCle('/cockpit-nf518/prod/documents/x/y/v1')).not.toThrow();
