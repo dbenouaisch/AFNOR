@@ -107,10 +107,10 @@ describe('émetteur du double facteur', () => {
         update: async () => ({}),
       },
     } as never;
-    const emetteur = emetteurMfa(parseIdentite({ CLIENT_NOM: 'Client B' }));
-    expect(emetteur).toBe('Client B Qualité');
+    const emetteur = emetteurMfa(parseIdentite({ CLIENT_NOM: 'Client B', ENVIRONNEMENT: 'test' }));
+    expect(emetteur).toBe('Client B Qualité (test)');
     const r = await demarrerActivation(db, 'secret-app-assez-long-0123456789', 'u1', emetteur);
-    expect(r.uri).toContain(encodeURIComponent('Client B Qualité'));
+    expect(r.uri).toContain(encodeURIComponent('Client B Qualité (test)'));
     expect(titreApplication(parseIdentite({ CLIENT_NOM: 'Client B' }))).toBe('Client B · Qualité');
   });
 });

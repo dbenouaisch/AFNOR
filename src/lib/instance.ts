@@ -78,7 +78,11 @@ export function titreApplication(i: Identite = getIdentite()): string {
   return `${i.clientNom} · Qualité`;
 }
 
-/** Émetteur affiché dans l'application d'authentification (TOTP), ex. « Client B Qualité ». */
+/**
+ * Émetteur affiché dans l'application d'authentification (TOTP), ex. « Client B Qualité ».
+ * Hors production, l'environnement est ajouté (« Client B Qualité (test) ») pour distinguer les entrées.
+ */
 export function emetteurMfa(i: Identite = getIdentite()): string {
-  return `${i.clientNom} Qualité`;
+  const suffixe = i.environnement === 'prod' ? '' : ` (${i.environnement})`;
+  return `${i.clientNom} Qualité${suffixe}`;
 }

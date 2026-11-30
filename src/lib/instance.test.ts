@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nomInstance, parseIdentite } from './instance';
+import { emetteurMfa, nomInstance, parseIdentite } from './instance';
 
 describe('parseIdentite', () => {
   it('applique les défauts hors production', () => {
@@ -47,5 +47,20 @@ describe('nomInstance', () => {
     expect(nomInstance({ clientId: 'clientb', clientNom: 'Client B', environnement: 'test' })).toBe(
       'clientb-test',
     );
+  });
+});
+
+describe('emetteurMfa', () => {
+  const identite = (environnement: 'dev' | 'test' | 'prod') => ({
+    clientId: 'ideal',
+    clientNom: 'Idéal Audition',
+    environnement,
+  });
+  it('affiche le nom seul en production', () => {
+    expect(emetteurMfa(identite('prod'))).toBe('Idéal Audition Qualité');
+  });
+  it('signale l’environnement hors production', () => {
+    expect(emetteurMfa(identite('test'))).toBe('Idéal Audition Qualité (test)');
+    expect(emetteurMfa(identite('dev'))).toBe('Idéal Audition Qualité (dev)');
   });
 });
