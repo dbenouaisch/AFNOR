@@ -3,6 +3,7 @@ import { exigerSession } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
 import { compterNonLues } from '@/lib/notifications/service';
 import { peut } from '@/lib/droits';
+import { aUneAdministration } from '@/lib/administration/acces';
 import { destinationApresConnexion, libelleRole } from '@/lib/auth/redirection';
 import type { Acteur } from '@/lib/droits';
 import { deconnecter } from '../connexion/actions';
@@ -112,6 +113,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
               </span>
             </summary>
             <div className={styles.compteMenu}>
+              {aUneAdministration(acteur) ? <Link href="/gestion">Administration</Link> : null}
               <Link href="/securite">Sécurité du compte</Link>
               <form action={deconnecter}>
                 <button type="submit" className={styles.deconnexion}>

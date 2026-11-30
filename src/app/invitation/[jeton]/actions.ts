@@ -5,6 +5,7 @@ import { ROUTES } from '@/lib/auth/redirection';
 import { chargerActeur } from '@/lib/auth/service';
 import { ouvrirSession } from '@/lib/auth/session';
 import { getDb } from '@/lib/db';
+import { accepterInvitationSiege, apercuInvitationSiege } from '@/lib/equipe/comptes-siege';
 import { ErreurEquipe, accepterInvitation } from '@/lib/equipe/invitations';
 
 export interface EtatAcceptation {
@@ -28,7 +29,11 @@ export async function accepter(
   const db = getDb();
   let resultat;
   try {
-    resultat = await accepterInvitation(db, {
+    // Un lien de siège et un lien de centre suivent la même route : l'aperçu dit duquel il s'agit.
+    const accepter = (await apercuInvitationSiege(db, jeton))
+      ? accepterInvitationSiege
+      : accepterInvitation;
+    resultat = await accepter(db, {
       jeton,
       nom: texte(formulaire, 'nom'),
       prenom: texte(formulaire, 'prenom'),

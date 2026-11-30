@@ -109,6 +109,7 @@ model Utilisateur {
   versionsDeposees        DocumentVersion[]
   accesDocuments          AccesDocument[]
   invitations             Invitation[]
+  invitationsSiege        InvitationSiege[]
   notifications           Notification[]
   auditsControles         Audit[]                      @relation("AuditControleur")
   actionsResponsable      Action[]                     @relation("ActionResponsable")
@@ -355,6 +356,26 @@ model Invitation {
   inviteParId String           @db.Uuid
   invitePar   Utilisateur      @relation(fields: [inviteParId], references: [id], onDelete: Cascade)
   // Empreinte SHA-256 du jeton : le jeton lui-même n'est jamais stocké.
+  jetonHash   String           @unique
+  statut      StatutInvitation @default(ENVOYEE)
+  expireLe    DateTime
+  accepteeLe  DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([email])
+  @@index([inviteParId])
+}
+
+// Une invitation à rejoindre le siège (siège qualité, référent, contrôleur, directeur régional, administrateur).
+// Distincte de Invitation, qui porte un rôle par centre. Même cycle de vie : jeton à usage unique, 7 jours.
+model InvitationSiege {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  email       String
+  roleGlobal  RoleGlobal
+  // Renseignée pour un directeur régional seulement.
+  regionId    String?          @db.Uuid
+  inviteParId String           @db.Uuid
+  invitePar   Utilisateur      @relation(fields: [inviteParId], references: [id], onDelete: Cascade)
   jetonHash   String           @unique
   statut      StatutInvitation @default(ENVOYEE)
   expireLe    DateTime

@@ -51,6 +51,7 @@ const GRILLE: Record<Action, string> = {
   COMPTE_REINITIALISER: 'C  -  -  R  -  -  -  R',
   PARCOURS_ECRIRE: '-  -  -  R? R? -  -  R?',
   ADMINISTRATION_ECRIRE: '-  -  -  -  -  -  -  R',
+  COMPTE_SIEGE_GERER: '-  -  -  -  -  -  -  R',
   JOURNAL_OUVERTURES_LIRE: 'C  C  -  R  R  R  -  R',
 };
 

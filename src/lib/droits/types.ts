@@ -71,6 +71,7 @@ export const ACTIONS = [
   'COMPTE_REINITIALISER',
   'PARCOURS_ECRIRE',
   'ADMINISTRATION_ECRIRE',
+  'COMPTE_SIEGE_GERER',
   'JOURNAL_OUVERTURES_LIRE',
 ] as const;
 export type Action = (typeof ACTIONS)[number];

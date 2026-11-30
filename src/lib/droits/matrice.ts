@@ -155,6 +155,8 @@ export const MATRICE: Matrice = {
     ADMIN: aValider(RESEAU),
   },
   ADMINISTRATION_ECRIRE: { ADMIN: RESEAU },
+  // Inviter, désactiver ou réactiver un compte du siège (y compris un autre administrateur) : l'administrateur seul.
+  COMPTE_SIEGE_GERER: { ADMIN: RESEAU },
   JOURNAL_OUVERTURES_LIRE: {
     GERANT: CENTRE,
     RESPONSABLE: CENTRE,

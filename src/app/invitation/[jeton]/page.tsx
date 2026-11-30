@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getDb } from '@/lib/db';
+import { apercuInvitationSiege } from '@/lib/equipe/comptes-siege';
 import { apercuInvitation } from '@/lib/equipe/invitations';
 import styles from '../../connexion/connexion.module.css';
 import { FormulaireAcceptation } from './formulaire';
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 export default async function PageInvitation({ params }: { params: Promise<{ jeton: string }> }) {
   const { jeton } = await params;
-  const apercu = await apercuInvitation(getDb(), jeton);
+  const apercu =
+    (await apercuInvitation(getDb(), jeton)) ?? (await apercuInvitationSiege(getDb(), jeton));
   return (
     <div className={styles.page}>
       <section className={styles.accroche}>
