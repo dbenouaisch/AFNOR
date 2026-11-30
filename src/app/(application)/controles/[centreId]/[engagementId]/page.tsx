@@ -4,6 +4,8 @@ import { exigerDroit } from '@/lib/acces/garde';
 import { getDb } from '@/lib/db';
 import { listerDocuments } from '@/lib/documents/service';
 import { peut } from '@/lib/droits';
+import { cleExigence } from '@/lib/referentiel/exigences-complementaires';
+import { indicateursExigence } from '@/lib/verifications/indicateurs';
 import { ErreurVerification } from '@/lib/verifications/regles';
 import { historique, lireRegistre } from '@/lib/verifications/service';
 import styles from '../../../coquille.module.css';
@@ -52,6 +54,8 @@ export default async function PageVerification({
   // Contexte simple (sans tâche assignée) : un collaborateur, qui ne dépose que pour ses tâches, n'a pas le lien.
   const peutDeposer = peut(acteur, 'FICHIER_DEPOSER', { centre: ref });
 
+  const indicateurs = await indicateursExigence(db, centre.id, cleExigence(engagement.libelle));
+
   const maintenant = new Date();
   const aujourdhui = jour(maintenant);
   const minimum = jour(new Date(maintenant.getTime() - 30 * JOUR_MS));
@@ -99,6 +103,24 @@ export default async function PageVerification({
             : ''}
         </p>
       </section>
+      {indicateurs.length ? (
+        <section aria-label="Ce que disent les données">
+          <h2>Ce que disent les données</h2>
+          <ul className={controles.indicateurs}>
+            {indicateurs.map((ind) => (
+              <li key={ind.libelle} className={ind.ecart ? controles.indicateurEcart : undefined}>
+                <span>{ind.libelle}</span>
+                <strong>{ind.valeur}</strong>
+                <small>{ind.detail}</small>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.note}>
+            Calculé à partir des données saisies dans l’application. Ce chiffre éclaire la
+            vérification mais ne change pas son statut.
+          </p>
+        </section>
+      ) : null}
 
       {peutEcrire && ligne.statut !== 'NON_APPLICABLE' ? (
         <section aria-label="Nouvelle vérification">

@@ -70,6 +70,8 @@ L = lecture · É = écriture · — = aucun accès · (c) = limité à ses cent
 
 Le registre prouve, centre par centre, que chaque engagement NF518 a été vérifié et jusqu'à quelle date (statuts : à jour, échu, validé sans preuve, non applicable, jamais vérifié). Les centres saisissent et annulent leurs vérifications ; le siège qualité et l'administrateur peuvent aussi en saisir (pas en annuler) ; le siège qualité et l'administrateur règlent les durées de validité (`/administration/validite`) et déclarent un engagement non applicable à un centre (motif obligatoire, depuis le tableau de bord `/controles`). Conception et règles : `docs/superpowers/specs/2026-11-30-registre-verifications-design.md`.
 
+**Exigences complémentaires** : un critère « Organisation et suivi » ajoute au registre cinq exigences absentes du tableau des engagements (personnel diplômé et formation continue, réclamations traitées sous 15 jours, mesure de la satisfaction des patients, période d'essai proposée avant l'achat, suivi tous les 6 mois après la première année ; `src/lib/referentiel/exigences-complementaires.ts`, rapprochement avec le référentiel à valider). Elles se vérifient comme les autres. Pour les réclamations et la satisfaction, la page « Vérifier » affiche en plus un indicateur calculé sur 12 mois (actions de type réclamation, ressenti saisi aux séances de suivi) ; il éclaire la vérification sans changer son statut.
+
 ### 2.3 Parcours de connexion [P]
 
 Après connexion : gérant multi-centres → liste de ses centres (écran 12) ; responsable de centre → directement sa vue centre (écran 4) ; siège qualité et contrôleur → cockpit réseau (écran 1). Collaborateur, directeur régional et référent : non précisés **[?]**.

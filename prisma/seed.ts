@@ -1,3 +1,7 @@
+import {
+  CRITERE_COMPLEMENTAIRE,
+  EXIGENCES_COMPLEMENTAIRES,
+} from '../src/lib/referentiel/exigences-complementaires';
 import type { PrismaClient, RoleCentre, RoleGlobal } from '../src/generated/prisma/client';
 import { hacherMotDePasse } from '../src/lib/auth/mot-de-passe';
 import { getDb } from '../src/lib/db';
@@ -93,6 +97,26 @@ export async function semerReferentiel(db: PrismaClient) {
         create: { critereId: critere.id, libelle: e.libelle, pagePdf: e.page, ordre: j + 1 },
       });
     }
+  }
+  // Exigences complémentaires (organisation et suivi), après les critères du tableau officiel.
+  const complementaire = await db.critere.upsert({
+    where: {
+      referentielId_code: { referentielId: referentiel.id, code: CRITERE_COMPLEMENTAIRE.code },
+    },
+    update: { libelle: CRITERE_COMPLEMENTAIRE.libelle, ordre: r.criteres.length + 1 },
+    create: {
+      referentielId: referentiel.id,
+      code: CRITERE_COMPLEMENTAIRE.code,
+      libelle: CRITERE_COMPLEMENTAIRE.libelle,
+      ordre: r.criteres.length + 1,
+    },
+  });
+  for (const [j, e] of EXIGENCES_COMPLEMENTAIRES.entries()) {
+    await db.engagement.upsert({
+      where: { critereId_libelle: { critereId: complementaire.id, libelle: e.libelle } },
+      update: { ordre: j + 1 },
+      create: { critereId: complementaire.id, libelle: e.libelle, ordre: j + 1 },
+    });
   }
   for (const [cle, p] of Object.entries(PARAMETRES_PAR_DEFAUT)) {
     await db.parametre.upsert({ where: { cle }, update: {}, create: { cle, ...p } });
