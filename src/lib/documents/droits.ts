@@ -7,6 +7,8 @@ export interface DocumentDroits {
   centre: CentreRef;
   visibilite: Visibilite;
   deposePar: string;
+  /** Engagement NF518 dont le document est la preuve (absent : document libre). */
+  engagementId?: string | null;
 }
 
 export interface ContexteLecture {
@@ -21,12 +23,20 @@ export interface ContexteLecture {
  * - CENTRE : l'équipe du centre (le collaborateur : ses dépôts seulement) ; le contrôleur pendant un audit ;
  * - RESEAU_QUALITE : le centre, la qualité, le contrôleur, le directeur régional pour les succursales de sa région ;
  * - PRIVE_QUALITE : la qualité seule (siège, référent, administrateur), jamais le centre.
+ * Exception (décision du 30/11/2026) : toute personne de l'équipe du centre, collaborateur compris, lit les preuves
+ * « Centre » ou « Réseau qualité » rattachées à un engagement, puisqu'elle doit pouvoir les vérifier.
  */
 export function canAccessDocument(
   acteur: Acteur,
   doc: DocumentDroits,
   ctx: ContexteLecture = {},
 ): boolean {
+  if (
+    doc.engagementId &&
+    doc.visibilite !== 'PRIVE_QUALITE' &&
+    membreDuCentre(acteur, doc.centre.id)
+  )
+    return true;
   switch (doc.visibilite) {
     case 'CENTRE':
       return peut(acteur, 'FICHIERS_CENTRE_LIRE', {
@@ -45,6 +55,10 @@ export function canAccessDocument(
       );
   }
 }
+
+/** L'acteur actif a un rôle (gérant, responsable ou collaborateur) dans ce centre. */
+const membreDuCentre = (acteur: Acteur, centreId: string) =>
+  acteur.actif && acteur.affectations.some((a) => a.centreId === centreId);
 
 /** Contexte à enregistrer dans le journal des ouvertures. */
 export function contexteOuverture(

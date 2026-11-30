@@ -106,6 +106,20 @@ describe('canAccessDocument', () => {
   it('un document d’un autre centre reste fermé à un gérant même en visibilité réseau', () => {
     expect(canAccessDocument(acteurs.gerant!, doc('RESEAU_QUALITE', autreCentre))).toBe(false);
   });
+
+  it('preuve d’un engagement : tout le centre la lit, collaborateur compris, mais pas au-delà', () => {
+    const preuve = (v: Visibilite, c = centre) => ({ ...doc(v, c), engagementId: 'e1' });
+    for (const v of ['CENTRE', 'RESEAU_QUALITE'] as const) {
+      expect(canAccessDocument(acteurs.collabAutre!, preuve(v))).toBe(true);
+      expect(canAccessDocument(acteurs.collabAutre!, preuve(v, autreCentre))).toBe(false);
+    }
+    // « Privé qualité » reste fermé au centre, même rattaché à un engagement.
+    expect(canAccessDocument(acteurs.collabAutre!, preuve('PRIVE_QUALITE'))).toBe(false);
+    expect(canAccessDocument(acteurs.gerant!, preuve('PRIVE_QUALITE'))).toBe(false);
+    // Le siège ne gagne rien : une preuve « Centre » reste fermée hors du centre.
+    expect(canAccessDocument(acteurs.siege!, preuve('CENTRE'))).toBe(false);
+    expect(canAccessDocument(acteurs.desactive!, preuve('CENTRE'))).toBe(false);
+  });
 });
 
 describe('contexte d’ouverture', () => {

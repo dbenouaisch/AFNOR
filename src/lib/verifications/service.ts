@@ -294,7 +294,14 @@ const inclusionVerification = {
     select: {
       numero: true,
       document: {
-        select: { id: true, titre: true, supprimeLe: true, visibilite: true, deposePar: true },
+        select: {
+          id: true,
+          titre: true,
+          supprimeLe: true,
+          visibilite: true,
+          deposePar: true,
+          engagementId: true,
+        },
       },
     },
   },

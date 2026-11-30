@@ -46,7 +46,7 @@ L = lecture · É = écriture · — = aucun accès · (c) = limité à ses cent
 | Créer / modifier une action | É (c) [?] | É (c) | — | É | É | É | É (r) [?] | É |
 | Déposer un fichier | É (c) | É (c) | É (a) | É | É | — | — | É |
 | Envoyer un fichier au siège | É (c) | É (c) [?] | — | — | — | — | — | — |
-| Voir les fichiers « Centre » | L (c) | L (c) | ses dépôts | — | — | L (au) | — | — |
+| Voir les fichiers « Centre » | L (c) | L (c) | ses dépôts + preuves d'engagement | — | — | L (au) | — | — |
 | Voir les fichiers « Réseau qualité » | L (c) | L (c) | — | L | L | L | L (r) | L |
 | Valider une preuve | — | — | — | É | É | É [?] | — | É |
 | Imports Cosium / Wizzville (3) | — | — | — | L, dépôt manuel | L | L | — | É |
@@ -64,7 +64,7 @@ L = lecture · É = écriture · — = aucun accès · (c) = limité à ses cent
 | Régler la durée de validité d'un engagement | — | — | — | É | — | — | — | É |
 | Déclarer un engagement non applicable à un centre | — | — | — | É | — | — | — | É |
 
-**Règles transversales [P]** : un centre ne voit jamais un autre centre ; un franchisé ne voit que les centres de sa société ; un collaborateur ne voit ni le score ni les autres preuves ; une note privée n'est jamais visible du centre ; l'accès du siège aux fichiers « Centre » s'ouvre à l'audit et se referme tout seul à sa clôture, avec notification à chaque changement. Tous les droits doivent être appliqués **côté serveur**, jamais seulement dans l'interface (mention reprise dans les pieds de page des écrans 9 et 13).
+**Règles transversales [P]** : un centre ne voit jamais un autre centre ; un franchisé ne voit que les centres de sa société ; un collaborateur ne voit ni le score ni les autres preuves, sauf les preuves rattachées à un engagement de son centre, qu'il doit pouvoir vérifier ; une note privée n'est jamais visible du centre ; l'accès du siège aux fichiers « Centre » s'ouvre à l'audit et se referme tout seul à sa clôture, avec notification à chaque changement. Tous les droits doivent être appliqués **côté serveur**, jamais seulement dans l'interface (mention reprise dans les pieds de page des écrans 9 et 13).
 
 ### Registre des vérifications
 
@@ -397,7 +397,7 @@ Même contenu en 390 px, barre de navigation basse (Accueil, Tâches, Preuves). 
 - **Objectif** : déposer les preuves et rendre lisible qui peut voir quoi.
 - **Données** : 3 niveaux de visibilité (Centre, Réseau qualité, Privé qualité) ; liste des fichiers (titre, nom de fichier, taille, visibilité, date, statut) ; règles d'accès du siège (non modifiables) ; journal des ouvertures.
 - **Actions** : **glisser-déposer ou bouton, choix de visibilité, Voir (aperçu dans un panneau), Télécharger** (ajoutés), « Envoyer au siège ».
-- **Rôles** : gérant, responsable, collaborateur (ses dépôts) ; siège et contrôleur en lecture selon la visibilité.
+- **Rôles** : gérant, responsable, collaborateur (ses dépôts et les preuves d'engagement de son centre) ; siège et contrôleur en lecture selon la visibilité.
 
 ### 5.10 Contrôle continu — `Controle-continu.dc.html` (écran 10)
 - **Objectif** : repérer les dérives avant l'audit.

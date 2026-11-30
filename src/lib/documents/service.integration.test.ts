@@ -318,4 +318,24 @@ describe('documents en base', () => {
     expect(await journalOuvertures(db, gerantAilleurs, c1)).toEqual([]);
     expect(await journalOuvertures(db, collab, c1)).toEqual([]);
   });
+
+  it('preuve d’un engagement : le collaborateur du centre l’ouvre, pas un autre centre', async () => {
+    const eng = await db.engagement.findFirst({ select: { id: true } });
+    if (!eng) return; // base vide : aucun engagement à rattacher
+    const r = await deposerDocument(deps, gerant, {
+      centreId: c1,
+      nomFichier: 'preuve.pdf',
+      contenu: pdf('preuve'),
+      titre: 'Preuve engagement',
+      engagementId: eng.id,
+    });
+    expect(await lire(await ouvrirDocument(deps, collab, r.documentId, 'VOIR'))).toContain(
+      'preuve',
+    );
+    expect(await ouvrirDocument(deps, collab, r.documentId, 'VOIR', 1)).not.toBeNull();
+    expect(await ouvrirDocument(deps, gerantAilleurs, r.documentId, 'VOIR')).toBeNull();
+    await db.accesDocument.deleteMany({ where: { documentId: r.documentId } });
+    await db.documentVersion.deleteMany({ where: { documentId: r.documentId } });
+    await db.document.delete({ where: { id: r.documentId } });
+  });
 });
