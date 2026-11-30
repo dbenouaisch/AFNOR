@@ -148,9 +148,45 @@ describe('réglages de messagerie en base', () => {
   it('ancienne valeur invalide + nouvel hôte sans mot de passe : le mot de passe est effacé', async () => {
     await enregistrerMessagerie(db, acteur, base, mdp);
     await db.reglage.update({ where: { cle: 'messagerie' }, data: { valeur: { hote: '' } } });
-    await enregistrerMessagerie(db, acteur, { ...base, hote: 'nouveau.exemple.fr' }, undefined);
+    await enregistrerMessagerie(
+      db,
+      acteur,
+      { ...base, hote: 'nouveau.exemple.fr', identifiant: '' },
+      undefined,
+    );
     const ligne = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
     expect(ligne?.secretChiffre).toBeNull();
+  });
+
+  it('identifiant sans mot de passe stocké : enregistrement refusé, rien n’est modifié', async () => {
+    await db.reglage.deleteMany({ where: { cle: 'messagerie' } });
+    // Premier enregistrement (par exemple réglages repris de MAIL_SMTP_URL) sans saisir le mot de passe.
+    await expect(enregistrerMessagerie(db, acteur, base, undefined)).rejects.toThrow(
+      /Mot de passe obligatoire/,
+    );
+    expect(await db.reglage.findUnique({ where: { cle: 'messagerie' } })).toBeNull();
+    // Mot de passe effacé par un changement de connexion : refusé aussi, l'ancien reste en place.
+    await enregistrerMessagerie(db, acteur, base, mdp);
+    const avant = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
+    await expect(
+      enregistrerMessagerie(db, acteur, { ...base, hote: 'autre.exemple.fr' }, ''),
+    ).rejects.toThrow(/Mot de passe obligatoire/);
+    const apres = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
+    expect(apres?.secretChiffre).toBe(avant?.secretChiffre);
+    expect(apres?.valeur).toMatchObject({ hote: base.hote });
+  });
+
+  it('secret indéchiffrable : enregistrer avec identifiant exige de le ressaisir', async () => {
+    await enregistrerMessagerie(db, acteur, base, mdp);
+    await db.reglage.update({ where: { cle: 'messagerie' }, data: { secretChiffre: 'abimé' } });
+    await expect(enregistrerMessagerie(db, acteur, base, undefined)).rejects.toThrow(
+      /Mot de passe obligatoire/,
+    );
+    await enregistrerMessagerie(db, acteur, base, 'nouveau-mdp');
+    expect(await lireEtatMessagerie(db)).toMatchObject({
+      motDePasseDefini: true,
+      aRedefinir: false,
+    });
   });
 
   it('changer le chiffrement exige de ressaisir le mot de passe', async () => {
@@ -163,8 +199,13 @@ describe('réglages de messagerie en base', () => {
   });
 
   it('enregistrer avec un autre chiffrement sans mot de passe efface le mot de passe', async () => {
-    await enregistrerMessagerie(db, acteur, base, mdp);
-    await enregistrerMessagerie(db, acteur, { ...base, chiffrement: 'TLS' }, undefined);
+    await enregistrerMessagerie(db, acteur, { ...base, identifiant: '' }, mdp);
+    await enregistrerMessagerie(
+      db,
+      acteur,
+      { ...base, identifiant: '', chiffrement: 'TLS' },
+      undefined,
+    );
     const ligne = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
     expect(ligne?.secretChiffre).toBeNull();
   });

@@ -1,4 +1,6 @@
 import type { EtatDropbox } from '@/lib/reglages/dropbox';
+import { espaceStockage } from '@/lib/stockage';
+import { RACINE_STOCKAGE } from '@/lib/stockage/cles';
 import styles from '../../coquille.module.css';
 import { Carte } from '../carte';
 import carte from '../carte.module.css';
@@ -33,6 +35,19 @@ const MOTIFS: Record<string, string> = {
     'L’application Dropbox n’est pas configurée sur le serveur (DROPBOX_APP_KEY et DROPBOX_APP_SECRET dans instance.env).',
 };
 
+/** Dossier effectif des dépôts, pour l'affichage. `null` si l'identité de l'instance est illisible. */
+export function dossierEffectif(
+  etat: EtatDropbox,
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  try {
+    const sous = etat.reglages?.sousDossier;
+    return `${RACINE_STOCKAGE}/${espaceStockage(env)}${sous ? `/${sous}` : ''}/`;
+  } catch {
+    return null;
+  }
+}
+
 export type RetourDropbox = { ok: boolean; texte: string } | null;
 
 export function messageRetourDropbox(
@@ -61,10 +76,13 @@ export function CarteDropbox({
   etat,
   oauthDisponible,
   retour,
+  dossier = null,
 }: {
   etat: EtatDropbox;
   oauthDisponible: boolean;
   retour: RetourDropbox;
+  /** Dossier effectif des dépôts (`/cockpit-nf518/<client>/<environnement>/<sous-dossier>/`), ou `null`. */
+  dossier?: string | null;
 }) {
   const r = etat.reglages;
   const ligneExiste = r !== null || etat.statut === 'a_redefinir';
@@ -101,6 +119,15 @@ export function CarteDropbox({
               : 'jamais'}
           </dd>
         </div>
+        {dossier && etat.source !== 'aucune' && etat.statut !== 'a_redefinir' ? (
+          <div>
+            <dt className={styles.sousTitre}>Dossier</dt>
+            <dd>
+              <code>{dossier}</code> (dans Dropbox : Applications/&lt;nom de l’application&gt;
+              {dossier})
+            </dd>
+          </div>
+        ) : null}
       </dl>
       {etat.statut === 'a_redefinir' ? (
         <p className={styles.erreur}>

@@ -204,6 +204,14 @@ export async function enregistrerMessagerie(
   if (nouveau) champs.push('motDePasse');
   // Un mot de passe enregistré ne suit jamais un autre serveur ou un autre identifiant : il est effacé.
   const secret = nouveau ? motDePasse : !ancien || !memeConnexion(ancien, r) ? null : undefined;
+  // Un identifiant sans mot de passe stocké rendrait l'envoi impossible (cas typique : premier enregistrement
+  // de réglages repris de MAIL_SMTP_URL, dont le mot de passe n'est jamais recopié).
+  const secretStocke = secret === undefined ? l.etat === 'present' && !!l.secret : secret !== null;
+  if (r.identifiant && !secretStocke) {
+    throw new Error(
+      'Mot de passe obligatoire : un identifiant est renseigné. Saisissez le mot de passe (celui qui est enregistré ne vaut que pour le même serveur, port, chiffrement et identifiant).',
+    );
+  }
   if (secret === null && l.etat !== 'absent') champs.push('motDePasse');
   await ecrireReglage(db, 'messagerie', r, secret, acteur.id);
   await journaliser(db, {

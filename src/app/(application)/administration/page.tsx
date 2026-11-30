@@ -18,7 +18,7 @@ import styles from '../coquille.module.css';
 import { basculerCentre, lancerEvaluation } from './actions';
 import { Carte, Cartes } from './carte';
 import carte from './carte.module.css';
-import { CarteDropbox, messageRetourDropbox } from './cartes/dropbox';
+import { CarteDropbox, dossierEffectif, messageRetourDropbox } from './cartes/dropbox';
 import { CarteMessagerie } from './cartes/messagerie';
 import {
   FormulaireCentre,
@@ -85,66 +85,68 @@ export default async function PageAdministration({
           <p className={styles.sousTitre}>
             {centres.length} centre{centres.length > 1 ? 's' : ''}
           </p>
-          <table className={styles.tableau}>
-            <thead>
-              <tr>
-                <EnteteTri
-                  colonne="nom"
-                  libelle="Centre"
-                  tri={tri}
-                  params={p}
-                  chemin="/administration"
-                />
-                <EnteteTri
-                  colonne="departement"
-                  libelle="Département"
-                  tri={tri}
-                  params={p}
-                  chemin="/administration"
-                />
-                <EnteteTri
-                  colonne="ville"
-                  libelle="Ville"
-                  tri={tri}
-                  params={p}
-                  chemin="/administration"
-                />
-                <EnteteTri
-                  colonne="gerant"
-                  libelle="Gérant"
-                  tri={tri}
-                  params={p}
-                  chemin="/administration"
-                />
-                <th>Société</th>
-                <th>État</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {centres.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.nom}</td>
-                  <td>{c.departement}</td>
-                  <td>{c.ville}</td>
-                  <td>{gerantsDuCentre(c) || '—'}</td>
-                  <td>{c.societe.nom}</td>
-                  <td>
-                    <span className={styles.pastille}>{c.actif ? 'Actif' : 'Désactivé'}</span>
-                  </td>
-                  <td>
-                    <form action={basculerCentre}>
-                      <input type="hidden" name="centreId" value={c.id} />
-                      <input type="hidden" name="actif" value={String(!c.actif)} />
-                      <button type="submit" className={styles.boutonSecondaire}>
-                        {c.actif ? 'Désactiver' : 'Réactiver'}
-                      </button>
-                    </form>
-                  </td>
+          <div className={carte.defilement}>
+            <table className={styles.tableau}>
+              <thead>
+                <tr>
+                  <EnteteTri
+                    colonne="nom"
+                    libelle="Centre"
+                    tri={tri}
+                    params={p}
+                    chemin="/administration"
+                  />
+                  <EnteteTri
+                    colonne="departement"
+                    libelle="Département"
+                    tri={tri}
+                    params={p}
+                    chemin="/administration"
+                  />
+                  <EnteteTri
+                    colonne="ville"
+                    libelle="Ville"
+                    tri={tri}
+                    params={p}
+                    chemin="/administration"
+                  />
+                  <EnteteTri
+                    colonne="gerant"
+                    libelle="Gérant"
+                    tri={tri}
+                    params={p}
+                    chemin="/administration"
+                  />
+                  <th>Société</th>
+                  <th>État</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {centres.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.nom}</td>
+                    <td>{c.departement}</td>
+                    <td>{c.ville}</td>
+                    <td>{gerantsDuCentre(c) || '—'}</td>
+                    <td>{c.societe.nom}</td>
+                    <td>
+                      <span className={styles.pastille}>{c.actif ? 'Actif' : 'Désactivé'}</span>
+                    </td>
+                    <td>
+                      <form action={basculerCentre}>
+                        <input type="hidden" name="centreId" value={c.id} />
+                        <input type="hidden" name="actif" value={String(!c.actif)} />
+                        <button type="submit" className={styles.boutonSecondaire}>
+                          {c.actif ? 'Désactiver' : 'Réactiver'}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Carte>
         <Carte
           id="referentiel"
@@ -168,6 +170,7 @@ export default async function PageAdministration({
           etat={dropbox}
           oauthDisponible={applicationDropbox() !== null}
           retour={retourDropbox}
+          dossier={dossierEffectif(dropbox)}
         />
         <Carte
           id="acces"

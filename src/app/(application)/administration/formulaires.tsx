@@ -175,7 +175,9 @@ export function FormulaireCentre({ societes, regions }: { societes: Option[]; re
 }
 
 // --- Carte « E-mails et notifications » ---
-// Aucun secret n'arrive ici : le serveur ne transmet que « mot de passe défini » et sa date.
+// Aucun secret n'arrive ici : le serveur ne transmet que « mot de passe défini » et la date des réglages.
+// Tous les champs sont contrôlés : React 19 réinitialise les champs non contrôlés après une action de
+// formulaire, ce qui effacerait la saisie après un e-mail de test ou une erreur de validation.
 
 export interface ValeursMessagerie {
   hote: string;
@@ -188,9 +190,10 @@ export interface ValeursMessagerie {
 }
 
 export interface MotDePasseMessagerie {
+  /** Un mot de passe est enregistré dans l'application (jamais vrai pour la configuration du serveur). */
   defini: boolean;
-  /** Date d'enregistrement en base (jj/mm/aaaa) ; `null` quand il vient de la configuration du serveur. */
-  le: string | null;
+  /** Date de dernière modification des réglages (jj/mm/aaaa), ou `null`. */
+  reglagesModifiesLe: string | null;
 }
 
 // Le bouton cliqué (name="intention") choisit l'action : enregistrer ou envoyer un e-mail de test.
@@ -206,6 +209,11 @@ export function FormulaireMessagerie({
 }) {
   const [etat, action, enCours] = useActionState(actionMessagerie, VIDE);
   const [remplacer, setRemplacer] = useState(!motDePasse.defini);
+  const [hote, setHote] = useState(valeurs.hote);
+  const [port, setPort] = useState(String(valeurs.port ?? 587));
+  const [chiffrement, setChiffrement] = useState<string>(valeurs.chiffrement);
+  const [identifiant, setIdentifiant] = useState(valeurs.identifiant);
+  const [secret, setSecret] = useState('');
   const [nom, setNom] = useState(valeurs.nomExpediteur);
   const [adresse, setAdresse] = useState(valeurs.adresseExpediteur);
   const [reponse, setReponse] = useState(valeurs.adresseReponse);
@@ -218,7 +226,13 @@ export function FormulaireMessagerie({
     <form action={action} className={styles.formulaire}>
       <label className={styles.champ}>
         Serveur SMTP
-        <input name="hote" defaultValue={valeurs.hote} placeholder="smtp.exemple.fr" required />
+        <input
+          name="hote"
+          value={hote}
+          onChange={(e) => setHote(e.target.value)}
+          placeholder="smtp.exemple.fr"
+          required
+        />
       </label>
       <label className={styles.champ}>
         Port
@@ -227,13 +241,18 @@ export function FormulaireMessagerie({
           type="number"
           min={1}
           max={65535}
-          defaultValue={valeurs.port ?? 587}
+          value={port}
+          onChange={(e) => setPort(e.target.value)}
           required
         />
       </label>
       <label className={styles.champ}>
         Chiffrement
-        <select name="chiffrement" defaultValue={valeurs.chiffrement}>
+        <select
+          name="chiffrement"
+          value={chiffrement}
+          onChange={(e) => setChiffrement(e.target.value)}
+        >
           <option value="TLS">TLS implicite (souvent port 465)</option>
           <option value="STARTTLS">STARTTLS (souvent port 587)</option>
           <option value="AUCUN">Aucun (déconseillé)</option>
@@ -241,21 +260,33 @@ export function FormulaireMessagerie({
       </label>
       <label className={styles.champ}>
         Identifiant
-        <input name="identifiant" defaultValue={valeurs.identifiant} autoComplete="off" />
+        <input
+          name="identifiant"
+          value={identifiant}
+          onChange={(e) => setIdentifiant(e.target.value)}
+          autoComplete="off"
+          aria-describedby="aide-identifiant"
+        />
       </label>
+      <p id="aide-identifiant" className={carte.aide}>
+        Visible des administrateurs ; si votre fournisseur utilise la clé API comme identifiant,
+        saisissez-la dans le mot de passe si possible.
+      </p>
       {remplacer ? (
         <label className={styles.champ}>
           Mot de passe ou clé d’API
-          <input name="motDePasse" type="password" autoComplete="new-password" />
+          <input
+            name="motDePasse"
+            type="password"
+            autoComplete="new-password"
+            value={secret}
+            onChange={(e) => setSecret(e.target.value)}
+            required={!motDePasse.defini && identifiant.trim() !== ''}
+          />
         </label>
       ) : (
         <p className={carte.ligne}>
-          <span>
-            Mot de passe ou clé d’API :{' '}
-            {motDePasse.le
-              ? `Défini le ${motDePasse.le}`
-              : 'défini dans la configuration du serveur'}
-          </span>
+          <span>Mot de passe ou clé d’API : défini</span>
           <button
             type="button"
             className={styles.boutonSecondaire}
@@ -265,6 +296,9 @@ export function FormulaireMessagerie({
           </button>
         </p>
       )}
+      {motDePasse.reglagesModifiesLe ? (
+        <p className={carte.aide}>Réglages modifiés le {motDePasse.reglagesModifiesLe}.</p>
+      ) : null}
       <label className={styles.champ}>
         Adresse d’expédition
         <input
@@ -307,7 +341,7 @@ export function FormulaireMessagerie({
       <p className={carte.aide}>
         L’e-mail de test part vers votre adresse avec les valeurs saisies, sans les enregistrer.
         Champ mot de passe vide : celui qui est enregistré est réutilisé s’il s’agit du même
-        serveur, port et identifiant.
+        serveur, port, chiffrement et identifiant.
       </p>
       <div className={carte.ligne}>
         <button
@@ -334,13 +368,67 @@ export function FormulaireMessagerie({
   );
 }
 
+/**
+ * Bouton à deux temps : le premier clic demande confirmation, le second soumet le formulaire avec
+ * `intention`. Évite une déconnexion ou un retour au serveur sur un clic malheureux.
+ */
+function BoutonConfirme({
+  intention,
+  libelle,
+  confirmation,
+  enCours,
+}: {
+  intention: string;
+  libelle: string;
+  confirmation: string;
+  enCours: boolean;
+}) {
+  const [aConfirmer, setAConfirmer] = useState(false);
+  if (!aConfirmer)
+    return (
+      <button
+        type="button"
+        disabled={enCours}
+        className={styles.boutonSecondaire}
+        onClick={() => setAConfirmer(true)}
+      >
+        {libelle}
+      </button>
+    );
+  return (
+    <span className={carte.ligne} role="group" aria-label={libelle}>
+      <span>{confirmation}</span>
+      <button
+        type="submit"
+        name="intention"
+        value={intention}
+        disabled={enCours}
+        className={styles.bouton}
+        onClick={() => setTimeout(() => setAConfirmer(false))}
+      >
+        Confirmer
+      </button>
+      <button
+        type="button"
+        className={styles.boutonSecondaire}
+        onClick={() => setAConfirmer(false)}
+      >
+        Annuler
+      </button>
+    </span>
+  );
+}
+
 export function RevenirMessagerie() {
   const [etat, action, enCours] = useActionState(revenirMessagerie, VIDE);
   return (
     <form action={action} className={styles.formulaire}>
-      <button type="submit" disabled={enCours} className={styles.boutonSecondaire}>
-        Revenir à la configuration du serveur
-      </button>
+      <BoutonConfirme
+        intention="revenir"
+        libelle="Revenir à la configuration du serveur"
+        confirmation="Les réglages enregistrés, mot de passe compris, seront supprimés."
+        enCours={enCours}
+      />
       <Retour etat={etat} />
     </form>
   );
@@ -358,13 +446,16 @@ export function FormulaireDropbox({
   verrouille: boolean;
 }) {
   const [etat, action, enCours] = useActionState(reglerDropbox, VIDE);
+  const [dossier, setDossier] = useState(sousDossier);
+  const [estActif, setEstActif] = useState(String(actif));
   return (
     <form action={action} className={styles.formulaire}>
       <label className={styles.champ}>
         Sous-dossier (facultatif)
         <input
           name="sousDossier"
-          defaultValue={sousDossier}
+          value={verrouille ? sousDossier : dossier}
+          onChange={(e) => setDossier(e.target.value)}
           disabled={verrouille}
           aria-describedby="aide-sous-dossier"
           placeholder="preuves/2026"
@@ -373,7 +464,7 @@ export function FormulaireDropbox({
       {verrouille ? <input type="hidden" name="sousDossier" value={sousDossier} /> : null}
       <label className={styles.champ}>
         Dépôts
-        <select name="actif" defaultValue={String(actif)}>
+        <select name="actif" value={estActif} onChange={(e) => setEstActif(e.target.value)}>
           <option value="true">Actif</option>
           <option value="false">Inactif</option>
         </select>
@@ -424,26 +515,20 @@ export function ActionsDropbox({
           Tester la connexion
         </button>
         {peutDeconnecter ? (
-          <button
-            type="submit"
-            name="intention"
-            value="deconnecter"
-            disabled={enCours}
-            className={styles.boutonSecondaire}
-          >
-            Déconnecter
-          </button>
+          <BoutonConfirme
+            intention="deconnecter"
+            libelle="Déconnecter"
+            confirmation="Le jeton enregistré sera supprimé ; le jeton du serveur, s’il existe, reprend la main."
+            enCours={enCours}
+          />
         ) : null}
         {peutRevenir ? (
-          <button
-            type="submit"
-            name="intention"
-            value="revenir"
-            disabled={enCours}
-            className={styles.boutonSecondaire}
-          >
-            Revenir à la configuration du serveur
-          </button>
+          <BoutonConfirme
+            intention="revenir"
+            libelle="Revenir à la configuration du serveur"
+            confirmation="Les réglages Dropbox enregistrés (jeton, sous-dossier, actif) seront supprimés."
+            enCours={enCours}
+          />
         ) : null}
       </div>
       <Retour etat={etat} />

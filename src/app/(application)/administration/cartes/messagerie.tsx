@@ -27,7 +27,9 @@ export function CarteMessagerie({ etat }: { etat: EtatMessagerie }) {
     nomExpediteur: r?.nomExpediteur ?? '',
     adresseReponse: r?.adresseReponse ?? '',
   };
-  const defini = etat.motDePasseDefini && !etat.aRedefinir;
+  // Le mot de passe de MAIL_SMTP_URL n'est jamais recopié en base : pour une configuration du serveur,
+  // le champ est affiché d'emblée (et obligatoire dès qu'un identifiant est saisi).
+  const defini = etat.source === 'base' && etat.motDePasseDefini && !etat.aRedefinir;
   return (
     <Carte
       id="messagerie"
@@ -48,14 +50,16 @@ export function CarteMessagerie({ etat }: { etat: EtatMessagerie }) {
         <p className={carte.aide}>
           Valeurs lues dans MAIL_SMTP_URL : vérifiez le chiffrement (une adresse smtp:// est lue
           comme STARTTLS). Le mot de passe du serveur n’est pas repris à l’enregistrement :
-          saisissez-le pour enregistrer ces réglages dans l’application.
+          saisissez-le (obligatoire avec un identifiant) pour enregistrer ces réglages dans
+          l’application.
         </p>
       ) : null}
       <FormulaireMessagerie
         valeurs={valeurs}
         motDePasse={{
           defini,
-          le: defini && etat.source === 'base' && etat.modifieLe ? jour(etat.modifieLe) : null,
+          reglagesModifiesLe:
+            etat.source === 'base' && etat.modifieLe ? jour(etat.modifieLe) : null,
         }}
       />
       {etat.source === 'base' ? <RevenirMessagerie /> : null}

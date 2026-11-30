@@ -4,7 +4,7 @@ import { entetes, type ReglagesMessagerie } from '@/lib/reglages/messagerie';
 import type { EtatDropbox } from '@/lib/reglages/dropbox';
 import { Carte } from '../carte';
 import { apercuEntetes } from './apercu';
-import { CarteDropbox, messageRetourDropbox } from './dropbox';
+import { CarteDropbox, dossierEffectif, messageRetourDropbox } from './dropbox';
 import { CarteMessagerie } from './messagerie';
 
 const reglagesDropbox = {
@@ -64,7 +64,12 @@ describe('carte Dropbox', () => {
 
   it('statut, compte, dernier test et bouton « Connecter Dropbox » en POST', () => {
     const html = renderToStaticMarkup(
-      <CarteDropbox etat={etatDropbox()} oauthDisponible retour={null} />,
+      <CarteDropbox
+        etat={etatDropbox()}
+        oauthDisponible
+        retour={null}
+        dossier="/cockpit-nf518/ideal/prod/preuves/"
+      />,
     );
     expect(html).toContain('Connecté');
     expect(html).toContain('qualite@exemple.fr');
@@ -76,6 +81,21 @@ describe('carte Dropbox', () => {
     expect(html).toContain('Tester la connexion');
     expect(html).toContain('Déconnecter');
     expect(html).toContain('Revenir à la configuration du serveur');
+    // Dossier effectif des dépôts, sous la racine de l'application.
+    expect(html).toContain('<code>/cockpit-nf518/ideal/prod/preuves/</code>');
+    expect(html).toContain('Applications/');
+  });
+
+  it('Déconnecter et Revenir demandent une confirmation (aucune soumission au premier clic)', () => {
+    const html = renderToStaticMarkup(
+      <CarteDropbox etat={etatDropbox()} oauthDisponible retour={null} />,
+    );
+    expect(html).toMatch(/<button type="button"[^>]*>Déconnecter<\/button>/);
+    expect(html).toMatch(
+      /<button type="button"[^>]*>Revenir à la configuration du serveur<\/button>/,
+    );
+    expect(html).not.toContain('value="deconnecter"');
+    expect(html).not.toContain('value="revenir"');
   });
 
   it('affiche les statuts en français', () => {
@@ -110,6 +130,19 @@ describe('carte Dropbox', () => {
     );
     expect(html).toContain('role="alert"');
     expect(html).toContain('refusée');
+  });
+});
+
+describe('dossierEffectif', () => {
+  const env = { NODE_ENV: 'test', CLIENT_ID: 'ideal', ENVIRONNEMENT: 'test' };
+  it('racine, client, environnement puis sous-dossier', () => {
+    expect(dossierEffectif(etatDropbox(), env)).toBe('/cockpit-nf518/ideal/test/preuves/');
+    expect(
+      dossierEffectif(etatDropbox({ reglages: { ...reglagesDropbox, sousDossier: '' } }), env),
+    ).toBe('/cockpit-nf518/ideal/test/');
+  });
+  it('identité de l’instance illisible : rien à afficher', () => {
+    expect(dossierEffectif(etatDropbox(), { ...env, ENVIRONNEMENT: 'recette' })).toBeNull();
   });
 });
 
@@ -168,9 +201,12 @@ describe('carte E-mails', () => {
         }}
       />,
     );
-    expect(html).toContain('Défini le 29/11/2026');
+    expect(html).toContain('Réglages modifiés le 29/11/2026');
+    expect(html).toContain('Mot de passe ou clé d’API : défini');
     expect(html).toContain('Remplacer');
-    expect(html).not.toMatch(/<input[^>]*type="password"[^>]*value=/);
+    expect(html).not.toMatch(/<input[^>]*type="password"/);
+    expect(html).toContain('Visible des administrateurs');
+    expect(html).toMatch(/<button type="button"[^>]*>Revenir à la configuration du serveur/);
     expect(html).toContain('value="smtp.exemple.fr"');
     expect(html).toContain('Enregistrer');
     expect(html).toContain('Envoyer un e-mail de test');
@@ -194,6 +230,28 @@ describe('carte E-mails', () => {
     expect(html).toContain('vérifiez le chiffrement');
     expect(html).not.toContain('Revenir à la configuration du serveur');
     expect(html).toMatch(/<option[^>]*value="STARTTLS"[^>]*selected=""/);
+    // Le mot de passe de MAIL_SMTP_URL n'est pas recopié : champ affiché d'emblée, obligatoire avec un identifiant.
+    expect(html).not.toContain('Remplacer');
+    const mdp = html.match(/<input[^>]*name="motDePasse"[^>]*>/)?.[0] ?? '';
+    expect(mdp).toContain('required=""');
+    expect(mdp).not.toMatch(/value="[^"]+"/);
+  });
+
+  it('source serveur sans identifiant : mot de passe facultatif', () => {
+    const html = renderToStaticMarkup(
+      <CarteMessagerie
+        etat={{
+          source: 'serveur',
+          reglages: { ...reglagesMessagerie, identifiant: '' },
+          motDePasseDefini: false,
+          aRedefinir: false,
+          modifieLe: null,
+        }}
+      />,
+    );
+    const mdp = html.match(/<input[^>]*name="motDePasse"[^>]*>/)?.[0] ?? '';
+    expect(mdp).not.toBe('');
+    expect(mdp).not.toContain('required');
   });
 
   it('aucune source : formulaire vide, mot de passe à saisir', () => {
