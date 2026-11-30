@@ -57,6 +57,13 @@ model Centre {
   departement  String
   type         CentreType
   actif        Boolean         @default(true)
+  // Code externe unique (majuscules) : rapprochement avec les exports Cosium et Wizzville sans dépendre du nom.
+  code         String?         @unique
+  adresse      String?
+  codePostal   String?
+  // Format international E.164.
+  telephone    String?
+  possessions  Possession[]
   societeId    String          @db.Uuid
   societe      Societe         @relation(fields: [societeId], references: [id])
   regionId     String          @db.Uuid
@@ -110,6 +117,7 @@ model Utilisateur {
   accesDocuments          AccesDocument[]
   invitations             Invitation[]
   invitationsSiege        InvitationSiege[]
+  franchise               Franchise?
   notifications           Notification[]
   auditsControles         Audit[]                      @relation("AuditControleur")
   actionsResponsable      Action[]                     @relation("ActionResponsable")
@@ -871,4 +879,41 @@ model ReinitialisationMotDePasse {
   createdAt     DateTime    @default(now())
 
   @@index([utilisateurId])
+}
+
+// Référentiel des franchisés. L'identité (nom, prénom, e-mail) vit sur le compte : une seule source.
+// Avant l'acceptation de l'invitation, emailInvite et les champs provisoires la portent ; vidés ensuite.
+model Franchise {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  utilisateurId    String?      @unique @db.Uuid
+  utilisateur      Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+  emailInvite      String?
+  nomProvisoire    String?
+  prenomProvisoire String?
+  // Format international E.164 ; optionnel en base (reprise des données), exigé par le formulaire.
+  telephone        String?
+  notes            String?
+  entreeLe         DateTime?    @db.Date
+  actif            Boolean      @default(true)
+  possessions      Possession[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([emailInvite])
+}
+
+// Qui possède quel centre, et depuis quand. Le propriétaire actuel est la ligne sans fin ; une seule par centre
+// (index unique partiel posé dans la migration SQL, que Prisma ne sait pas décrire).
+model Possession {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  franchiseId String    @db.Uuid
+  franchise   Franchise @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  centreId    String    @db.Uuid
+  centre      Centre    @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  debut       DateTime  @db.Date
+  fin         DateTime? @db.Date
+  createdAt   DateTime  @default(now())
+
+  @@index([franchiseId])
+  @@index([centreId])
 }
