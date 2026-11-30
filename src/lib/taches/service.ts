@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@/generated/prisma/client';
 import { envoyerRappels } from '../actions/service';
+import { invaliderCourrier } from '../courrier';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
 import { espaceStockage, getStockage } from '../stockage';
@@ -118,6 +119,8 @@ export async function executerTache(
   maintenant: Date = new Date(),
   defs: readonly DefinitionTache[] = TACHES,
 ): Promise<'TERMINEE' | 'REPRISE' | 'ECHEC'> {
+  // Les réglages de messagerie ont pu changer depuis un autre processus (l'application web).
+  invaliderCourrier();
   const def = defs.find((t) => t.nom === tache.nom);
   try {
     if (!def) throw new Error('Tâche inconnue.');

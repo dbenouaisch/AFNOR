@@ -1,0 +1,273 @@
+import { z } from 'zod';
+import type { PrismaClient } from '@/generated/prisma/client';
+import { invaliderCourrier, fabriqueSmtp, type ConfigSmtp } from '../courrier/resolution';
+import type { ServiceCourrier } from '../courrier/types';
+import { peut, type Acteur } from '../droits';
+import { journaliser } from '../journal';
+import { ecrireReglage, effacerReglage, lireReglage } from './depot';
+
+// Réglages de messagerie de l'installation (écran d'administration) : stockés en base, mot de passe chiffré.
+// Tant qu'aucune ligne n'existe, l'envoi retombe sur MAIL_SMTP_URL / MAIL_EXPEDITEUR (instance.env).
+
+export type Chiffrement = 'TLS' | 'STARTTLS' | 'AUCUN';
+
+export type ReglagesMessagerie = {
+  hote: string;
+  port: number;
+  chiffrement: Chiffrement;
+  identifiant: string;
+  adresseExpediteur: string;
+  nomExpediteur: string;
+  adresseReponse: string | null;
+};
+
+const sansRetourLigne = (s: string) => !/[\r\n]/.test(s);
+const MSG_LIGNE = 'Ne peut pas contenir de retour à la ligne.';
+
+const adresse = (libelle: string) =>
+  z
+    .string({ error: `${libelle} : valeur obligatoire.` })
+    .trim()
+    .min(1, `${libelle} : valeur obligatoire.`)
+    .max(254)
+    .refine(sansRetourLigne, `${libelle} : ${MSG_LIGNE}`)
+    .pipe(z.email(`${libelle} : adresse e-mail invalide.`));
+
+const Schema = z.object({
+  hote: z
+    .string({ error: 'Serveur : valeur obligatoire.' })
+    .trim()
+    .min(1, 'Serveur : valeur obligatoire.')
+    .max(253)
+    .regex(/^[A-Za-z0-9.\-_]+$/, 'Serveur : nom d’hôte invalide.'),
+  port: z
+    .number({ error: 'Port : nombre entier obligatoire.' })
+    .int('Port : nombre entier obligatoire.')
+    .min(1, 'Port : doit être compris entre 1 et 65535.')
+    .max(65535, 'Port : doit être compris entre 1 et 65535.'),
+  chiffrement: z.enum(['TLS', 'STARTTLS', 'AUCUN'], { error: 'Chiffrement : valeur invalide.' }),
+  identifiant: z.string().trim().max(254).refine(sansRetourLigne, `Identifiant : ${MSG_LIGNE}`),
+  adresseExpediteur: adresse('Adresse d’expédition'),
+  nomExpediteur: z
+    .string({ error: 'Nom d’expéditeur : valeur obligatoire.' })
+    .trim()
+    .min(1, 'Nom d’expéditeur : valeur obligatoire.')
+    .max(120)
+    .refine(sansRetourLigne, `Nom d’expéditeur : ${MSG_LIGNE}`),
+  adresseReponse: z
+    .union([z.literal(''), z.null(), z.undefined(), adresse('Adresse de réponse')])
+    .transform((v) => (v ? v : null)),
+});
+
+/** Valide les données saisies ; lève une erreur lisible en français (une ligne par problème). */
+export function validerMessagerie(donnees: unknown): ReglagesMessagerie {
+  const r = Schema.safeParse(donnees);
+  if (!r.success) {
+    const lignes = [...new Set(r.error.issues.map((i) => i.message))];
+    throw new Error(lignes.join('\n'));
+  }
+  return r.data;
+}
+
+/** En-têtes From et Reply-To prêts pour nodemailer. Le nom est mis entre guillemets (échappés). */
+export function entetes(r: ReglagesMessagerie): { from: string; replyTo: string | null } {
+  const nom = r.nomExpediteur.replace(/[\\"]/g, '\\$&');
+  return { from: `"${nom}" <${r.adresseExpediteur}>`, replyTo: r.adresseReponse || null };
+}
+
+/** Lit MAIL_SMTP_URL et MAIL_EXPEDITEUR pour l'affichage initial. Le mot de passe de l'URL n'est jamais renvoyé. */
+export function depuisUrlSmtp(url: string, expediteur: string): ReglagesMessagerie {
+  const u = new URL(url);
+  const tls = u.protocol === 'smtps:';
+  const port = u.port ? Number(u.port) : tls ? 465 : 587;
+  const m = /^\s*"?(.*?)"?\s*<([^>]+)>\s*$/.exec(expediteur);
+  return {
+    hote: u.hostname,
+    port,
+    chiffrement: tls ? 'TLS' : 'STARTTLS',
+    identifiant: decodeURIComponent(u.username),
+    adresseExpediteur: (m ? m[2]! : expediteur).trim(),
+    nomExpediteur: (m ? m[1]! : '').trim(),
+    adresseReponse: null,
+  };
+}
+
+/** Options nodemailer correspondant aux réglages (authentification seulement si un identifiant est saisi). */
+export function configSmtp(r: ReglagesMessagerie, motDePasse: string | null): ConfigSmtp {
+  const h = entetes(r);
+  return {
+    transport: {
+      host: r.hote,
+      port: r.port,
+      secure: r.chiffrement === 'TLS',
+      requireTLS: r.chiffrement === 'STARTTLS',
+      ignoreTLS: r.chiffrement === 'AUCUN',
+      ...(r.identifiant ? { auth: { user: r.identifiant, pass: motDePasse ?? '' } } : {}),
+    },
+    from: h.from,
+    replyTo: h.replyTo,
+  };
+}
+
+export type EtatMessagerie = {
+  source: 'base' | 'serveur' | 'aucune';
+  reglages: ReglagesMessagerie | null;
+  motDePasseDefini: boolean;
+  aRedefinir: boolean;
+  modifieLe: Date | null;
+};
+
+export async function lireEtatMessagerie(db: PrismaClient): Promise<EtatMessagerie> {
+  const l = await lireReglage<unknown>(db, 'messagerie');
+  if (l.etat !== 'absent') {
+    let reglages: ReglagesMessagerie | null = null;
+    try {
+      reglages = validerMessagerie(l.valeur);
+    } catch {
+      // Ligne illisible : l'administrateur doit tout ressaisir.
+    }
+    return {
+      source: 'base',
+      reglages,
+      motDePasseDefini: l.etat === 'present' && !!l.secret,
+      aRedefinir: l.etat === 'a_redefinir' || reglages === null,
+      modifieLe: l.modifieLe,
+    };
+  }
+  const url = process.env.MAIL_SMTP_URL;
+  const exp = process.env.MAIL_EXPEDITEUR;
+  if (url && exp) {
+    try {
+      return {
+        source: 'serveur',
+        reglages: depuisUrlSmtp(url, exp),
+        motDePasseDefini: !!new URL(url).password,
+        aRedefinir: false,
+        modifieLe: null,
+      };
+    } catch {
+      // URL illisible : traitée comme absente pour l'affichage.
+    }
+  }
+  return {
+    source: 'aucune',
+    reglages: null,
+    motDePasseDefini: false,
+    aRedefinir: false,
+    modifieLe: null,
+  };
+}
+
+function exigerDroit(acteur: Acteur): void {
+  if (!peut(acteur, 'ADMINISTRATION_ECRIRE')) {
+    throw new Error('Vous n’avez pas le droit de modifier les réglages de messagerie.');
+  }
+}
+
+const CHAMPS: (keyof ReglagesMessagerie)[] = [
+  'hote',
+  'port',
+  'chiffrement',
+  'identifiant',
+  'adresseExpediteur',
+  'nomExpediteur',
+  'adresseReponse',
+];
+
+const memeConnexion = (a: ReglagesMessagerie, b: ReglagesMessagerie) =>
+  a.hote === b.hote && a.port === b.port && a.identifiant === b.identifiant;
+
+function ancienReglage(valeur: unknown): ReglagesMessagerie | null {
+  try {
+    return validerMessagerie(valeur);
+  } catch {
+    return null;
+  }
+}
+
+export async function enregistrerMessagerie(
+  db: PrismaClient,
+  acteur: Acteur,
+  donnees: unknown,
+  motDePasse: string | undefined,
+): Promise<void> {
+  exigerDroit(acteur);
+  const r = validerMessagerie(donnees);
+  const l = await lireReglage<unknown>(db, 'messagerie');
+  const ancien = l.etat === 'absent' ? null : ancienReglage(l.valeur);
+  const champs: string[] = CHAMPS.filter((c) => !ancien || ancien[c] !== r[c]);
+  const nouveau = motDePasse !== undefined && motDePasse !== '';
+  if (nouveau) champs.push('motDePasse');
+  // Un mot de passe enregistré ne suit jamais un autre serveur ou un autre identifiant : il est effacé.
+  const secret = nouveau ? motDePasse : ancien && !memeConnexion(ancien, r) ? null : undefined;
+  if (secret === null && l.etat !== 'absent') champs.push('motDePasse');
+  await ecrireReglage(db, 'messagerie', r, secret, acteur.id);
+  await journaliser(db, {
+    utilisateurId: acteur.id,
+    action: 'MESSAGERIE_MODIFIEE',
+    entite: 'Reglage',
+    entiteId: 'messagerie',
+    apres: { champs: [...new Set(champs)] },
+  });
+  invaliderCourrier();
+}
+
+export async function revenirMessagerieServeur(db: PrismaClient, acteur: Acteur): Promise<void> {
+  exigerDroit(acteur);
+  await effacerReglage(db, 'messagerie');
+  await journaliser(db, {
+    utilisateurId: acteur.id,
+    action: 'MESSAGERIE_REVENUE_SERVEUR',
+    entite: 'Reglage',
+    entiteId: 'messagerie',
+  });
+  invaliderCourrier();
+}
+
+/** Envoie un message d'essai à l'adresse de l'acteur avec les réglages saisis (sans les enregistrer). */
+export async function envoyerTest(
+  db: PrismaClient,
+  acteur: Acteur,
+  donnees: unknown,
+  motDePasse: string | undefined,
+  creer: (c: ConfigSmtp) => ServiceCourrier = fabriqueSmtp,
+): Promise<{ ok: true } | { ok: false; erreur: string }> {
+  exigerDroit(acteur);
+  let r: ReglagesMessagerie;
+  try {
+    r = validerMessagerie(donnees);
+  } catch (e) {
+    return { ok: false, erreur: e instanceof Error ? e.message : 'Réglages invalides.' };
+  }
+  let pass: string | null = motDePasse ? motDePasse : null;
+  if (pass === null) {
+    // Le mot de passe enregistré n'est réutilisé que pour le même serveur, port et identifiant.
+    const l = await lireReglage<unknown>(db, 'messagerie');
+    if (l.etat === 'present' && l.secret) {
+      const ancien = ancienReglage(l.valeur);
+      if (ancien && memeConnexion(ancien, r)) pass = l.secret;
+    }
+  }
+  if (r.identifiant && pass === null) {
+    return {
+      ok: false,
+      erreur:
+        'Saisissez le mot de passe : celui qui est enregistré ne vaut que pour le même serveur, port et identifiant.',
+    };
+  }
+  const u = await db.utilisateur.findUnique({ where: { id: acteur.id }, select: { email: true } });
+  if (!u) return { ok: false, erreur: 'Votre adresse e-mail est introuvable.' };
+  try {
+    await creer(configSmtp(r, pass)).envoyer({
+      a: u.email,
+      objet: 'Test de la messagerie du Cockpit',
+      texte: 'Ce message confirme que la messagerie du Cockpit est correctement réglée.',
+      html: '<p>Ce message confirme que la messagerie du Cockpit est correctement réglée.</p>',
+    });
+    return { ok: true };
+  } catch (e) {
+    let msg = e instanceof Error ? e.message : 'Échec de l’envoi.';
+    if (pass) msg = msg.split(pass).join('***');
+    return { ok: false, erreur: `Échec de l’envoi : ${msg}` };
+  }
+}
