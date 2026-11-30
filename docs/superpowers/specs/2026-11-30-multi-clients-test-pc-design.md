@@ -21,6 +21,7 @@ Plus tard : même chose sur un VPS OVH pour la production
 ## 2. Objectifs, non-objectifs, anti-objectifs
 
 **Objectifs**
+
 - Une installation = un client + un environnement (ex. `ideal-test`, `clientb-test`). Chacune a son projet Docker, son volume PostgreSQL, son dossier Dropbox, ses secrets, son adresse web.
 - Plusieurs installations tournent en même temps sur le même PC sans conflit.
 - Accès depuis Internet par Cloudflare Tunnel, sans port ouvert sur la box.
@@ -29,6 +30,7 @@ Plus tard : même chose sur un VPS OVH pour la production
 - Le même dispositif doit pouvoir être reproduit tel quel sur un VPS OVH.
 
 **Non-objectifs**
+
 - Pas d'application « multi-locataires » (une seule base partagée entre clients).
 - Pas de déploiement automatique à chaque envoi sur GitHub pour l'instant : la mise à jour du PC est lancée à la main (une commande).
 - Pas d'environnement de développement hébergé en continu sur claude.ai : le dev se fait dans des sessions Claude Code cloud (environnement temporaire avec PostgreSQL pour les tests).
@@ -37,6 +39,7 @@ Plus tard : même chose sur un VPS OVH pour la production
 - **Pas d'adaptation au métier du 2ᵉ client** : il exerce un autre métier que l'audioprothèse. Le modèle franchises/succursales, le référentiel NF 518, les imports Cosium/Wizzville restent tels quels. Rendre l'application générique pour un autre métier est un **projet séparé**, à cadrer quand son métier sera connu. Ce projet-ci prépare seulement le terrain : installations séparées et identité du client réglable.
 
 **Anti-objectifs (échec même si « ça marche »)**
+
 - Des données ou documents d'un client visibles ou modifiables depuis l'installation d'un autre.
 - Une remise à neuf qui efface autre chose que l'installation visée.
 - Le PC exposé directement sur Internet (port ouvert sur la box).
@@ -56,19 +59,19 @@ Plus tard : même chose sur un VPS OVH pour la production
 
 Accès depuis Internet (choix du propriétaire : **A**) :
 
-| | Approche | Pour | Contre |
-|---|---|---|---|
+|                 | Approche                                                                                                   | Pour                                                                                                                                    | Contre                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | **A (retenue)** | Cloudflare Tunnel : un conteneur `cloudflared` ouvre une connexion sortante ; une adresse par installation | Aucun port ouvert, IP cachée, HTTPS automatique, résiste aux changements d'IP, filtre d'accès par e-mail possible, transposable sur VPS | Domaine géré chez Cloudflare ; Cloudflare voit le trafic (à mentionner à Idéal) |
-| B | Ports 80/443 de la box vers le PC + Caddy partagé + DNS dynamique | Aucun tiers | PC exposé, dépend de la box et du fournisseur d'accès |
-| C | VPN (Tailscale) | Le plus fermé | Chaque testeur d'Idéal doit installer une application |
+| B               | Ports 80/443 de la box vers le PC + Caddy partagé + DNS dynamique                                          | Aucun tiers                                                                                                                             | PC exposé, dépend de la box et du fournisseur d'accès                           |
+| C               | VPN (Tailscale)                                                                                            | Le plus fermé                                                                                                                           | Chaque testeur d'Idéal doit installer une application                           |
 
 Séparation des clients :
 
-| | Approche | Décision |
-|---|---|---|
-| **Retenue** | Une installation Docker complète par client (projet Compose, base, volumes, secrets distincts), même image | Isolation forte, remise à neuf = supprimer les volumes d'un projet |
-| Écartée | Une base partagée avec une colonne « client » (multi-locataires) | Risque de fuite entre clients, refonte des 33 tables et des droits ; utile seulement à des dizaines de clients |
-| Écartée | Une base PostgreSQL par client dans un seul serveur PostgreSQL partagé | Gain de mémoire faible, remise à neuf et sauvegarde plus délicates |
+|             | Approche                                                                                                   | Décision                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Retenue** | Une installation Docker complète par client (projet Compose, base, volumes, secrets distincts), même image | Isolation forte, remise à neuf = supprimer les volumes d'un projet                                             |
+| Écartée     | Une base partagée avec une colonne « client » (multi-locataires)                                           | Risque de fuite entre clients, refonte des 33 tables et des droits ; utile seulement à des dizaines de clients |
+| Écartée     | Une base PostgreSQL par client dans un seul serveur PostgreSQL partagé                                     | Gain de mémoire faible, remise à neuf et sauvegarde plus délicates                                             |
 
 ## 5. Ce qui est décidé
 
@@ -87,6 +90,7 @@ Séparation des clients :
   clientb-test/
     instance.env
 ```
+
 Le code vient d'un clone du dépôt sur le PC (hors Google Drive), positionné sur la branche `test`. Toutes les installations utilisent ce même clone et la même image.
 
 ### 5.2 Modifications du dépôt
@@ -97,18 +101,18 @@ Le code vient d'un clone du dépôt sur le PC (hors Google Drive), positionné s
    - `CLIENT_NOM` (ex. « Idéal Audition »), utilisé partout où le nom est aujourd'hui écrit en dur (titres, en-tête, courriels). Le logo du client suit le même principe si un logo est affiché.
 3. **Stockage par client** : la racine Dropbox devient `/cockpit-nf518/<CLIENT_ID>/<ENVIRONNEMENT>/…`. Le contrôle de santé et la réconciliation de nuit ne regardent que cette racine. Un seul compte applicatif Dropbox peut servir à toutes les installations (dossiers séparés) ; un compte par client reste possible puisque les clés sont par installation.
 4. **Premier administrateur** : la commande existe déjà (`scripts/creer-admin.ts`, `pnpm admin:creer <email> <prénom> <nom>`, mot de passe temporaire affiché). Il suffit de la brancher dans `instance.sh`.
-5. **Tunnel** : un service `cloudflared` par installation, dans le compose (activé par un profil), avec le jeton du tunnel dans `instance.env`. *Choix laissé au constructeur* : un tunnel par installation (plus simple à isoler, retenu par défaut) ou un tunnel partagé avec une règle par adresse.
+5. **Tunnel** : un service `cloudflared` par installation, dans le compose (activé par un profil), avec le jeton du tunnel dans `instance.env`. _Choix laissé au constructeur_ : un tunnel par installation (plus simple à isoler, retenu par défaut) ou un tunnel partagé avec une règle par adresse.
 
 ### 5.3 Script d'exploitation `scripts/instance.sh`
 
-| Commande | Effet |
-|---|---|
-| `instance.sh creer <instance>` | Crée le dossier, génère les secrets aléatoires dans `instance.env`, demande les valeurs à saisir (nom client, Dropbox, SMTP, jeton du tunnel) |
-| `instance.sh deployer <instance>` | Récupère la branche `test` (git pull), construit, migre, démarre |
-| `instance.sh admin <instance> <email>` | Crée le premier administrateur |
-| `instance.sh sauvegarder <instance>` | Sauvegarde chiffrée immédiate de la base de cette installation |
+| Commande                               | Effet                                                                                                                                                                                         |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `instance.sh creer <instance>`         | Crée le dossier, génère les secrets aléatoires dans `instance.env`, demande les valeurs à saisir (nom client, Dropbox, SMTP, jeton du tunnel)                                                 |
+| `instance.sh deployer <instance>`      | Récupère la branche `test` (git pull), construit, migre, démarre                                                                                                                              |
+| `instance.sh admin <instance> <email>` | Crée le premier administrateur                                                                                                                                                                |
+| `instance.sh sauvegarder <instance>`   | Sauvegarde chiffrée immédiate de la base de cette installation                                                                                                                                |
 | `instance.sh reinitialiser <instance>` | Demande de retaper le nom de l'installation pour confirmer, fait une sauvegarde, supprime les volumes de cette seule installation, vide son dossier Dropbox (ou le renomme), redémarre à neuf |
-| `instance.sh etat` | Liste les installations, leur état et leur adresse |
+| `instance.sh etat`                     | Liste les installations, leur état et leur adresse                                                                                                                                            |
 
 Le script agit toujours sur `-p cockpit-<instance>` ; il ne peut pas toucher un autre projet.
 
@@ -139,7 +143,7 @@ Le script agit toujours sur `-p cockpit-<instance>` ; il ne peut pas toucher un 
 - Point à faire valider par Idéal et son DPO avant d'y mettre des données : l'hébergement de test sur ce PC (décision « pas d'HDS » encore non confirmée par écrit). Bloquant pour les vraies données, pas pour la construction.
 - Remise à neuf : sauvegarde préalable chiffrée, puis le dossier Dropbox de l'installation est **supprimé** (pas renommé), pour ne pas laisser traîner de vraies données. Les copies de sauvegarde suivent leur durée normale de 30 jours.
 - L'installation démarre **vide** : premier administrateur créé par `instance.sh admin`, puis centres et franchises chargés par le script existant `scripts/initialiser-franchises.ts` ou saisis dans l'application. Le jeu de démonstration reste refusé.
-- Production future sur OVH : même mécanisme (une installation par client, `instance.sh`, tunnel Cloudflare) avec `ENVIRONNEMENT=prod` et une branche `prod`. Le mode Caddy avec ports 80/443 reste disponible en option. *(choix de Claude)*
+- Production future sur OVH : même mécanisme (une installation par client, `instance.sh`, tunnel Cloudflare) avec `ENVIRONNEMENT=prod` et une branche `prod`. Le mode Caddy avec ports 80/443 reste disponible en option. _(choix de Claude)_
 
 ## 6. Laissé au constructeur
 

@@ -37,11 +37,13 @@
 ### Task 1 : Identité de l'installation
 
 **Files :**
+
 - Create : `src/lib/instance.ts`, `src/lib/instance.test.ts`
 - Modify : `.env.example`, `docker/prod.env.example`
 - Copy : la conception et ce plan dans `docs/superpowers/specs/` et `docs/superpowers/plans/`
 
 **Interfaces :**
+
 - Produces :
   - `type Identite = { clientId: string; clientNom: string; environnement: 'dev' | 'test' | 'prod' }`
   - `parseIdentite(source: Record<string, string | undefined>): Identite`
@@ -63,10 +65,12 @@
 ### Task 2 : Stockage rangé par client
 
 **Files :**
+
 - Modify : `src/lib/stockage/index.ts`, `src/lib/stockage/cles.ts`, `src/lib/stockage/sante.ts:58`, `src/lib/taches/service.ts:31,38`, `src/lib/documents/contexte.ts:12`, `scripts/verifier-stockage.ts`
 - Test : `src/lib/stockage/sante.test.ts`, `src/lib/stockage/stockage.test.ts`, `src/lib/imports/service.integration.test.ts:188`
 
 **Interfaces :**
+
 - Consumes : `parseIdentite` (tâche 1).
 - Produces :
   - `espaceStockage(source?: Record<string, string | undefined>): string` → `` `${clientId}/${environnement}` `` ; **remplace** `environnementStockage` (renommer tous les appelants).
@@ -85,10 +89,12 @@
 ### Task 3 : Nom du client réglable partout
 
 **Files :**
+
 - Modify : `src/app/layout.tsx` (titre par défaut et `title.template`), les 34 fichiers de `src/app` qui contiennent « Idéal Audition » (`grep -rln "Idéal Audition" src`), `src/lib/auth/mfa.ts:9`, `src/lib/franchises/service.ts:23`, `src/lib/equipe/gerants.ts:121,194`, `src/lib/equipe/courrier-invitation.ts:36-78`
 - Create : `src/lib/marque.test.ts`
 
 **Interfaces :**
+
 - Consumes : `getIdentite()` (tâche 1).
 - Produces : dans `src/lib/instance.ts`, `titreApplication(): string` → `` `${clientNom} · Qualité` `` et `emetteurMfa(): string` → `` `${clientNom} Qualité` ``.
 
@@ -106,22 +112,25 @@ Règles : le layout racine exporte `generateMetadata()` avec `title: { default: 
 ### Task 4 : Compose paramétré et tunnel Cloudflare
 
 **Files :**
+
 - Modify : `docker/docker-compose.prod.yml`, `docker/Caddyfile`
 - Create : `docker/docker-compose.instance.yml`
 
 **Interfaces :**
+
 - Produces : lancement d'une instance =
   `docker compose -p cockpit-<instance> -f docker/docker-compose.prod.yml -f docker/docker-compose.instance.yml --env-file <dossier>/instance.env up -d --build`
   Variables nouvelles attendues dans `instance.env` : `CLIENT_ID`, `CLIENT_NOM`, `ENVIRONNEMENT`, `TUNNEL_TOKEN`.
 
 Décisions :
+
 - `docker-compose.prod.yml` : supprimer `name: cockpit-nf518` ; passer `CLIENT_ID`, `CLIENT_NOM`, `ENVIRONNEMENT` (obligatoires, syntaxe `:?`) à `app` et `worker`. Le mono-client se lance alors avec `-p cockpit-nf518` (documenté tâche 6).
 - `Caddyfile` : adresse de site `{$CADDY_SITE:{$DOMAIN:localhost}}`.
 - `docker-compose.instance.yml` : pour `caddy`, `ports: !reset []` et `environment: CADDY_SITE: ":80"` ; nouveau service `cloudflared` (image `cloudflare/cloudflared:latest`, `command: tunnel --no-autoupdate run`, `environment: TUNNEL_TOKEN: ${TUNNEL_TOKEN:?…}`, `restart: unless-stopped`, `depends_on: caddy`). Dans Cloudflare, le nom d'hôte public de l'instance pointe vers `http://caddy:80`.
 
 - [ ] **Step 1 : Vérifier la configuration fusionnée** avec un `instance.env` d'essai (valeurs factices) :
-  `docker compose -p cockpit-essai-test -f docker/docker-compose.prod.yml -f docker/docker-compose.instance.yml --env-file /tmp/essai.env config`
-  Attendu : aucun `published:` dans la sortie, service `cloudflared` présent, `CLIENT_ID` transmis à `app` et `worker`.
+      `docker compose -p cockpit-essai-test -f docker/docker-compose.prod.yml -f docker/docker-compose.instance.yml --env-file /tmp/essai.env config`
+      Attendu : aucun `published:` dans la sortie, service `cloudflared` présent, `CLIENT_ID` transmis à `app` et `worker`.
 - [ ] **Step 2 : Vérifier le mono-client** : même commande sans le fichier `instance` et avec `-p cockpit-nf518` → Caddy publie `80` et `443`.
 - [ ] **Step 3 : Vérifier l'isolement** : `config --volumes` de deux projets (`cockpit-a-test`, `cockpit-b-test`) → noms de volumes préfixés différemment.
 - [ ] **Step 4 : Commit** `feat(docker): instances multiples derrière Cloudflare Tunnel`
@@ -129,10 +138,12 @@ Décisions :
 ### Task 5 : Script d'exploitation `scripts/instance.sh`
 
 **Files :**
+
 - Create : `scripts/instance.sh` (exécutable, `set -euo pipefail`), `scripts/vider-stockage.ts`, `scripts/instance.test.ts`
 - Modify : `package.json` (script `stockage:vider`)
 
 **Interfaces :**
+
 - Consumes : la commande Compose de la tâche 4 ; `espaceStockage()`, `racineEspace()` (tâche 2) ; `pnpm admin:creer <email> <prénom> <nom>` (existant).
 - Produces :
   - `instance.sh creer|deployer|admin|sauvegarder|reinitialiser|etat [<instance>] [args]`
@@ -140,6 +151,7 @@ Décisions :
   - `scripts/vider-stockage.ts` : supprime tous les objets sous `racineEspace(espaceStockage())` via `StorageService.list` + `delete` ; refuse si l'espace est vide ou ne contient pas exactement un `/`.
 
 Comportement :
+
 - `creer <instance>` : sur macOS, refuse si `fdesetup status` ne contient pas `FileVault is On` (contournable par `--sans-filevault` pour un essai sans vraies données, avec avertissement) ; valide le nom (`^[a-z][a-z0-9-]{1,29}-(dev|test|prod)$`), refuse si le dossier existe, crée le dossier, écrit `instance.env` (droits 600) avec secrets générés par `openssl rand` (`POSTGRES_PASSWORD` en hex, `SESSION_SECRET`, `PSEUDONYMISATION_CLE`, `SAUVEGARDE_CLE`), `CLIENT_ID` et `ENVIRONNEMENT` tirés du nom, puis demande `CLIENT_NOM`, `APP_URL`, `DROPBOX_*`, `MAIL_*`, `TUNNEL_TOKEN`. Affiche un rappel : copier `PSEUDONYMISATION_CLE` et `SAUVEGARDE_CLE` dans le gestionnaire de mots de passe.
 - `deployer <instance>` : `git -C $COCKPIT_DEPOT fetch` + `checkout $COCKPIT_BRANCHE` + `pull --ff-only`, puis la commande Compose `up -d --build`.
 - `admin <instance> <email> <prénom> <nom>` : `docker compose … run --rm app pnpm admin:creer …` (ou la cible qui contient les scripts ; à confirmer dans le `Dockerfile`).
@@ -162,6 +174,7 @@ Comportement :
 ### Task 6 : Documentation, ADR et essai réel sur le PC
 
 **Files :**
+
 - Create : `docs/adr/0012-une-installation-par-client.md`
 - Modify : `docs/exploitation.md` (section « Installations par client sur une machine Docker »), `README` ou `AGENTS.md` si une commande de lancement y figure
 
