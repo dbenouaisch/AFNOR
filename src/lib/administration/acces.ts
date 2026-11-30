@@ -36,6 +36,17 @@ export function entreesAdministration(acteur: Acteur): EntreeAdministration[] {
       portee: 'Réseau',
     });
   }
+  if (peut(acteur, 'FRANCHISE_LIRE')) {
+    e.push({
+      id: 'franchises',
+      titre: 'Franchisés',
+      description: peut(acteur, 'FRANCHISE_GERER')
+        ? 'Les franchisés, leurs centres et leurs coordonnées : créer, rattacher, transférer.'
+        : 'Les franchisés, leurs centres et leurs coordonnées.',
+      href: '/franchises',
+      portee: 'Réseau',
+    });
+  }
   if (peut(acteur, 'ADMINISTRATION_ECRIRE')) {
     e.push(
       {

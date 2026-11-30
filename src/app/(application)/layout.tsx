@@ -37,6 +37,7 @@ function groupesMenu(acteur: Acteur, accueil: string): GroupeMenu[] {
       id: 'reseau',
       libelle: 'Réseau',
       items: [
+        ...si(peut(acteur, 'FRANCHISE_LIRE'), { href: '/franchises', libelle: 'Franchisés' }),
         ...si(peut(acteur, 'IMPORTS_LIRE'), { href: '/imports', libelle: 'Imports' }),
         ...si(peut(acteur, 'GERANT_INVITER'), { href: '/gerants', libelle: 'Gérants' }),
         ...si(peut(acteur, 'ADMINISTRATION_ECRIRE'), {

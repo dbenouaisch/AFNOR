@@ -1,0 +1,133 @@
+.recherche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 24px 0 14px;
+}
+.recherche input {
+  min-width: min(100%, 320px);
+}
+.centres {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-track, #e6e8f0);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+}
+.centres legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.case small,
+.puceCentre small {
+  color: var(--color-muted);
+}
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.puceCentre {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(48 57 92 / 0.07);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.nomLien {
+  font-weight: 700;
+  color: var(--color-navy, #30395c);
+  text-decoration: none;
+}
+.nomLien:hover {
+  text-decoration: underline;
+}
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.contact a {
+  color: inherit;
+}
+.manquant {
+  color: #b54708;
+  font-size: 13px;
+}
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.selectCompact {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.deuxColonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+.deuxColonnes > * {
+  min-width: 0;
+}
+.centreBloc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--color-track, #e6e8f0);
+}
+.centreBloc:last-child {
+  border-bottom: 0;
+}
+.centreTete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.centreTete strong {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--color-navy, #30395c);
+}
+.retour {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+.retour:hover {
+  color: var(--color-navy, #30395c);
+}
+.lecture {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+.lecture dt {
+  color: var(--color-muted);
+}
+.lecture dd {
+  margin: 0;
+}

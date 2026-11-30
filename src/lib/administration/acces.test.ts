@@ -34,6 +34,11 @@ describe('entrées de la page Administration, selon les droits', () => {
     expect(i).not.toContain('comptes-siege');
     expect(i).not.toContain('referentiel');
   });
+  it('l’admin et le siège qualité ont le référentiel des franchisés, pas le gérant', () => {
+    expect(ids(global('ADMIN'))).toContain('franchises');
+    expect(ids(global('SIEGE_QUALITE'))).toContain('franchises');
+    expect(ids(centre('GERANT'))).not.toContain('franchises');
+  });
   it('le gérant gère son équipe, rien d’autre', () => {
     expect(ids(centre('GERANT'))).toEqual(['equipe', 'securite']);
   });
