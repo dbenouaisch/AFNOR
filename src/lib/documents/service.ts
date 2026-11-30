@@ -41,7 +41,7 @@ export interface DepsDocuments {
   stockage: StorageService;
   antivirus: Antivirus;
   /** `dev`, `test` ou `prod` : segment de la clé de stockage (SPEC 6.3). */
-  environnement: string;
+  espace: string;
 }
 
 const DepotSchema = z.object({
@@ -176,7 +176,7 @@ export async function deposerDocument(deps: DepsDocuments, acteur: Acteur, entre
   }
 
   const documentId = existant?.id ?? randomUUID();
-  const cle = cleDocument(deps.environnement, centre.id, documentId, numero);
+  const cle = cleDocument(deps.espace, centre.id, documentId, numero);
   const sha256 = createHash('sha256').update(entree.contenu).digest('hex');
   await stockage.put(cle, entree.contenu, {
     size: entree.contenu.length,

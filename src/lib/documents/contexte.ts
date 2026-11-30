@@ -1,5 +1,5 @@
 import { getDb } from '../db';
-import { environnementStockage, getStockage } from '../stockage';
+import { espaceStockage, getStockage } from '../stockage';
 import { creerAntivirus } from './clamav';
 import type { DepsDocuments } from './service';
 
@@ -9,6 +9,6 @@ export function depsDocuments(): DepsDocuments {
     db: getDb(),
     stockage: getStockage(),
     antivirus: creerAntivirus(),
-    environnement: environnementStockage(),
+    espace: espaceStockage(),
   };
 }

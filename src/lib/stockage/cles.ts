@@ -4,25 +4,31 @@
  */
 export const RACINE_STOCKAGE = '/cockpit-nf518';
 
-const racine = (env: string) => `${RACINE_STOCKAGE}/${env}`;
+/** Racine d'un espace `<client>/<environnement>` : `/cockpit-nf518/<client>/<environnement>/`. */
+export const racineEspace = (espace: string) => `${RACINE_STOCKAGE}/${espace}/`;
 
-export const prefixeDocuments = (env: string) => `${racine(env)}/documents/`;
-export const prefixeImports = (env: string) => `${racine(env)}/imports/`;
+export const prefixeDocuments = (espace: string) => `${racineEspace(espace)}documents/`;
+export const prefixeImports = (espace: string) => `${racineEspace(espace)}imports/`;
 /** Tout ce que l'application écrit pour son propre usage (sonde de santé), jamais une donnée métier. */
-export const prefixeSonde = (env: string) => `${racine(env)}/sonde/`;
+export const prefixeSonde = (espace: string) => `${racineEspace(espace)}sonde/`;
 
 export function cleDocument(
-  env: string,
+  espace: string,
   centreId: string,
   documentId: string,
   version: number,
 ): string {
-  return `${prefixeDocuments(env)}${centreId}/${documentId}/v${version}`;
+  return `${prefixeDocuments(espace)}${centreId}/${documentId}/v${version}`;
 }
 
-export function cleImport(env: string, source: string, periode: string, importId: string): string {
+export function cleImport(
+  espace: string,
+  source: string,
+  periode: string,
+  importId: string,
+): string {
   const [annee, mois] = [periode.slice(0, 4), periode.slice(5, 7)];
-  return `${prefixeImports(env)}${source.toLowerCase()}/${annee}/${mois}/${importId}`;
+  return `${prefixeImports(espace)}${source.toLowerCase()}/${annee}/${mois}/${importId}`;
 }
 
-export const cleSonde = (env: string, jour: string) => `${prefixeSonde(env)}${jour}`;
+export const cleSonde = (espace: string, jour: string) => `${prefixeSonde(espace)}${jour}`;

@@ -30,7 +30,7 @@ describe('actions et séances de contrôle en base', () => {
     db,
     stockage: new InMemoryStorageService(),
     antivirus: new AntivirusSimule(),
-    environnement: 'test',
+    espace: 'ideal/test',
   };
 
   async function user(cle: string, role?: 'SIEGE_QUALITE') {

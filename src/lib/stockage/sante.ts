@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto';
 import type { PrismaClient } from '@/generated/prisma/client';
-import { cleSonde, prefixeDocuments, prefixeImports } from './cles';
+import { cleSonde, prefixeDocuments, prefixeImports, racineEspace } from './cles';
 import type { StorageService } from './types';
 
 /** Un petit fichier est écrit, relu, comparé puis supprimé : prouve que le jeton et le dossier fonctionnent. */
 export async function sonderStockage(
   stockage: StorageService,
-  env: string,
+  espace: string,
   jour: string,
 ): Promise<{ ok: true; ms: number }> {
   const debut = Date.now();
-  const cle = cleSonde(env, jour);
+  const cle = cleSonde(espace, jour);
   const contenu = Buffer.from(`sonde ${jour}\n`, 'utf-8');
   const sha256 = createHash('sha256').update(contenu).digest('hex');
   await stockage.put(cle, contenu, { size: contenu.length, contentType: 'text/plain', sha256 });
@@ -46,7 +46,7 @@ const norm = (k: string) => k.toLowerCase();
 export async function reconcilierStockage(
   db: PrismaClient,
   stockage: StorageService,
-  env: string,
+  espace: string,
   maintenant: Date = new Date(),
 ): Promise<BilanReconciliation> {
   const [versions, imports] = await Promise.all([
@@ -55,11 +55,11 @@ export async function reconcilierStockage(
   ]);
   const attendues = new Set(
     [...versions.map((v) => v.cleStockage), ...imports.map((i) => i.cleStockage!)]
-      .filter((k) => k.startsWith(`/cockpit-nf518/${env}/`))
+      .filter((k) => k.startsWith(racineEspace(espace)))
       .map(norm),
   );
   const presentes = new Map<string, Date>();
-  for (const prefixe of [prefixeDocuments(env), prefixeImports(env)]) {
+  for (const prefixe of [prefixeDocuments(espace), prefixeImports(espace)]) {
     for await (const o of stockage.list(prefixe)) presentes.set(norm(o.key), o.modifiedAt);
   }
   const manquants = [...attendues].filter((k) => !presentes.has(k));
