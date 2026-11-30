@@ -51,36 +51,38 @@ model Region {
 }
 
 model Centre {
-  id           String          @id @default(uuid(7)) @db.Uuid
-  nom          String
-  ville        String
-  departement  String
-  type         CentreType
-  actif        Boolean         @default(true)
+  id             String                    @id @default(uuid(7)) @db.Uuid
+  nom            String
+  ville          String
+  departement    String
+  type           CentreType
+  actif          Boolean                   @default(true)
   // Code externe unique (majuscules) : rapprochement avec les exports Cosium et Wizzville sans dépendre du nom.
-  code         String?         @unique
-  adresse      String?
-  codePostal   String?
+  code           String?                   @unique
+  adresse        String?
+  codePostal     String?
   // Format international E.164.
-  telephone    String?
-  possessions  Possession[]
-  societeId    String          @db.Uuid
-  societe      Societe         @relation(fields: [societeId], references: [id])
-  regionId     String          @db.Uuid
-  region       Region          @relation(fields: [regionId], references: [id])
-  affectations Affectation[]
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  documents    Document[]
-  mesures      Mesure[]
-  evaluations  Evaluation[]
-  scores       Score[]
-  imports      Import[]
-  parcours     EtapeParcours[]
-  audits       Audit[]
-  actions      Action[]
-  alertes      Alerte[]
-  dossiers     Dossier[]
+  telephone      String?
+  possessions    Possession[]
+  societeId      String                    @db.Uuid
+  societe        Societe                   @relation(fields: [societeId], references: [id])
+  regionId       String                    @db.Uuid
+  region         Region                    @relation(fields: [regionId], references: [id])
+  affectations   Affectation[]
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  documents      Document[]
+  mesures        Mesure[]
+  evaluations    Evaluation[]
+  scores         Score[]
+  imports        Import[]
+  parcours       EtapeParcours[]
+  audits         Audit[]
+  actions        Action[]
+  alertes        Alerte[]
+  dossiers       Dossier[]
+  verifications  Verification[]
+  applicabilites ApplicabiliteEngagement[]
 
   @@unique([societeId, nom])
   @@index([regionId])
@@ -121,6 +123,8 @@ model Utilisateur {
   notifications           Notification[]
   auditsControles         Audit[]                      @relation("AuditControleur")
   actionsResponsable      Action[]                     @relation("ActionResponsable")
+  verificationsFaites     Verification[]               @relation("VerificationAuteur")
+  applicabilitesDecidees  ApplicabiliteEngagement[]    @relation("ApplicabiliteDecideur")
   createdAt               DateTime                     @default(now())
   updatedAt               DateTime                     @updatedAt
 }
@@ -181,21 +185,25 @@ model Critere {
 // Niveau 2 : « engagement de service ». libelle = intitulé officiel. detail et preuve restent à saisir
 // depuis le PDF (colonnes « Détail », « Moyen associé », « Élément de preuve »).
 model Engagement {
-  id            String       @id @default(uuid(7)) @db.Uuid
-  critereId     String       @db.Uuid
-  critere       Critere      @relation(fields: [critereId], references: [id], onDelete: Cascade)
-  libelle       String
-  libelleCentre String?
-  detail        String?
-  pagePdf       Int?
-  ordre         Int
-  regles        Regle[]
-  documents     Document[]
-  scores        Score[]
-  pointsAudit   PointAudit[]
-  notesAudit    NoteAudit[]
-  actions       Action[]
-  alertes       Alerte[]
+  id                String                    @id @default(uuid(7)) @db.Uuid
+  critereId         String                    @db.Uuid
+  critere           Critere                   @relation(fields: [critereId], references: [id], onDelete: Cascade)
+  libelle           String
+  libelleCentre     String?
+  detail            String?
+  pagePdf           Int?
+  ordre             Int
+  regles            Regle[]
+  documents         Document[]
+  scores            Score[]
+  pointsAudit       PointAudit[]
+  notesAudit        NoteAudit[]
+  actions           Action[]
+  alertes           Alerte[]
+  // Durée de validité d'une vérification de cet engagement (échéance = date de vérification + durée).
+  dureeValiditeMois Int                       @default(12)
+  verifications     Verification[]
+  applicabilites    ApplicabiliteEngagement[]
 
   @@unique([critereId, libelle])
   @@index([critereId])
@@ -294,20 +302,21 @@ model Document {
 
 // Immuable : une nouvelle dépose crée une nouvelle version, jamais une modification.
 model DocumentVersion {
-  id           String          @id @default(uuid(7)) @db.Uuid
-  documentId   String          @db.Uuid
-  document     Document        @relation(fields: [documentId], references: [id])
-  numero       Int
-  nomFichier   String
-  typeMime     String
-  tailleOctets Int
-  sha256       String
+  id            String          @id @default(uuid(7)) @db.Uuid
+  documentId    String          @db.Uuid
+  document      Document        @relation(fields: [documentId], references: [id])
+  numero        Int
+  nomFichier    String
+  typeMime      String
+  tailleOctets  Int
+  sha256        String
   // Chemin opaque dans le stockage : aucun nom de centre, de fichier ou de personne.
-  cleStockage  String          @unique
-  deposePar    String          @db.Uuid
-  deposant     Utilisateur     @relation(fields: [deposePar], references: [id])
-  deposeLe     DateTime        @default(now())
-  acces        AccesDocument[]
+  cleStockage   String          @unique
+  deposePar     String          @db.Uuid
+  deposant      Utilisateur     @relation(fields: [deposePar], references: [id])
+  deposeLe      DateTime        @default(now())
+  acces         AccesDocument[]
+  verifications Verification[]
 
   @@unique([documentId, numero])
 }
@@ -411,6 +420,8 @@ enum TypeNotification {
   ACTION_ROUVERTE
   ALERTE_SCORE
   ALERTE_ESCALADE
+  VERIFICATION_ECHEANCE
+  VERIFICATION_ECHUE
 }
 
 // Notification dans l'application. Le texte ne contient jamais de donnée de patient.
@@ -825,6 +836,7 @@ model SeanceControle {
 enum FamilleAlerte {
   SCORE
   TECHNIQUE
+  VERIFICATION
 }
 
 enum NiveauAlerte {
@@ -927,4 +939,48 @@ model Reglage {
   // Identifiant de l'administrateur auteur de la dernière modification (sans clé étrangère : trace simple).
   modifiePar    String?
   updatedAt     DateTime @updatedAt
+}
+
+enum OrigineEcheance {
+  DUREE_ENGAGEMENT
+  DOCUMENT
+}
+
+// Registre des vérifications : une ligne par vérification faite par un centre sur un engagement (annulée, jamais supprimée).
+model Verification {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  centreId          String           @db.Uuid
+  centre            Centre           @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  engagementId      String           @db.Uuid
+  engagement        Engagement       @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  verifiePar        String           @db.Uuid
+  verificateur      Utilisateur      @relation("VerificationAuteur", fields: [verifiePar], references: [id])
+  verifieLe         DateTime         @db.Date
+  echeance          DateTime         @db.Date
+  origineEcheance   OrigineEcheance
+  documentVersionId String?          @db.Uuid
+  documentVersion   DocumentVersion? @relation(fields: [documentVersionId], references: [id])
+  sansPreuve        Boolean
+  commentaire       String?
+  annuleeLe         DateTime?
+  annuleePar        String?          @db.Uuid
+  motifAnnulation   String?
+  createdAt         DateTime         @default(now())
+
+  @@index([centreId, engagementId, verifieLe])
+}
+
+// Présence = engagement non applicable pour le centre ; la supprimer le rend de nouveau applicable.
+model ApplicabiliteEngagement {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  centreId     String      @db.Uuid
+  centre       Centre      @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  engagementId String      @db.Uuid
+  engagement   Engagement  @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  motif        String
+  decidePar    String      @db.Uuid
+  decideur     Utilisateur @relation("ApplicabiliteDecideur", fields: [decidePar], references: [id])
+  decideLe     DateTime    @default(now())
+
+  @@unique([centreId, engagementId])
 }

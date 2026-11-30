@@ -97,6 +97,15 @@ export async function semerReferentiel(db: PrismaClient) {
   for (const [cle, p] of Object.entries(PARAMETRES_PAR_DEFAUT)) {
     await db.parametre.upsert({ where: { cle }, update: {}, create: { cle, ...p } });
   }
+  await db.parametre.upsert({
+    where: { cle: 'verification.seuilJours' },
+    update: {},
+    create: {
+      cle: 'verification.seuilJours',
+      valeur: '30',
+      description: 'Jours avant échéance où une vérification passe en « bientôt échu »',
+    },
+  });
 }
 
 // Règles du prototype reliées aux engagements officiels (rapprochement à valider, voir regles-prototype.ts).
