@@ -56,7 +56,7 @@ const GRILLE: Record<Action, string> = {
   FRANCHISE_GERER: '-  -  -  R  -  -  -  R',
   JOURNAL_OUVERTURES_LIRE: 'C  C  -  R  R  R  -  R',
   REGISTRE_LIRE: 'C  C  C  R  R  R  G  R',
-  VERIFICATION_ECRIRE: 'C  C  C  -  -  -  -  -',
+  VERIFICATION_ECRIRE: 'C  C  C  R  -  -  -  R',
   VERIFICATION_ANNULER: 'C  C  -  -  -  -  -  -',
   VALIDITE_REGLER: '-  -  -  R  -  -  -  R',
   APPLICABILITE_GERER: '-  -  -  R  -  -  -  R',

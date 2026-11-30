@@ -128,6 +128,10 @@ Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famil
 - **Collaborateur** : il vérifie les **31 engagements** de son centre (pas seulement ceux qui lui sont confiés)
   et voit **tout le tableau de bord de son centre**. Les droits `VERIFICATION_ECRIRE` et la lecture du registre
   incluent donc `COLLABORATEUR` sur son centre, contrairement à `SCORE_CENTRE`.
+- **Siège et administrateur (décision du 30/11/2026, après livraison)** : `SIEGE_QUALITE` et `ADMIN` peuvent
+  aussi enregistrer une vérification, dans tous les centres. Ils ne peuvent pas l'annuler (réservé au gérant et au
+  responsable du centre). Ils ne voient pas les preuves « centre seulement » : leur liste de preuves se limite à
+  celles qu'ils peuvent ouvrir.
 - **Non applicable** : certains engagements peuvent ne pas concerner un centre. Le **siège** (SIEGE_QUALITE,
   ADMIN) marque un couple centre × engagement « Non applicable » (motif obligatoire, journalisé, réversible).
   Nouveau modèle `ApplicabiliteEngagement` (centreId, engagementId, motif, decidePar, decideLe). Statut dérivé

@@ -230,10 +230,13 @@ describe('page Contrôles', () => {
     await expect(rendre({ vue: 'centre', centre: c2 }, collab)).rejects.toThrow('NOT_FOUND');
   });
 
-  it('siège : pas de bouton Vérifier (droit de saisie réservé aux centres)', async () => {
+  it('siège : bouton Vérifier sur chaque engagement applicable ; directeur régional : aucun', async () => {
     const html = await rendre({ vue: 'centre', centre: c1 }, siege);
     expect(html).toContain(`Test-${s}-c1`);
-    expect(html).not.toContain('>Vérifier<');
+    // Un engagement de c1 est non applicable : pas de bouton sur sa ligne.
+    expect(html.match(/>Vérifier</g)).toHaveLength(nbEngagements - 1);
+    const dir = await rendre({ vue: 'centre', centre: c1 }, directeur);
+    expect(dir).not.toContain('>Vérifier<');
   });
 
   it('directeur régional : seulement les centres de sa région', async () => {
