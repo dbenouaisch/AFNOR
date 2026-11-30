@@ -111,24 +111,35 @@ describe('ErreurVerification', () => {
 });
 
 describe('derniereValide', () => {
-  const l = (id: string, createdAt: string, annulee = false) => ({
+  const l = (id: string, createdAt: string, verifieLe = '2026-11-01', annulee = false) => ({
     id,
+    verifieLe: d(verifieLe),
     createdAt: new Date(createdAt),
     annuleeLe: annulee ? new Date('2026-11-01T00:00:00Z') : null,
   });
   it('ignore les annulées', () => {
     const r = derniereValide([
       l('a', '2026-11-01T10:00:00Z'),
-      l('b', '2026-11-02T10:00:00Z', true),
+      l('b', '2026-11-02T10:00:00Z', '2026-11-02', true),
     ]);
     expect(r?.id).toBe('a');
   });
-  it('la plus récente createdAt gagne', () => {
-    const r = derniereValide([l('a', '2026-11-01T09:00:00Z'), l('b', '2026-11-01T15:00:00Z')]);
+  it('une saisie antidatée créée plus tard ne supplante pas un contrôle plus récent', () => {
+    const r = derniereValide([
+      l('recent', '2026-11-10T09:00:00Z', '2026-11-10'),
+      l('antidate', '2026-11-12T09:00:00Z', '2026-11-05'),
+    ]);
+    expect(r?.id).toBe('recent');
+  });
+  it('à verifieLe égal, la plus récente createdAt gagne', () => {
+    const r = derniereValide([
+      l('a', '2026-11-01T09:00:00Z', '2026-11-01'),
+      l('b', '2026-11-01T15:00:00Z', '2026-11-01'),
+    ]);
     expect(r?.id).toBe('b');
   });
   it('tout annulé ou vide : null', () => {
-    expect(derniereValide([l('a', '2026-11-01T09:00:00Z', true)])).toBeNull();
+    expect(derniereValide([l('a', '2026-11-01T09:00:00Z', '2026-11-01', true)])).toBeNull();
     expect(derniereValide([])).toBeNull();
   });
 });

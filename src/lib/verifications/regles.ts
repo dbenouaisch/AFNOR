@@ -13,6 +13,9 @@ export const LIBELLE_STATUT_CONTROLE: Record<StatutControle, string> = {
   A_JOUR: 'À jour',
 };
 
+const JOUR_MS = 86_400_000;
+const LIMITE_ANCIENNETE_JOURS = 30;
+
 export type CodeErreurVerification =
   | 'DATE_FUTURE'
   | 'DATE_TROP_ANCIENNE'
@@ -25,7 +28,7 @@ export type CodeErreurVerification =
 
 export const MESSAGE_ERREUR_VERIFICATION: Record<CodeErreurVerification, string> = {
   DATE_FUTURE: 'La date de vérification ne peut pas être dans le futur.',
-  DATE_TROP_ANCIENNE: 'La date de vérification ne peut pas remonter à plus de 30 jours.',
+  DATE_TROP_ANCIENNE: `La date de vérification ne peut pas remonter à plus de ${LIMITE_ANCIENNETE_JOURS} jours.`,
   PREUVE_INVALIDE: 'La preuve choisie n’est pas valide pour cette exigence.',
   PREUVE_ECHUE: 'La preuve choisie est échue.',
   NON_APPLICABLE: 'Cette exigence est marquée non applicable.',
@@ -43,9 +46,6 @@ export class ErreurVerification extends Error {
     this.name = 'ErreurVerification';
   }
 }
-
-const JOUR_MS = 86_400_000;
-const LIMITE_ANCIENNETE_JOURS = 30;
 
 const jourUtc = (d: Date) => Math.floor(d.getTime() / JOUR_MS);
 
@@ -91,14 +91,23 @@ export function verifierDateControle(verifieLe: Date, aujourdhui: Date): void {
   if (ecart > LIMITE_ANCIENNETE_JOURS) throw new ErreurVerification('DATE_TROP_ANCIENNE');
 }
 
-/** Dernière vérification non annulée : la plus récente par `createdAt` ; `null` si tout est annulé. */
-export function derniereValide<T extends { createdAt: Date; annuleeLe: Date | null }>(
-  l: readonly T[],
-): T | null {
+/**
+ * Dernière vérification non annulée : `verifieLe` (jour UTC) le plus récent, puis `createdAt` le plus récent
+ * en cas d'égalité ; `null` si tout est annulé. Une saisie antidatée plus tard ne supplante pas un contrôle plus récent.
+ */
+export function derniereValide<
+  T extends { verifieLe: Date; createdAt: Date; annuleeLe: Date | null },
+>(l: readonly T[]): T | null {
   let res: T | null = null;
   for (const x of l) {
     if (x.annuleeLe) continue;
-    if (!res || x.createdAt.getTime() > res.createdAt.getTime()) res = x;
+    if (!res) {
+      res = x;
+      continue;
+    }
+    const dx = jourUtc(x.verifieLe);
+    const dr = jourUtc(res.verifieLe);
+    if (dx > dr || (dx === dr && x.createdAt.getTime() > res.createdAt.getTime())) res = x;
   }
   return res;
 }
