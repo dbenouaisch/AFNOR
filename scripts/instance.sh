@@ -188,7 +188,7 @@ cmd_creer() {
   tunnel="$(demander 'TUNNEL_TOKEN (Cloudflare Tunnel)' secret)"
   # Copie des sauvegardes hors du PC (stockage objet S3 via rclone) : facultative, Entrée pour passer.
   local copie_cmd copie_endpoint copie_cle copie_secret
-  copie_cmd="$(demander 'SAUVEGARDE_COPIE_CMD (facultatif, ex. rclone copyto --s3-no-check-bucket ; Entrée pour passer)' '' facultatif)"
+  copie_cmd="$(demander 'SAUVEGARDE_COPIE_CMD (facultatif, reçoit le chemin du fichier en dernier argument ; Entrée pour passer)' '' facultatif)"
   copie_endpoint="$(demander 'RCLONE_CONFIG_HORS_ENDPOINT (facultatif)' '' facultatif)"
   copie_cle="$(demander 'RCLONE_CONFIG_HORS_ACCESS_KEY_ID (facultatif)' '' facultatif)"
   copie_secret="$(demander 'RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY (facultatif)' secret facultatif)"
