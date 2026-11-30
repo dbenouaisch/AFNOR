@@ -1,6 +1,8 @@
-# Reverse proxy HTTPS. DOMAIN : nom de domaine public en production ; « localhost » en local
-# (Caddy utilise alors son autorité interne, le navigateur affiche un avertissement de certificat).
-{$DOMAIN:localhost} {
+# Reverse proxy. CADDY_SITE est fourni par Compose (docker-compose.prod.yml) : DOMAIN (nom de domaine public) par défaut,
+# « localhost » à défaut (autorité interne de Caddy, avertissement de certificat dans le navigateur),
+# « :80 » derrière Cloudflare Tunnel (HTTP simple, TLS terminé par Cloudflare).
+# Caddy n'accepte pas de valeurs par défaut imbriquées, d'où la résolution côté Compose.
+{$CADDY_SITE} {
 	encode zstd gzip
 
 	header {

@@ -6,7 +6,7 @@ import styles from '../coquille.module.css';
 import { FormulaireCompteParEmail } from '../comptes/formulaires';
 import { BoutonsInvitation, FormulaireListeGerants, FormulaireUnGerant } from './formulaires';
 
-export const metadata = { title: 'Gérants · Idéal Audition Qualité' };
+export const metadata = { title: 'Gérants' };
 
 const STATUT: Record<string, { texte: string; variante: VariantePastille }> = {
   ENVOYEE: { texte: 'En attente', variante: 'info' },

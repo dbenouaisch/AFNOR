@@ -1,15 +1,13 @@
 import { createHash } from 'node:crypto';
-import { creerStockage } from '../src/lib/stockage';
-import { environnementStockage } from '../src/lib/stockage';
-import { RACINE_STOCKAGE } from '../src/lib/stockage/cles';
+import { creerStockage, espaceStockage } from '../src/lib/stockage';
+import { racineEspace } from '../src/lib/stockage/cles';
 
 // Essai de bout en bout du stockage réellement configuré (Dropbox en production). N'écrit que sous
-// /cockpit-nf518/<env>/essai/ et nettoie après lui. À lancer une fois à la mise en service, puis après tout
+// /cockpit-nf518/<client>/<env>/essai/ et nettoie après lui. À lancer une fois à la mise en service, puis après tout
 // changement de jeton : docker compose ... run --rm worker pnpm stockage:verifier
 async function main() {
   const stockage = creerStockage();
-  const env = environnementStockage();
-  const dossier = `${RACINE_STOCKAGE}/${env}/essai/${Date.now()}`;
+  const dossier = `${racineEspace(espaceStockage())}essai/${Date.now()}`;
   const a = `${dossier}/a`;
   const b = `${dossier}/b`;
   const contenu = Buffer.from('essai de stockage\n');

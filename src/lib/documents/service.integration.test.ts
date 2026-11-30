@@ -24,7 +24,7 @@ describe('documents en base', () => {
     db,
     stockage,
     antivirus: new AntivirusSimule(),
-    environnement: 'test',
+    espace: 'ideal/dev',
   };
   const pdf = (t = 'a') => Buffer.from(`%PDF-1.7 ${t}`);
 
@@ -117,7 +117,7 @@ describe('documents en base', () => {
     });
     expect([d.statut, d.visibilite, d.versions.length]).toEqual(['BROUILLON', 'CENTRE', 1]);
     const v = d.versions[0]!;
-    expect(v.cleStockage).toBe(`/cockpit-nf518/test/documents/${c1}/${docId}/v1`);
+    expect(v.cleStockage).toBe(`/cockpit-nf518/ideal/dev/documents/${c1}/${docId}/v1`);
     expect(v.cleStockage).not.toMatch(/Dupont|certificat/i);
     expect(await stockage.exists(v.cleStockage)).toBe(true);
     const journal = await db.journalActivite.findMany({ where: { entiteId: docId } });

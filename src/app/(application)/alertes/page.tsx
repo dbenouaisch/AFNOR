@@ -9,7 +9,7 @@ import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../coquille.module.css';
 import carte from './heatmap.module.css';
 
-export const metadata = { title: 'Alertes · Idéal Audition Qualité' };
+export const metadata = { title: 'Alertes' };
 
 const VARIANTE: Record<string, VariantePastille> = {
   INFORMATION: 'info',

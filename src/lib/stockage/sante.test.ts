@@ -5,7 +5,7 @@ import { InMemoryStorageService } from './memoire';
 import { reconcilierStockage, sonderStockage } from './sante';
 import { verifierCle } from './types';
 
-const ENV = 'test';
+const ENV = 'ideal/dev';
 const meta = (b: Buffer) => ({ size: b.length, contentType: 'text/plain', sha256: 'x' });
 const dbFactice = (docs: string[], imports: (string | null)[]) =>
   ({
@@ -22,8 +22,8 @@ describe('clés de stockage', () => {
       cleImport(ENV, 'COSIUM', '2026-11-01', 'i1'),
       cleSonde(ENV, '2026-11-29'),
     ];
-    expect(cles[0]).toBe('/cockpit-nf518/test/documents/c1/d1/v2');
-    expect(cles[1]).toBe('/cockpit-nf518/test/imports/cosium/2026/11/i1');
+    expect(cles[0]).toBe('/cockpit-nf518/ideal/dev/documents/c1/d1/v2');
+    expect(cles[1]).toBe('/cockpit-nf518/ideal/dev/imports/cosium/2026/11/i1');
     for (const c of cles) expect(() => verifierCle(c)).not.toThrow();
   });
 });
@@ -71,13 +71,18 @@ describe('réconciliation base et stockage', () => {
     const ancien = await reconcilierStockage(dbFactice([], []), s, ENV, plusTard);
     expect(ancien.orphelins).toEqual([doc]);
   });
-  it('ignore les clés d’un autre environnement', async () => {
+  it('la réconciliation ignore les clés hors de l’espace du client', async () => {
     const s = new InMemoryStorageService();
     const bilan = await reconcilierStockage(
-      dbFactice([cleDocument('prod', 'c1', 'd1', 1)], []),
+      dbFactice(
+        ['/cockpit-nf518/prod/documents/a/b/v1', '/cockpit-nf518/clientb/test/documents/a/b/v1'],
+        [],
+      ),
       s,
       ENV,
     );
     expect(bilan.manquants).toEqual([]);
+    expect(bilan.orphelins).toEqual([]);
+    expect(bilan.verifies).toBe(0);
   });
 });

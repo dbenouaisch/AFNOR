@@ -10,7 +10,7 @@ import styles from '../coquille.module.css';
 import { ChangerControleur } from './changer-controleur';
 import { FormulairePlanification } from './formulaire-planification';
 
-export const metadata = { title: 'Audits · Idéal Audition Qualité' };
+export const metadata = { title: 'Audits' };
 
 const VARIANTE: Record<string, VariantePastille> = {
   PLANIFIE: 'info',

@@ -6,7 +6,7 @@ import { listerNotifications } from '@/lib/notifications/service';
 import styles from '../coquille.module.css';
 import { lire, toutLire } from './actions';
 
-export const metadata = { title: 'Notifications · Idéal Audition Qualité' };
+export const metadata = { title: 'Notifications' };
 
 const THEME: Record<string, { libelle: string; variante: VariantePastille }> = {
   INVITATION: { libelle: 'Équipe', variante: 'info' },

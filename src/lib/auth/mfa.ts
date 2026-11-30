@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { PrismaClient } from '@/generated/prisma/client';
+import { emetteurMfa } from '../instance';
 import { journaliser } from '../journal';
 import { chiffrer, dechiffrer } from './chiffrement';
 import type { Limiteur } from './limitation';
 import { genererSecretTotp, uriOtpauth, verifierTotp } from './totp';
 
 export const NB_CODES_SECOURS = 8;
-const EMETTEUR = 'Idéal Audition Qualité';
 
 const empreinte = (code: string) =>
   createHash('sha256').update(code.replace(/[\s-]/g, '').toUpperCase()).digest('hex');
@@ -25,6 +25,7 @@ export async function demarrerActivation(
   db: PrismaClient,
   secretApp: string,
   utilisateurId: string,
+  emetteur: string = emetteurMfa(),
 ) {
   const u = await db.utilisateur.findUniqueOrThrow({ where: { id: utilisateurId } });
   if (u.mfaActifLe) throw new ErreurMfa('Le double facteur est déjà actif.');
@@ -33,7 +34,7 @@ export async function demarrerActivation(
     where: { id: u.id },
     data: { mfaSecret: chiffrer(secret, secretApp), mfaDernierPas: null },
   });
-  return { secret, uri: uriOtpauth(secret, u.email, EMETTEUR) };
+  return { secret, uri: uriOtpauth(secret, u.email, emetteur) };
 }
 
 /** Confirme avec un premier code ; renvoie les codes de secours, affichés une seule fois. */

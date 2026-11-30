@@ -5,6 +5,7 @@ import type { ServiceCourrier } from '../courrier';
 import { peut, type Acteur } from '../droits';
 import { envoyerCourrierInvitation } from '../equipe/courrier-invitation';
 import { creerInvitation, ErreurEquipe } from '../equipe/invitations';
+import { getIdentite } from '../instance';
 import { journaliser } from '../journal';
 import { ErreurFranchise, estDoublon } from './erreurs';
 import { normaliserTelephone } from './telephone';
@@ -19,8 +20,6 @@ export interface DepsFranchises {
 }
 
 type Tx = Prisma.TransactionClient;
-
-const INVITE_PAR = 'Le siège qualité d’Idéal Audition';
 
 function exigerGestion(acteur: Acteur) {
   if (!peut(acteur, 'FRANCHISE_GERER')) {
@@ -119,6 +118,7 @@ async function envoyerInvitation(
     where: { id: { in: centreIds } },
     orderBy: { nom: 'asc' },
   });
+  const nomClient = getIdentite().clientNom;
   try {
     await envoyerCourrierInvitation(deps.courrier, {
       a: inv.email,
@@ -126,7 +126,8 @@ async function envoyerInvitation(
       urlApp: deps.urlApp,
       role: 'GERANT',
       centres: centres.map((c) => c.nom),
-      inviteParNom: INVITE_PAR,
+      inviteParNom: `Le siège qualité de ${nomClient}`,
+      nomClient,
       expireLe: inv.expireLe,
     });
   } catch (e) {

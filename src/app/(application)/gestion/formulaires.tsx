@@ -37,7 +37,7 @@ export function FormulaireInvitationSiege({ regions }: { regions: { id: string; 
       <div className={styles.champs}>
         <label className={styles.champ}>
           Adresse e-mail
-          <input name="email" type="email" required placeholder="prenom.nom@idealaudition.fr" />
+          <input name="email" type="email" required placeholder="prenom.nom@exemple.fr" />
         </label>
         <label className={styles.champ}>
           Rôle

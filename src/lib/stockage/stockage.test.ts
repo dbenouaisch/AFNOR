@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { DropboxStorageService } from './dropbox';
-import { creerStockage } from './index';
+import { creerStockage, espaceStockage } from './index';
 import { LocalStorageService } from './local';
 import { InMemoryStorageService } from './memoire';
 import { ObjetIntrouvable, type StorageService, verifierCle } from './types';
@@ -129,31 +129,31 @@ describe.each(cas)('contrat StorageService : %s', (_nom, creer) => {
   it('écrit puis relit les mêmes octets', async () => {
     const s = await nouveau();
     const c = Buffer.from('%PDF-1.7 contenu de test');
-    await s.put('/cockpit-nf518/test/documents/a/b/v1', c, meta(c));
-    const lu = await lire(s, '/cockpit-nf518/test/documents/a/b/v1');
+    await s.put('/cockpit-nf518/ideal/dev/documents/a/b/v1', c, meta(c));
+    const lu = await lire(s, '/cockpit-nf518/ideal/dev/documents/a/b/v1');
     expect(lu.contenu.equals(c)).toBe(true);
     expect(lu.taille).toBe(c.length);
-    expect(await s.exists('/cockpit-nf518/test/documents/a/b/v1')).toBe(true);
+    expect(await s.exists('/cockpit-nf518/ideal/dev/documents/a/b/v1')).toBe(true);
   });
 
   it('signale un objet absent', async () => {
     const s = await nouveau();
-    expect(await s.exists('/cockpit-nf518/test/absent')).toBe(false);
-    await expect(s.get('/cockpit-nf518/test/absent')).rejects.toBeInstanceOf(ObjetIntrouvable);
+    expect(await s.exists('/cockpit-nf518/ideal/dev/absent')).toBe(false);
+    await expect(s.get('/cockpit-nf518/ideal/dev/absent')).rejects.toBeInstanceOf(ObjetIntrouvable);
   });
 
   it('déplace, liste et supprime', async () => {
     const s = await nouveau();
     const c = Buffer.from('abc');
-    await s.put('/cockpit-nf518/test/x/1', c, meta(c));
-    await s.move('/cockpit-nf518/test/x/1', '/cockpit-nf518/test/y/1');
-    expect(await s.exists('/cockpit-nf518/test/x/1')).toBe(false);
+    await s.put('/cockpit-nf518/ideal/dev/x/1', c, meta(c));
+    await s.move('/cockpit-nf518/ideal/dev/x/1', '/cockpit-nf518/ideal/dev/y/1');
+    expect(await s.exists('/cockpit-nf518/ideal/dev/x/1')).toBe(false);
     const cles: string[] = [];
-    for await (const o of s.list('/cockpit-nf518/test/')) cles.push(o.key);
-    expect(cles).toContain('/cockpit-nf518/test/y/1');
-    await s.delete('/cockpit-nf518/test/y/1');
-    expect(await s.exists('/cockpit-nf518/test/y/1')).toBe(false);
-    await s.delete('/cockpit-nf518/test/y/1');
+    for await (const o of s.list('/cockpit-nf518/ideal/dev/')) cles.push(o.key);
+    expect(cles).toContain('/cockpit-nf518/ideal/dev/y/1');
+    await s.delete('/cockpit-nf518/ideal/dev/y/1');
+    expect(await s.exists('/cockpit-nf518/ideal/dev/y/1')).toBe(false);
+    await s.delete('/cockpit-nf518/ideal/dev/y/1');
   });
 
   it('refuse les clés dangereuses', async () => {
@@ -176,14 +176,25 @@ describe('Dropbox : jeton', () => {
       fetch: faux.fetch,
     });
     const c = Buffer.from('x');
-    await s.put('/cockpit-nf518/test/jeton', c, meta(c));
+    await s.put('/cockpit-nf518/ideal/dev/jeton', c, meta(c));
     fauxDropbox.expirer = false;
     expect(faux.appels.filter((u) => u.endsWith('/oauth2/token')).length).toBe(2);
-    expect(await s.exists('/cockpit-nf518/test/jeton')).toBe(true);
+    expect(await s.exists('/cockpit-nf518/ideal/dev/jeton')).toBe(true);
   });
 });
 
 describe('configuration du stockage', () => {
+  it('range les fichiers sous client/environnement', () => {
+    expect(
+      espaceStockage({
+        NODE_ENV: 'production',
+        CLIENT_ID: 'ideal',
+        CLIENT_NOM: 'x',
+        ENVIRONNEMENT: 'test',
+      }),
+    ).toBe('ideal/test');
+    expect(espaceStockage({ NODE_ENV: 'test' })).toBe('ideal/dev');
+  });
   it('prend le disque local en développement sans variables Dropbox', () => {
     expect(creerStockage({ NODE_ENV: 'development' })).toBeInstanceOf(LocalStorageService);
   });

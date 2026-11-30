@@ -10,7 +10,7 @@ import styles from '../../coquille.module.css';
 import { canAccessDocument } from '@/lib/documents/droits';
 import { BoutonAction, DepotPreuve, FormulaireReouverture, FormulaireSeance } from '../formulaires';
 
-export const metadata = { title: 'Action · Idéal Audition Qualité' };
+export const metadata = { title: 'Action' };
 
 export default async function PageAction({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

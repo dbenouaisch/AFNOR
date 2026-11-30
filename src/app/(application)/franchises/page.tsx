@@ -11,7 +11,7 @@ import { FormulaireNouveauFranchise } from './formulaires';
 import local from './franchises.module.css';
 import { COMPTE } from './libelles';
 
-export const metadata = { title: 'Franchisés · Idéal Audition Qualité' };
+export const metadata = { title: 'Franchisés' };
 
 const sansAccents = (s: string) =>
   s

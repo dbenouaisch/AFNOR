@@ -1,3 +1,4 @@
+import { titreApplication } from '@/lib/instance';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { apercuReinitialisation } from '@/lib/auth/mot-de-passe-service';
@@ -6,11 +7,12 @@ import styles from '../../connexion/connexion.module.css';
 import { FormulaireReinitialisation } from './formulaire';
 
 export const metadata: Metadata = {
-  title: 'Nouveau mot de passe · Idéal Audition Qualité',
+  title: 'Nouveau mot de passe',
   // Le lien contient un jeton : jamais d'indexation ni de référent transmis.
   robots: { index: false },
   referrer: 'no-referrer',
 };
+export const dynamic = 'force-dynamic';
 
 export default async function PageReinitialisation({
   params,
@@ -24,7 +26,7 @@ export default async function PageReinitialisation({
       <section className={styles.accroche}>
         <span className={styles.marque}>
           <span aria-hidden="true" className={styles.logo}></span>
-          <span>Idéal Audition · Qualité</span>
+          <span>{titreApplication()}</span>
         </span>
       </section>
       <section className={styles.panneau}>

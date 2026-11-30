@@ -4,7 +4,7 @@ import { peut } from '@/lib/droits';
 import { REFERENTIEL_NF518_R6 } from '@/lib/referentiel/nf518-r6';
 import styles from '../coquille.module.css';
 
-export const metadata = { title: 'Bienvenue · Idéal Audition Qualité' };
+export const metadata = { title: 'Bienvenue' };
 
 export default async function PageBienvenue() {
   const acteur = await exigerSession();

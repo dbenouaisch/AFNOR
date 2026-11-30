@@ -10,7 +10,7 @@ import styles from '../../../coquille.module.css';
 import { BoutonEnvoyer, BoutonsValidation } from './actions-ligne';
 import { DepotFichiers } from './depot';
 
-export const metadata = { title: 'Preuves et documents · Idéal Audition Qualité' };
+export const metadata = { title: 'Preuves et documents' };
 
 const STATUTS = {
   BROUILLON: 'Brouillon',

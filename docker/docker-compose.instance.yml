@@ -1,0 +1,33 @@
+# Surcouche « instance » : une installation isolée par client, accessible uniquement via Cloudflare Tunnel.
+# Aucun port publié : Caddy écoute en HTTP simple (:80) sur le réseau du projet, cloudflared s'y connecte.
+#   docker compose -p cockpit-<instance> \
+#     -f docker/docker-compose.prod.yml -f docker/docker-compose.instance.yml \
+#     --env-file <dossier>/instance.env up -d --build
+# instance.env (jamais dans le dépôt) : variables de prod.env + CLIENT_ID, CLIENT_NOM, ENVIRONNEMENT, TUNNEL_TOKEN.
+# Dans Cloudflare, le nom d'hôte public de l'instance pointe vers http://caddy:80.
+services:
+  # Scripts d'exploitation (admin:creer, stockage:vider) lancés par scripts/instance.sh dans un conteneur
+  # migrate éphémère (seule cible avec sources et tsx) : identité de l'installation et accès Dropbox.
+  migrate:
+    environment:
+      NODE_ENV: production
+      CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
+      CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
+      ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}
+      DROPBOX_APP_KEY: ${DROPBOX_APP_KEY:?DROPBOX_APP_KEY est obligatoire}
+      DROPBOX_APP_SECRET: ${DROPBOX_APP_SECRET:?DROPBOX_APP_SECRET est obligatoire}
+      DROPBOX_REFRESH_TOKEN: ${DROPBOX_REFRESH_TOKEN:?DROPBOX_REFRESH_TOKEN est obligatoire}
+
+  caddy:
+    ports: !reset []
+    environment:
+      CADDY_SITE: ':80'
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN est obligatoire}
+    depends_on:
+      - caddy

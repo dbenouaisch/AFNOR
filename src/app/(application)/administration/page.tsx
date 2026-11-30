@@ -20,7 +20,7 @@ import {
   FormulaireSociete,
 } from './formulaires';
 
-export const metadata = { title: 'Administration · Idéal Audition Qualité' };
+export const metadata = { title: 'Administration' };
 
 export default async function PageAdministration({
   searchParams,

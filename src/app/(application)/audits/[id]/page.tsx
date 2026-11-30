@@ -10,7 +10,7 @@ import styles from '../../coquille.module.css';
 import { annuler, cloturer, ouvrir } from '../actions';
 import { DepotRapport, FormulaireNote, FormulairePoint, FormulaireRapport } from './formulaires';
 
-export const metadata = { title: 'Audit · Idéal Audition Qualité' };
+export const metadata = { title: 'Audit' };
 
 const VARIANTE: Record<string, VariantePastille> = {
   CONFORME: 'ok',

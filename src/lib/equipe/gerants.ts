@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@/generated/prisma/client';
 import { type ServiceCourrier } from '../courrier';
 import { type Acteur, peut } from '../droits';
+import { getIdentite } from '../instance';
 import { envoyerCourrierInvitation } from './courrier-invitation';
 import { creerInvitation, ErreurEquipe, renvoyerInvitation } from './invitations';
 import { statutEffectif, type StatutAffiche } from './jeton-invitation';
@@ -105,6 +106,7 @@ export async function inviterGerants(
     }
     vus.add(doublon);
     const centre = trouves[0]!;
+    const nomClient = getIdentite().clientNom;
     try {
       const inv = await creerInvitation(deps.db, acteur, {
         email: l.email,
@@ -118,7 +120,8 @@ export async function inviterGerants(
           urlApp: deps.urlApp,
           role: 'GERANT',
           centres: [centre.nom],
-          inviteParNom: 'Le siège qualité d’Idéal Audition',
+          inviteParNom: `Le siège qualité de ${nomClient}`,
+          nomClient,
           expireLe: inv.expireLe,
         });
         resultats.push({ ...base, etat: 'ENVOYEE', message: 'Invitation envoyée.' });
@@ -185,13 +188,15 @@ export async function renvoyerInvitationGerant(
   const inv = await renvoyerInvitation(deps.db, acteur, invitationId);
   const base = await deps.db.invitation.findUniqueOrThrow({ where: { id: invitationId } });
   const centres = await deps.db.centre.findMany({ where: { id: { in: base.centreIds } } });
+  const nomClient = getIdentite().clientNom;
   await envoyerCourrierInvitation(deps.courrier, {
     a: inv.email,
     jeton: inv.jeton,
     urlApp: deps.urlApp,
     role: 'GERANT',
     centres: centres.map((c) => c.nom),
-    inviteParNom: 'Le siège qualité d’Idéal Audition',
+    inviteParNom: `Le siège qualité de ${nomClient}`,
+    nomClient,
     expireLe: inv.expireLe,
   });
 }

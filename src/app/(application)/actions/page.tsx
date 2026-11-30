@@ -9,7 +9,7 @@ import { Pastille, type VariantePastille } from '@/ui/pastille';
 import styles from '../coquille.module.css';
 import { FormulaireCreation } from './formulaires';
 
-export const metadata = { title: 'Actions · Idéal Audition Qualité' };
+export const metadata = { title: 'Actions' };
 
 const VARIANTE: Record<string, VariantePastille> = {
   OUVERTE: 'info',

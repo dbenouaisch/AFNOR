@@ -4,7 +4,7 @@ import { lireJournal } from '@/lib/administration/journal';
 import { getDb } from '@/lib/db';
 import styles from '../../coquille.module.css';
 
-export const metadata = { title: 'Journal d’activité · Idéal Audition Qualité' };
+export const metadata = { title: 'Journal d’activité' };
 
 type Params = { action?: string; utilisateur?: string; du?: string; au?: string; page?: string };
 

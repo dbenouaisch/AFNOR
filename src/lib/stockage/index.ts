@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
+import { parseIdentite } from '../instance';
 import { DropboxStorageService } from './dropbox';
 import { LocalStorageService } from './local';
 import type { StorageService } from './types';
@@ -14,11 +15,10 @@ const schemaStockage = z.object({
   DROPBOX_REFRESH_TOKEN: z.string().min(1).optional(),
 });
 
-/** Environnement de stockage dans les chemins : dev, recette ou prod (SPEC 6.3). */
-export function environnementStockage(
-  source: Record<string, string | undefined> = process.env,
-): string {
-  return source.NODE_ENV === 'production' ? 'prod' : (source.NODE_ENV ?? 'dev');
+/** Espace de stockage de l'installation dans les chemins : `<client>/<environnement>` (ex. ideal/prod). */
+export function espaceStockage(source: Record<string, string | undefined> = process.env): string {
+  const { clientId, environnement } = parseIdentite(source);
+  return `${clientId}/${environnement}`;
 }
 
 /**

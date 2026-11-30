@@ -23,6 +23,7 @@ export async function envoyerCourrierInvitation(
     role: keyof typeof LIBELLE_ROLE_CENTRE;
     centres: string[];
     inviteParNom: string;
+    nomClient: string;
     expireLe: Date;
   },
 ): Promise<void> {
@@ -33,13 +34,13 @@ export async function envoyerCourrierInvitation(
   const texte = [
     'Bonjour,',
     '',
-    `${e.inviteParNom} vous invite à rejoindre le Cockpit Qualité NF 518 d'Idéal Audition en tant que ${role}, pour : ${liste}.`,
+    `${e.inviteParNom} vous invite à rejoindre le Cockpit Qualité NF 518 de ${e.nomClient} en tant que ${role}, pour : ${liste}.`,
     '',
     `Pour créer votre accès : ${lien}`,
     '',
     `Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.`,
   ].join('\n');
-  const html = `<p>Bonjour,</p><p>${echapper(e.inviteParNom)} vous invite à rejoindre le Cockpit Qualité NF 518 d'Idéal Audition en tant que ${role}, pour : ${echapper(liste)}.</p><p><a href="${echapper(lien)}">Créer mon accès</a></p><p>Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.</p>`;
+  const html = `<p>Bonjour,</p><p>${echapper(e.inviteParNom)} vous invite à rejoindre le Cockpit Qualité NF 518 de ${echapper(e.nomClient)} en tant que ${role}, pour : ${echapper(liste)}.</p><p><a href="${echapper(lien)}">Créer mon accès</a></p><p>Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.</p>`;
   await courrier.envoyer({ a: e.a, objet: 'Invitation au Cockpit Qualité NF 518', texte, html });
 }
 
@@ -60,6 +61,7 @@ export async function envoyerCourrierInvitationSiege(
     urlApp: string;
     role: keyof typeof LIBELLE_ROLE_SIEGE;
     inviteParNom: string;
+    nomClient: string;
     expireLe: Date;
   },
 ): Promise<void> {
@@ -69,12 +71,12 @@ export async function envoyerCourrierInvitationSiege(
   const texte = [
     'Bonjour,',
     '',
-    `${e.inviteParNom} vous invite à rejoindre le Cockpit Qualité NF 518 d'Idéal Audition en tant que ${role}.`,
+    `${e.inviteParNom} vous invite à rejoindre le Cockpit Qualité NF 518 de ${e.nomClient} en tant que ${role}.`,
     '',
     `Pour créer votre accès : ${lien}`,
     '',
     `Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.`,
   ].join('\n');
-  const html = `<p>Bonjour,</p><p>${echapper(e.inviteParNom)} vous invite à rejoindre le Cockpit Qualité NF 518 d'Idéal Audition en tant que ${role}.</p><p><a href="${echapper(lien)}">Créer mon accès</a></p><p>Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.</p>`;
+  const html = `<p>Bonjour,</p><p>${echapper(e.inviteParNom)} vous invite à rejoindre le Cockpit Qualité NF 518 de ${echapper(e.nomClient)} en tant que ${role}.</p><p><a href="${echapper(lien)}">Créer mon accès</a></p><p>Ce lien est personnel et valable jusqu'au ${date}. Si vous n'attendiez pas ce message, ignorez-le.</p>`;
   await courrier.envoyer({ a: e.a, objet: 'Invitation au Cockpit Qualité NF 518', texte, html });
 }

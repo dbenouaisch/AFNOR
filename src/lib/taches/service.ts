@@ -2,7 +2,7 @@ import type { PrismaClient } from '@/generated/prisma/client';
 import { envoyerRappels } from '../actions/service';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
-import { environnementStockage, getStockage } from '../stockage';
+import { espaceStockage, getStockage } from '../stockage';
 import { reconcilierStockage, sonderStockage } from '../stockage/sante';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
@@ -28,14 +28,14 @@ export const TACHES: readonly DefinitionTache[] = [
     nom: 'stockage.sonde',
     ordre: 5,
     executer: (_db, j) =>
-      sonderStockage(getStockage(), environnementStockage(), j.toISOString().slice(0, 10)),
+      sonderStockage(getStockage(), espaceStockage(), j.toISOString().slice(0, 10)),
   },
   { nom: 'stockage.reconciliation', ordre: 6, executer: (db, j) => reconcilierEtSignaler(db, j) },
 ];
 
 /** Une fiche sans fichier est une preuve perdue : la tâche échoue, donc les administrateurs sont prévenus. Les orphelins sont seulement comptés. */
 async function reconcilierEtSignaler(db: PrismaClient, jour: Date) {
-  const bilan = await reconcilierStockage(db, getStockage(), environnementStockage(), jour);
+  const bilan = await reconcilierStockage(db, getStockage(), espaceStockage(), jour);
   if (bilan.manquants.length > 0)
     throw new Error(
       `${bilan.manquants.length} fichier(s) absent(s) du stockage : ${bilan.manquants.slice(0, 3).join(', ')}`,

@@ -1,6 +1,6 @@
 import styles from '../coquille.module.css';
 
-export const metadata = { title: 'Accès refusé · Idéal Audition Qualité' };
+export const metadata = { title: 'Accès refusé' };
 
 export default function PageAccesRefuse() {
   return (

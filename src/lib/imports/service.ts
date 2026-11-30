@@ -45,7 +45,7 @@ export interface DepsImports {
   stockage: StorageService;
   antivirus: Antivirus;
   /** `dev`, `test` ou `prod` : segment de la clé de stockage. */
-  environnement: string;
+  espace: string;
   /** Clé HMAC de pseudonymisation (hors base). */
   clePseudonymisation: string;
 }
@@ -251,7 +251,7 @@ export async function deposerImport(
       ),
     ];
     const contenuCopie = Buffer.from(copie.join('\n') + '\n', 'utf-8');
-    cle = cleImport(deps.environnement, source, p.data.periode, imp.id);
+    cle = cleImport(deps.espace, source, p.data.periode, imp.id);
     await stockage.put(cle, contenuCopie, {
       size: contenuCopie.length,
       contentType: 'text/csv',
