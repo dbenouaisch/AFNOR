@@ -133,9 +133,9 @@ verifier_filevault() {
   bash -c "$commande" 2>/dev/null | grep -q 'FileVault is On'
 }
 
-# Lit une réponse non vide sur l'entrée standard (sans écho pour les secrets si terminal).
+# Lit une réponse sur l'entrée standard (sans écho pour les secrets si terminal) ; non vide sauf si facultative.
 demander() {
-  local invite="$1" secret="${2:-}" valeur=""
+  local invite="$1" secret="${2:-}" facultatif="${3:-}" valeur=""
   if [ -n "$secret" ] && [ -t 0 ]; then
     read -r -s -p "$invite : " valeur || true
     echo >&2
@@ -143,7 +143,7 @@ demander() {
     [ -t 0 ] && printf '%s : ' "$invite" >&2
     read -r valeur || true
   fi
-  [ -n "$valeur" ] || erreur "réponse vide pour « $invite »."
+  [ -n "$valeur" ] || [ -n "$facultatif" ] || erreur "réponse vide pour « $invite »."
   case "$valeur" in *"'"*) erreur "« $invite » ne doit pas contenir d'apostrophe droite (')." ;; esac
   printf '%s' "$valeur"
 }
@@ -185,6 +185,12 @@ cmd_creer() {
   smtp="$(demander 'MAIL_SMTP_URL (ex. smtp://utilisateur:mot-de-passe@hote:587)' secret)"
   expediteur="$(demander 'MAIL_EXPEDITEUR (ex. Cockpit <cockpit@exemple.fr>)')"
   tunnel="$(demander 'TUNNEL_TOKEN (Cloudflare Tunnel)' secret)"
+  # Copie des sauvegardes hors du PC (stockage objet S3 via rclone) : facultative, Entrée pour passer.
+  local copie_cmd copie_endpoint copie_cle copie_secret
+  copie_cmd="$(demander 'SAUVEGARDE_COPIE_CMD (facultatif, ex. rclone copyto --s3-no-check-bucket ; Entrée pour passer)' '' facultatif)"
+  copie_endpoint="$(demander 'RCLONE_CONFIG_HORS_ENDPOINT (facultatif)' '' facultatif)"
+  copie_cle="$(demander 'RCLONE_CONFIG_HORS_ACCESS_KEY_ID (facultatif)' '' facultatif)"
+  copie_secret="$(demander 'RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY (facultatif)' secret facultatif)"
 
   (
     umask 077
@@ -204,6 +210,10 @@ DROPBOX_APP_SECRET='$dbx_secret'
 DROPBOX_REFRESH_TOKEN='$dbx_jeton'
 MAIL_SMTP_URL='$smtp'
 MAIL_EXPEDITEUR='$expediteur'
+SAUVEGARDE_COPIE_CMD='$copie_cmd'
+RCLONE_CONFIG_HORS_ENDPOINT='$copie_endpoint'
+RCLONE_CONFIG_HORS_ACCESS_KEY_ID='$copie_cle'
+RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY='$copie_secret'
 EOF
   )
   chmod 600 "$temporaire"
@@ -213,6 +223,8 @@ EOF
   echo "Instance $nom créée : $dossier/instance.env (droits 600)."
   echo "RAPPEL : copiez PSEUDONYMISATION_CLE et SAUVEGARDE_CLE dans le gestionnaire de mots de passe :"
   echo "sans elles, les codes de dossier et les sauvegardes sont irrécupérables."
+  [ -n "$copie_cmd" ] ||
+    echo "AVERTISSEMENT : aucune copie des sauvegardes hors du PC (SAUVEGARDE_COPIE_CMD vide) : à configurer avant d'y mettre de vraies données."
   echo "Ensuite : scripts/instance.sh deployer $nom"
 }
 

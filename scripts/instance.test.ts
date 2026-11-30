@@ -41,18 +41,20 @@ function lancer(args: string[], entree = '', env: Record<string, string> = {}) {
 }
 
 // CLIENT_NOM, APP_URL, DROPBOX_APP_KEY, DROPBOX_APP_SECRET, DROPBOX_REFRESH_TOKEN, MAIL_SMTP_URL,
-// MAIL_EXPEDITEUR, TUNNEL_TOKEN
-const ENTREES =
-  [
-    'Idéal Audition',
-    'https://ideal-test.exemple.fr',
-    'cle-app',
-    'secret-app',
-    'jeton-rafraichissement',
-    'smtp://utilisateur:mdp@smtp.exemple.fr:587',
-    'Cockpit <cockpit@exemple.fr>',
-    'jeton-tunnel',
-  ].join('\n') + '\n';
+// MAIL_EXPEDITEUR, TUNNEL_TOKEN, puis les quatre réponses facultatives de la copie hors du PC (vides ici) :
+// SAUVEGARDE_COPIE_CMD, RCLONE_CONFIG_HORS_ENDPOINT, RCLONE_CONFIG_HORS_ACCESS_KEY_ID,
+// RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY
+const OBLIGATOIRES = [
+  'Idéal Audition',
+  'https://ideal-test.exemple.fr',
+  'cle-app',
+  'secret-app',
+  'jeton-rafraichissement',
+  'smtp://utilisateur:mdp@smtp.exemple.fr:587',
+  'Cockpit <cockpit@exemple.fr>',
+  'jeton-tunnel',
+];
+const ENTREES = [...OBLIGATOIRES, '', '', '', ''].join('\n') + '\n';
 
 function creer(nom: string) {
   const r = lancer(['creer', nom], ENTREES);
@@ -96,6 +98,35 @@ describe('instance.sh', () => {
     }
     expect(r.sortie).toMatch(/gestionnaire de mots de passe/);
     expect(r.lignesDocker).toEqual([]);
+    // Copie des sauvegardes hors du PC : facultative, vide si non renseignée.
+    for (const cle of [
+      'SAUVEGARDE_COPIE_CMD',
+      'RCLONE_CONFIG_HORS_ENDPOINT',
+      'RCLONE_CONFIG_HORS_ACCESS_KEY_ID',
+      'RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY',
+    ]) {
+      expect(contenu).toMatch(new RegExp(`^${cle}=''$`, 'm'));
+    }
+  });
+
+  it('creer écrit la copie des sauvegardes hors du PC quand elle est renseignée', () => {
+    const entrees =
+      [
+        ...OBLIGATOIRES,
+        'rclone copyto --s3-no-check-bucket',
+        'https://s3.gra.io.cloud.ovh.net',
+        'cle-acces-s3',
+        'secret-s3',
+      ].join('\n') + '\n';
+    const r = lancer(['creer', 'ideal-test'], entrees);
+    expect(r.code, r.sortie).toBe(0);
+    const contenu = readFileSync(join(instances, 'ideal-test', 'instance.env'), 'utf8');
+    expect(contenu).toMatch(/^SAUVEGARDE_COPIE_CMD='rclone copyto --s3-no-check-bucket'$/m);
+    expect(contenu).toMatch(
+      /^RCLONE_CONFIG_HORS_ENDPOINT='https:\/\/s3\.gra\.io\.cloud\.ovh\.net'$/m,
+    );
+    expect(contenu).toMatch(/^RCLONE_CONFIG_HORS_ACCESS_KEY_ID='cle-acces-s3'$/m);
+    expect(contenu).toMatch(/^RCLONE_CONFIG_HORS_SECRET_ACCESS_KEY='secret-s3'$/m);
   });
 
   it('creer refuse une instance existante sans toucher son instance.env', () => {
