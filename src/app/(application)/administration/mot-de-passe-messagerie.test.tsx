@@ -20,7 +20,7 @@ vi.mock('./actions', () => ({
   testerMessagerie: (...a: unknown[]) => testerMessagerie(...a),
 }));
 
-const { FormulaireMessagerie, actionMessagerie, motDePasseObligatoire } =
+const { ChampMotDePasse, FormulaireMessagerie, actionMessagerie, motDePasseObligatoire } =
   await import('./formulaires');
 
 type Props = Record<string, unknown> & { children?: ReactNode };
@@ -126,5 +126,16 @@ describe('motDePasseObligatoire', () => {
     ['identifiant', 'autre'],
   ])('mot de passe enregistré mais %s modifié : obligatoire', (champ, valeur) => {
     expect(motDePasseObligatoire(valeurs, { ...connexion, [champ]: valeur }, true)).toBe(true);
+  });
+});
+
+describe('ChampMotDePasse', () => {
+  const champ = (defini: boolean, requis: boolean) =>
+    elements(ChampMotDePasse({ defini, requis })).find((e) => e.props.name === 'motDePasse');
+  it('mot de passe enregistré et connexion inchangée : « Remplacer » reste fermé', () => {
+    expect(champ(true, false)).toBeUndefined();
+  });
+  it('s’ouvre de lui-même quand le mot de passe devient obligatoire', () => {
+    expect(champ(true, true)?.props.required).toBe(true);
   });
 });

@@ -244,10 +244,13 @@ export function motDePasseObligatoire(
  * Champ mot de passe, avec son propre état : le formulaire le remonte (nouvelle `key`) après chaque enregistrement
  * réussi, ce qui vide la saisie et referme « Remplacer » quand un mot de passe est enregistré.
  */
-function ChampMotDePasse({ defini, requis }: { defini: boolean; requis: boolean }) {
+export function ChampMotDePasse({ defini, requis }: { defini: boolean; requis: boolean }) {
   const [remplacer, setRemplacer] = useState(!defini);
   const [secret, setSecret] = useState('');
-  if (!remplacer)
+  // Connexion modifiée avec un identifiant : le mot de passe devient obligatoire, le champ s'ouvre de lui-même
+  // (et reste ouvert, pour ne pas perdre une saisie si la connexion redevient identique).
+  if (requis && !remplacer) setRemplacer(true);
+  if (!remplacer && !requis)
     return (
       <p className={carte.ligne}>
         <span>Mot de passe ou clé d’API : défini</span>

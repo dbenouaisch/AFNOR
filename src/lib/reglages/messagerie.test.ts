@@ -56,7 +56,25 @@ describe('validerMessagerie', () => {
   ])('refuse une adresse IP interne (%s)', (hote) => {
     expect(() => validerMessagerie({ ...base, hote })).toThrow(/instance\.env/);
   });
-  it.each(['smtp.exemple.fr', '172.32.0.1', '8.8.8.8', '193.168.1.1'])(
+  it.each([
+    '127.1',
+    'localhost.',
+    'db.',
+    'clamav.',
+    '10.1',
+    '192.168.1',
+    '0x7f.1',
+    '0x7f.0.0.1',
+    '2130706433.0',
+    '127.000.0.1',
+    'mail.localhost',
+    'smtp.local',
+    'relais.internal',
+    'relais.internal.',
+  ])('refuse une forme détournée d’adresse interne (%s)', (hote) => {
+    expect(() => validerMessagerie({ ...base, hote })).toThrow(/instance\.env/);
+  });
+  it.each(['smtp.exemple.fr', 'smtp.exemple.fr.', '172.32.0.1', '8.8.8.8', '193.168.1.1'])(
     'accepte un serveur public (%s)',
     (hote) => {
       expect(validerMessagerie({ ...base, hote }).hote).toBe(hote);

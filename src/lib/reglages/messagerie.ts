@@ -38,15 +38,23 @@ const MSG_HOTE_INTERNE =
   'Serveur : un serveur interne (nom sans domaine, adresse locale ou privée) ne peut pas être réglé ici ; renseignez-le dans instance.env (MAIL_SMTP_URL).';
 
 /**
- * Réglage par l'interface : seulement un serveur joignable par son nom de domaine ou une adresse IP publique.
- * Refuse les noms sans point (services du réseau Docker : db, clamav, localhost…) et les adresses IPv4 de
- * bouclage, privées ou lien-local, pour qu'un compte administrateur ne puisse pas sonder le réseau interne.
+ * Réglage par l'interface : seulement un serveur joignable par son nom de domaine ou une adresse IPv4 publique.
+ * Refuse les noms sans domaine (services du réseau Docker : db, clamav, localhost…, avec ou sans point final),
+ * les domaines réservés au réseau local (.localhost, .local, .internal), les formes numériques abrégées ou
+ * hexadécimales qu'acceptent les résolveurs (127.1, 0x7f.1, 10.1…) et les adresses IPv4 de bouclage, privées ou
+ * lien-local, pour qu'un compte administrateur ne puisse pas sonder le réseau interne.
  */
-function hotePublic(hote: string): boolean {
-  if (!hote.includes('.')) return false;
-  const ip = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hote);
-  if (!ip) return true;
-  const [a, b] = [Number(ip[1]), Number(ip[2])];
+function hotePublic(saisi: string): boolean {
+  const hote = saisi.toLowerCase().replace(/\.$/, '');
+  const labels = hote.split('.');
+  if (labels.length < 2 || labels.some((l) => l === '')) return false;
+  if (/\.(localhost|local|internal)$/.test(hote)) return false;
+  if (!labels.every((l) => /^(0x[0-9a-f]+|\d+)$/.test(l))) return true;
+  // Entièrement numérique : seule une adresse décimale canonique à quatre octets est examinée.
+  const canonique =
+    labels.length === 4 && labels.every((l) => /^(0|[1-9]\d{0,2})$/.test(l) && Number(l) <= 255);
+  if (!canonique) return false;
+  const [a, b] = [Number(labels[0]), Number(labels[1])];
   if (a === 127 || a === 10 || a === 0) return false;
   if (a === 172 && b >= 16 && b <= 31) return false;
   if (a === 192 && b === 168) return false;
