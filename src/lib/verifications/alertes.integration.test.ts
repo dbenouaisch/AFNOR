@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from '../db';
 import type { Acteur } from '../droits';
 import { evaluerAlertesVerifications } from './alertes';
-import { definirApplicabilite, enregistrerVerification } from './service';
+import { annulerVerification, definirApplicabilite, enregistrerVerification } from './service';
 
 // Nécessite une base PostgreSQL migrée (INTEGRATION=1).
 const VERIF = new Date('2026-06-15T10:00:00.000Z');
@@ -185,5 +185,30 @@ describe('alertes d’échéance des vérifications', () => {
     });
     const ouvertes = (await alertes()).filter((x) => x.statut === 'OUVERTE');
     expect(ouvertes).toHaveLength(0);
+  });
+
+  it('couple redevenu JAMAIS (vérification annulée) : l’alerte ouverte reste intacte', async () => {
+    const jour = new Date('2028-05-31T02:00:00.000Z');
+    await definirApplicabilite(db, siege, { centreId, engagementId, applicable: true });
+    await evaluerAlertesVerifications(db, jour, portee());
+    const avant = (await alertes()).filter((x) => x.statut === 'OUVERTE');
+    expect(avant).toHaveLength(1);
+    expect(avant[0]!.niveau).toBe('ALERTE');
+    const actives = await db.verification.findMany({ where: { centreId, annuleeLe: null } });
+    for (const v of actives) await annulerVerification(db, gerant, v.id, 'Saisie erronée');
+    const nbNotifs = await db.notification.count({
+      where: { lien: `/controles?centre=${centreId}` },
+    });
+    expect(await evaluerAlertesVerifications(db, jour, portee())).toEqual({
+      ouvertes: 0,
+      escaladees: 0,
+      resolues: 0,
+    });
+    const apres = (await alertes()).filter((x) => x.statut === 'OUVERTE');
+    expect(apres).toHaveLength(1);
+    expect(apres[0]).toMatchObject({ id: avant[0]!.id, niveau: 'ALERTE', resolueLe: null });
+    expect(await db.notification.count({ where: { lien: `/controles?centre=${centreId}` } })).toBe(
+      nbNotifs,
+    );
   });
 });

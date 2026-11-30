@@ -52,7 +52,7 @@ async function prevenir(db: PrismaClient, c: EtatCouple, niveau: Niveau) {
 /**
  * Évalue les alertes d'échéance de vérification (famille VERIFICATION, indépendante des alertes de score).
  * Idempotent : une alerte ouverte par couple centre × engagement, une notification seulement quand le niveau monte.
- * Bientôt échu → ALERTE ; échu → ESCALADE ; tout autre statut résout l'alerte ouverte.
+ * Bientôt échu → ALERTE ; échu → ESCALADE ; à jour, sans preuve ou non applicable → résolue ; jamais vérifié → inchangé.
  */
 export async function evaluerAlertesVerifications(
   db: PrismaClient,
@@ -73,6 +73,7 @@ export async function evaluerAlertesVerifications(
   const ouverteParCle = new Map(ouvertes.map((a) => [`${a.centreId}|${a.engagementId}`, a]));
   const bilan: BilanAlertesVerifications = { ouvertes: 0, escaladees: 0, resolues: 0 };
   const vus = new Set<string>();
+  const statutParCle = new Map(couples.map((c) => [`${c.centreId}|${c.engagementId}`, c.statut]));
 
   for (const c of couples) {
     const cle = `${c.centreId}|${c.engagementId}`;
@@ -121,9 +122,12 @@ export async function evaluerAlertesVerifications(
     }
   }
 
-  // Les alertes ouvertes dont le couple n'est plus bientôt échu ni échu (vérifié, non applicable, annulé…) sont résolues.
+  // Résolution : couple vérifié (A_JOUR, SANS_PREUVE) ou NON_APPLICABLE. Un couple JAMAIS (vérification annulée)
+  // garde son alerte ouverte, intacte. Un couple que etatsCouples ne renvoie plus (centre désactivé, engagement
+  // hors référentiel actif) est résolu : il n'y a plus rien à surveiller.
   for (const a of ouvertes) {
-    if (vus.has(`${a.centreId}|${a.engagementId}`)) continue;
+    const cle = `${a.centreId}|${a.engagementId}`;
+    if (vus.has(cle) || statutParCle.get(cle) === 'JAMAIS') continue;
     await db.alerte.update({ where: { id: a.id }, data: { statut: 'RESOLUE', resolueLe: jour } });
     await journaliser(db, {
       utilisateurId: null,
