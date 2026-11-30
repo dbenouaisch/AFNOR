@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { depuisUrlSmtp, entetes, validerMessagerie } from './messagerie';
+import { configSmtp, depuisUrlSmtp, entetes, validerMessagerie } from './messagerie';
 
 const base = {
   hote: 'smtp.exemple.fr',
@@ -33,6 +33,46 @@ describe('validerMessagerie', () => {
   it('port hors 1–65535 refusé', () => {
     expect(() => validerMessagerie({ ...base, port: 0 })).toThrow(/1 et 65535/);
     expect(() => validerMessagerie({ ...base, port: 70000 })).toThrow(/1 et 65535/);
+  });
+  it('sans chiffrement, un identifiant est refusé (mot de passe en clair)', () => {
+    expect(() => validerMessagerie({ ...base, chiffrement: 'AUCUN' })).toThrow(/en clair/);
+    expect(validerMessagerie({ ...base, chiffrement: 'AUCUN', identifiant: '' }).chiffrement).toBe(
+      'AUCUN',
+    );
+  });
+  it.each(['db', 'clamav', 'localhost', 'smtp'])(
+    'refuse un nom d’hôte sans domaine (%s)',
+    (hote) => {
+      expect(() => validerMessagerie({ ...base, hote })).toThrow(/instance\.env/);
+    },
+  );
+  it.each([
+    '127.0.0.1',
+    '10.1.2.3',
+    '172.16.0.1',
+    '172.31.255.254',
+    '192.168.1.10',
+    '169.254.169.254',
+  ])('refuse une adresse IP interne (%s)', (hote) => {
+    expect(() => validerMessagerie({ ...base, hote })).toThrow(/instance\.env/);
+  });
+  it.each(['smtp.exemple.fr', '172.32.0.1', '8.8.8.8', '193.168.1.1'])(
+    'accepte un serveur public (%s)',
+    (hote) => {
+      expect(validerMessagerie({ ...base, hote }).hote).toBe(hote);
+    },
+  );
+});
+
+describe('configSmtp', () => {
+  it('fixe des délais de connexion, d’accueil et d’inactivité', () => {
+    const c = configSmtp(validerMessagerie(base), 'x');
+    expect(c.transport).toMatchObject({
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000,
+      auth: { user: 'cockpit', pass: 'x' },
+    });
   });
 });
 

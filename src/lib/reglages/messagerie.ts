@@ -34,31 +34,57 @@ const adresse = (libelle: string) =>
     .refine(sansRetourLigne, `${libelle} : ${MSG_LIGNE}`)
     .pipe(z.email(`${libelle} : adresse e-mail invalide.`));
 
-const Schema = z.object({
-  hote: z
-    .string({ error: 'Serveur : valeur obligatoire.' })
-    .trim()
-    .min(1, 'Serveur : valeur obligatoire.')
-    .max(253)
-    .regex(/^[A-Za-z0-9.\-_]+$/, 'Serveur : nom d’hôte invalide.'),
-  port: z
-    .number({ error: 'Port : nombre entier obligatoire.' })
-    .int('Port : nombre entier obligatoire.')
-    .min(1, 'Port : doit être compris entre 1 et 65535.')
-    .max(65535, 'Port : doit être compris entre 1 et 65535.'),
-  chiffrement: z.enum(['TLS', 'STARTTLS', 'AUCUN'], { error: 'Chiffrement : valeur invalide.' }),
-  identifiant: z.string().trim().max(254).refine(sansRetourLigne, `Identifiant : ${MSG_LIGNE}`),
-  adresseExpediteur: adresse('Adresse d’expédition'),
-  nomExpediteur: z
-    .string({ error: 'Nom d’expéditeur : valeur obligatoire.' })
-    .trim()
-    .min(1, 'Nom d’expéditeur : valeur obligatoire.')
-    .max(120)
-    .refine(sansRetourLigne, `Nom d’expéditeur : ${MSG_LIGNE}`),
-  adresseReponse: z
-    .union([z.literal(''), z.null(), z.undefined(), adresse('Adresse de réponse')])
-    .transform((v) => (v ? v : null)),
-});
+const MSG_HOTE_INTERNE =
+  'Serveur : un serveur interne (nom sans domaine, adresse locale ou privée) ne peut pas être réglé ici ; renseignez-le dans instance.env (MAIL_SMTP_URL).';
+
+/**
+ * Réglage par l'interface : seulement un serveur joignable par son nom de domaine ou une adresse IP publique.
+ * Refuse les noms sans point (services du réseau Docker : db, clamav, localhost…) et les adresses IPv4 de
+ * bouclage, privées ou lien-local, pour qu'un compte administrateur ne puisse pas sonder le réseau interne.
+ */
+function hotePublic(hote: string): boolean {
+  if (!hote.includes('.')) return false;
+  const ip = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hote);
+  if (!ip) return true;
+  const [a, b] = [Number(ip[1]), Number(ip[2])];
+  if (a === 127 || a === 10 || a === 0) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 169 && b === 254) return false;
+  return true;
+}
+
+const Schema = z
+  .object({
+    hote: z
+      .string({ error: 'Serveur : valeur obligatoire.' })
+      .trim()
+      .min(1, 'Serveur : valeur obligatoire.')
+      .max(253)
+      .regex(/^[A-Za-z0-9.\-_]+$/, 'Serveur : nom d’hôte invalide.')
+      .refine(hotePublic, MSG_HOTE_INTERNE),
+    port: z
+      .number({ error: 'Port : nombre entier obligatoire.' })
+      .int('Port : nombre entier obligatoire.')
+      .min(1, 'Port : doit être compris entre 1 et 65535.')
+      .max(65535, 'Port : doit être compris entre 1 et 65535.'),
+    chiffrement: z.enum(['TLS', 'STARTTLS', 'AUCUN'], { error: 'Chiffrement : valeur invalide.' }),
+    identifiant: z.string().trim().max(254).refine(sansRetourLigne, `Identifiant : ${MSG_LIGNE}`),
+    adresseExpediteur: adresse('Adresse d’expédition'),
+    nomExpediteur: z
+      .string({ error: 'Nom d’expéditeur : valeur obligatoire.' })
+      .trim()
+      .min(1, 'Nom d’expéditeur : valeur obligatoire.')
+      .max(120)
+      .refine(sansRetourLigne, `Nom d’expéditeur : ${MSG_LIGNE}`),
+    adresseReponse: z
+      .union([z.literal(''), z.null(), z.undefined(), adresse('Adresse de réponse')])
+      .transform((v) => (v ? v : null)),
+  })
+  .refine((r) => r.chiffrement !== 'AUCUN' || !r.identifiant, {
+    message:
+      'Chiffrement : « Aucun » est refusé avec un identifiant (le mot de passe circulerait en clair). Choisissez TLS ou STARTTLS, ou laissez l’identifiant vide.',
+  });
 
 /** Valide les données saisies ; lève une erreur lisible en français (une ligne par problème). */
 export function validerMessagerie(donnees: unknown): ReglagesMessagerie {
@@ -103,6 +129,10 @@ export function configSmtp(r: ReglagesMessagerie, motDePasse: string | null): Co
       secure: r.chiffrement === 'TLS',
       requireTLS: r.chiffrement === 'STARTTLS',
       ignoreTLS: r.chiffrement === 'AUCUN',
+      // Un serveur muet ne doit pas bloquer une action (test, invitation) pendant les minutes par défaut.
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 20000,
       ...(r.identifiant ? { auth: { user: r.identifiant, pass: motDePasse ?? '' } } : {}),
     },
     from: h.from,
