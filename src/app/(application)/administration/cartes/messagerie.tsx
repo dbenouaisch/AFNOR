@@ -1,6 +1,7 @@
 import type { EtatMessagerie } from '@/lib/reglages/messagerie';
 import styles from '../../coquille.module.css';
-import { Carte } from '../carte';
+import { Carte } from '@/ui/carte';
+import { Pastille } from '@/ui/pastille';
 import carte from '../carte.module.css';
 import { FormulaireMessagerie, RevenirMessagerie, type ValeursMessagerie } from '../formulaires';
 
@@ -35,6 +36,15 @@ export function CarteMessagerie({ etat }: { etat: EtatMessagerie }) {
       id="messagerie"
       titre="E-mails et notifications"
       description="Serveur d’envoi et expéditeur de tous les e-mails du Cockpit (invitations, alertes, notifications)."
+      statut={
+        etat.aRedefinir ? (
+          <Pastille variante="attention">À redéfinir</Pastille>
+        ) : etat.source === 'aucune' ? (
+          <Pastille variante="neutre">À configurer</Pastille>
+        ) : (
+          <Pastille variante="ok">Configuré</Pastille>
+        )
+      }
     >
       <p className={carte.etat}>
         {etat.aRedefinir ? (

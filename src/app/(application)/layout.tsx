@@ -17,6 +17,7 @@ import {
   type ItemMenu,
 } from './navigation';
 import styles from './coquille.module.css';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
 
 /**
  * Les pages sont regroupées par besoin : piloter (accueil, centres), agir (actions, audits, alertes),
@@ -125,9 +126,7 @@ export default async function CoquilleApplication({ children }: { children: Reac
               {aUneAdministration(acteur) ? <Link href="/gestion">Administration</Link> : null}
               <Link href="/securite">Sécurité du compte</Link>
               <form action={deconnecter}>
-                <button type="submit" className={styles.deconnexion}>
-                  Se déconnecter
-                </button>
+                <BoutonEnvoi className={styles.deconnexion}>Se déconnecter</BoutonEnvoi>
               </form>
             </div>
           </MenuCompte>

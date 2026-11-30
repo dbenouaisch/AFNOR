@@ -9,6 +9,7 @@ import { peut } from '@/lib/droits';
 import styles from '../../../coquille.module.css';
 import { BoutonEnvoyer, BoutonsValidation } from './actions-ligne';
 import { DepotFichiers } from './depot';
+import { Pastille } from '@/ui/pastille';
 
 export const metadata = { title: 'Preuves et documents' };
 
@@ -79,15 +80,15 @@ export default async function PageDocuments({ params }: { params: Promise<{ id: 
 
       <section aria-label="Règles de visibilité" className={styles.formulaire}>
         <span>
-          <span className={styles.pastille}>Centre seulement</span> visible de l’équipe du centre.
+          <Pastille variante="info">Centre seulement</Pastille> visible de l’équipe du centre.
         </span>
         <span>
-          <span className={styles.pastille}>Réseau qualité</span> après « Envoyer au siège » :
-          qualité, contrôleurs, directeur régional (succursales de sa région).
+          <Pastille variante="info">Réseau qualité</Pastille> après « Envoyer au siège » : qualité,
+          contrôleurs, directeur régional (succursales de sa région).
         </span>
         <span>
-          <span className={styles.pastille}>Privé qualité</span> réservé à la qualité, jamais
-          visible du centre.
+          <Pastille variante="info">Privé qualité</Pastille> réservé à la qualité, jamais visible du
+          centre.
         </span>
       </section>
 
@@ -138,14 +139,14 @@ export default async function PageDocuments({ params }: { params: Promise<{ id: 
                 </td>
                 <td>v{v.numero}</td>
                 <td>
-                  <span className={styles.pastille}>{VISIBILITES[d.visibilite]}</span>
+                  <Pastille variante="info">{VISIBILITES[d.visibilite]}</Pastille>
                 </td>
                 <td>
-                  <span className={styles.pastille}>{STATUTS[d.statut]}</span>
+                  <Pastille variante="info">{STATUTS[d.statut]}</Pastille>
                   {renouveler ? (
                     <>
                       {' '}
-                      <span className={styles.pastille}>À renouveler</span>
+                      <Pastille variante="info">À renouveler</Pastille>
                     </>
                   ) : null}
                 </td>

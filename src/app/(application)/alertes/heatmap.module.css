@@ -27,7 +27,7 @@
   min-width: 3.25rem;
   text-align: center;
   padding: 0.3rem 0.25rem;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 .danger {
   background: var(--color-danger-bg);

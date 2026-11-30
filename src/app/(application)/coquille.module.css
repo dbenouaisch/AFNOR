@@ -4,26 +4,26 @@
 .entete {
   background: linear-gradient(120deg, var(--color-navy-deep), var(--color-navy) 70%);
   color: var(--color-navy-tint);
-  padding: 0 32px;
+  padding: 0 var(--space-8);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 24px;
+  gap: var(--space-2) var(--space-6);
   min-height: 64px;
   /* Menu toujours visible : il reste en haut de l'écran pendant le défilement. */
   position: sticky;
   top: 0;
   z-index: 50;
-  box-shadow: 0 8px 24px -12px rgb(31 39 69 / 0.6);
-  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--color-navy-deep) 60%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-on-navy) 6%, transparent);
 }
 .marque {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   font-weight: 600;
-  color: #fff;
+  color: var(--color-on-navy);
   text-decoration: none;
 }
 .logo {
@@ -33,8 +33,8 @@
   border-radius: 50%;
   background: url(/logo.png) center / cover no-repeat;
   box-shadow:
-    0 2px 10px rgb(0 0 0 / 0.35),
-    0 0 0 1.5px rgb(255 255 255 / 0.35);
+    0 2px 10px color-mix(in srgb, var(--color-ink) 35%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--color-on-navy) 35%, transparent);
 }
 .marqueTexte {
   display: flex;
@@ -50,13 +50,13 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(228 231 243 / 0.65);
+  color: color-mix(in srgb, var(--color-navy-tint) 65%, transparent);
 }
 .utilisateur {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
+  gap: var(--space-1) var(--space-4);
   font-size: 14px;
 }
 .cloche {
@@ -66,11 +66,11 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--color-on-navy);
   transition: background 0.15s;
 }
 .cloche:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--color-on-navy) 12%, transparent);
 }
 .badge {
   position: absolute;
@@ -79,9 +79,9 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-orange);
-  color: #fff;
+  color: var(--color-on-navy);
   font-size: 11px;
   font-weight: 700;
   line-height: 18px;
@@ -96,8 +96,8 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 0 8px 0 4px;
-  border-radius: 999px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   list-style: none;
   transition: background 0.15s;
@@ -108,10 +108,10 @@
 .compteBouton::after {
   content: '▾';
   font-size: 12px;
-  color: rgb(228 231 243 / 0.7);
+  color: color-mix(in srgb, var(--color-navy-tint) 70%, transparent);
 }
 .compteBouton:hover {
-  background: rgb(255 255 255 / 0.09);
+  background: color-mix(in srgb, var(--color-on-navy) 9%, transparent);
 }
 .avatar {
   width: 34px;
@@ -119,9 +119,9 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgb(255 255 255 / 0.16);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-on-navy) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-on-navy) 20%, transparent);
+  color: var(--color-on-navy);
   font-size: 13px;
   font-weight: 700;
 }
@@ -132,10 +132,10 @@
 }
 .compteNom small {
   font-size: 11.5px;
-  color: rgb(228 231 243 / 0.7);
+  color: color-mix(in srgb, var(--color-navy-tint) 70%, transparent);
 }
 .nomUtilisateur {
-  color: #fff;
+  color: var(--color-on-navy);
   font-weight: 600;
 }
 .compteMenu {
@@ -145,7 +145,7 @@
   min-width: 220px;
   display: flex;
   flex-direction: column;
-  padding: 8px;
+  padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -155,7 +155,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-navy);
   font-weight: 500;
@@ -167,7 +167,7 @@
 .deconnexion {
   width: 100%;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -186,13 +186,13 @@
   order: 4;
   flex: 1 0 100%;
   display: flex;
-  gap: 4px;
-  padding: 8px 0 10px;
-  margin: 0 -32px;
-  padding-left: 32px;
-  padding-right: 32px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
-  background: rgb(0 0 0 / 0.16);
+  gap: var(--space-1);
+  padding: var(--space-2) 0 10px;
+  margin: 0 calc(-1 * var(--space-8));
+  padding-left: var(--space-8);
+  padding-right: var(--space-8);
+  border-top: 1px solid color-mix(in srgb, var(--color-on-navy) 8%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
   overflow-x: auto;
 }
 .sousLien,
@@ -201,26 +201,26 @@
   display: flex;
   align-items: center;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 13.5px;
   font-weight: 500;
-  color: rgb(228 231 243 / 0.78);
+  color: color-mix(in srgb, var(--color-navy-tint) 78%, transparent);
   text-decoration: none;
   white-space: nowrap;
 }
 .sousLien:hover {
-  color: #fff;
-  background: rgb(255 255 255 / 0.08);
+  color: var(--color-on-navy);
+  background: color-mix(in srgb, var(--color-on-navy) 8%, transparent);
 }
 .sousLienActif {
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-navy-deep);
   font-weight: 600;
 }
 .contenu {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 40px 32px 72px;
+  padding: var(--space-10) var(--space-8) 72px;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -229,7 +229,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-bottom: 20px;
+  padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--color-border);
   position: relative;
 }
@@ -240,7 +240,7 @@
   bottom: -1px;
   width: 72px;
   height: 3px;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   background: var(--color-orange);
 }
 .entetePage h1 {
@@ -261,19 +261,19 @@
 .cartes {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: var(--space-5);
 }
 .carte {
   flex: 1 1 340px;
   min-width: 0;
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
-  padding: 24px;
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .carte h2 {
   font-size: 22px;
@@ -299,7 +299,7 @@
   justify-content: center;
   border-radius: var(--radius-sm);
   background: linear-gradient(135deg, var(--color-navy), var(--color-navy-deep));
-  color: #fff;
+  color: var(--color-on-navy);
   font-weight: 600;
   text-decoration: none;
   box-shadow: var(--shadow-sm);
@@ -321,8 +321,8 @@
   display: flex;
   align-items: center;
   padding: 0 14px;
-  border-radius: 999px;
-  color: rgb(228 231 243 / 0.82);
+  border-radius: var(--radius-pill);
+  color: color-mix(in srgb, var(--color-navy-tint) 82%, transparent);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -331,12 +331,12 @@
     color 0.15s;
 }
 .lien:hover {
-  background: rgb(255 255 255 / 0.09);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-on-navy) 9%, transparent);
+  color: var(--color-on-navy);
 }
 .lienActif {
-  background: rgb(255 255 255 / 0.15);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-on-navy) 15%, transparent);
+  color: var(--color-on-navy);
   font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--color-orange);
 }
@@ -349,10 +349,10 @@
   align-items: flex-end;
   gap: 14px 18px;
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  padding: 20px 24px;
+  padding: var(--space-5) var(--space-6);
 }
 .champ {
   display: flex;
@@ -374,13 +374,13 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: linear-gradient(135deg, var(--color-navy), var(--color-navy-deep));
-  color: #fff;
+  color: var(--color-on-navy);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
   box-shadow:
-    0 1px 2px rgb(31 39 69 / 0.2),
-    0 6px 14px -6px rgb(31 39 69 / 0.5);
+    0 1px 2px color-mix(in srgb, var(--color-navy-deep) 20%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--color-navy-deep) 50%, transparent);
   transition:
     transform 0.15s,
     box-shadow 0.15s,
@@ -389,8 +389,8 @@
 .bouton:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow:
-    0 2px 4px rgb(31 39 69 / 0.2),
-    0 10px 20px -8px rgb(31 39 69 / 0.55);
+    0 2px 4px color-mix(in srgb, var(--color-navy-deep) 20%, transparent),
+    0 10px 20px -8px color-mix(in srgb, var(--color-navy-deep) 55%, transparent);
 }
 .bouton:disabled {
   opacity: 0.55;
@@ -398,7 +398,7 @@
 }
 .boutonSecondaire {
   composes: bouton;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-navy);
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-sm);
@@ -412,7 +412,7 @@
   border-collapse: separate;
   border-spacing: 0;
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   overflow: hidden;
@@ -421,7 +421,7 @@
 .tableau td {
   text-align: left;
   padding: 14px 18px;
-  border-top: 1px solid #edeff5;
+  border-top: 1px solid var(--color-divider);
   vertical-align: middle;
 }
 .tableau th {
@@ -431,21 +431,13 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);
-  background: #f7f8fb;
+  background: var(--color-surface-2);
 }
 .tableau tbody tr {
   transition: background 0.12s;
 }
 .tableau tbody tr:hover {
-  background: #fafbfd;
-}
-.pastille {
-  display: inline-block;
-  padding: 3px 11px;
-  border-radius: 999px;
-  background: #e4e7f3;
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--color-surface-2);
 }
 .erreur {
   color: var(--color-danger);
@@ -458,7 +450,7 @@
 .navigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--space-1);
   margin-right: auto;
   margin-left: 28px;
 }
@@ -467,23 +459,23 @@
 .depot {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .zoneDepot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 20px;
+  gap: var(--space-3) var(--space-5);
   padding: 28px;
   border: 2px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-muted);
 }
 .zoneDepotActive {
   border-color: var(--color-navy);
-  background: #e4e7f3;
+  background: var(--color-navy-tint);
 }
 .envois {
   list-style: none;
@@ -497,13 +489,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: var(--space-2) var(--space-4);
 }
 .ligneAction {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: var(--space-2) 14px;
 }
 
 /* Téléphone (écran 7) : champs pleine largeur, cibles tactiles de 44 px, validation toujours accessible. */
@@ -516,7 +508,7 @@
   .formulaire {
     flex-direction: column;
     align-items: stretch;
-    padding: 12px;
+    padding: var(--space-3);
   }
   .formulaire .champ,
   .formulaire .champ input,
@@ -529,7 +521,7 @@
   .formulaire .bouton,
   .formulaire .boutonSecondaire {
     width: 100%;
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 }
 
@@ -541,11 +533,11 @@
 /* Téléphone : le menu défile sur une seule ligne au lieu de prendre la moitié de l'écran. */
 @media (max-width: 640px) {
   .entete {
-    padding: 8px 12px;
-    gap: 0 12px;
+    padding: var(--space-2) var(--space-3);
+    gap: 0 var(--space-3);
   }
   .contenu {
-    padding: 24px 16px 56px;
+    padding: var(--space-6) var(--space-4) 56px;
   }
   .entetePage h1 {
     font-size: 28px;
@@ -554,7 +546,7 @@
     order: 3;
     flex: 1 0 100%;
     margin-left: 0;
-    gap: 4px;
+    gap: var(--space-1);
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
@@ -565,9 +557,9 @@
     display: none;
   }
   .sousNavigation {
-    margin: 0 -12px;
-    padding-left: 12px;
-    padding-right: 12px;
+    margin: 0 calc(-1 * var(--space-3));
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
   }
   :global(html) {
     scroll-padding-top: 120px;
@@ -581,14 +573,14 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 14px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgb(48 57 92 / 0.07);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-navy) 7%, transparent);
   color: var(--color-navy);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 .retourAdministration:hover {
-  background: rgb(48 57 92 / 0.13);
+  background: color-mix(in srgb, var(--color-navy) 13%, transparent);
 }

@@ -1,11 +1,11 @@
 .lienDocuments {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 999px;
-  background: #fff;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-sm);
   color: var(--color-navy);
@@ -21,20 +21,20 @@
 }
 .critere {
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 .critere + .critere {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 .critere summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 22px;
+  gap: var(--space-3);
+  padding: var(--space-4) 22px;
   cursor: pointer;
   list-style: none;
   color: var(--color-navy-deep);
@@ -52,14 +52,14 @@
   transform: rotate(180deg);
 }
 .critere[open] summary {
-  border-bottom: 1px solid #edeff5;
+  border-bottom: 1px solid var(--color-divider);
 }
 .compte {
   font-size: 12px;
   color: var(--color-muted);
   background: var(--color-track);
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .critere table {
   width: 100%;
@@ -68,8 +68,8 @@
 .critere th,
 .critere td {
   text-align: left;
-  padding: 12px 22px;
-  border-top: 1px solid #edeff5;
+  padding: var(--space-3) 22px;
+  border-top: 1px solid var(--color-divider);
 }
 .critere th {
   border-top: 0;
@@ -77,5 +77,5 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-muted);
-  background: #f7f8fb;
+  background: var(--color-surface-2);
 }

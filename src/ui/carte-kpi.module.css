@@ -3,9 +3,9 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 22px 24px;
+  padding: 22px var(--space-6);
   background: var(--color-surface);
-  border: 1px solid rgb(218 221 232 / 0.7);
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }

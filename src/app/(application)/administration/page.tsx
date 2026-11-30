@@ -16,7 +16,7 @@ import { lireEtatMessagerie } from '@/lib/reglages/messagerie';
 import { applicationDropbox } from '@/lib/stockage';
 import styles from '../coquille.module.css';
 import { basculerCentre, lancerEvaluation } from './actions';
-import { Carte, Cartes } from './carte';
+import { Carte, Cartes } from '@/ui/carte';
 import carte from './carte.module.css';
 import { CarteDropbox, dossierEffectif, messageRetourDropbox } from './cartes/dropbox';
 import { CarteMessagerie } from './cartes/messagerie';
@@ -26,6 +26,8 @@ import {
   FormulaireSeuils,
   FormulaireSociete,
 } from './formulaires';
+import { BoutonEnvoi } from '@/ui/bouton-envoi';
+import { Pastille } from '@/ui/pastille';
 
 export const metadata = { title: 'Administration' };
 
@@ -131,15 +133,17 @@ export default async function PageAdministration({
                     <td>{gerantsDuCentre(c) || '—'}</td>
                     <td>{c.societe.nom}</td>
                     <td>
-                      <span className={styles.pastille}>{c.actif ? 'Actif' : 'Désactivé'}</span>
+                      <Pastille variante={c.actif ? 'ok' : 'neutre'}>
+                        {c.actif ? 'Actif' : 'Désactivé'}
+                      </Pastille>
                     </td>
                     <td>
                       <form action={basculerCentre}>
                         <input type="hidden" name="centreId" value={c.id} />
                         <input type="hidden" name="actif" value={String(!c.actif)} />
-                        <button type="submit" className={styles.boutonSecondaire}>
+                        <BoutonEnvoi className={styles.boutonSecondaire}>
                           {c.actif ? 'Désactiver' : 'Réactiver'}
-                        </button>
+                        </BoutonEnvoi>
                       </form>
                     </td>
                   </tr>
@@ -157,9 +161,9 @@ export default async function PageAdministration({
           <FormulaireSeuils {...seuils} />
           <h3>Évaluation des règles</h3>
           <form action={lancerEvaluation} className={carte.ligne}>
-            <button type="submit" className={styles.boutonSecondaire}>
+            <BoutonEnvoi className={styles.boutonSecondaire}>
               Lancer l’évaluation maintenant
-            </button>
+            </BoutonEnvoi>
             <span className={carte.aide}>
               Rejouable sans risque ; l’évaluation tourne aussi chaque nuit.
             </span>

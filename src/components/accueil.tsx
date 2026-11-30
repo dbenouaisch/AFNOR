@@ -202,8 +202,8 @@ export function CourbeEvolution({
     >
       <defs>
         <linearGradient id="degradeAire" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#30395c" stopOpacity="0.28" />
-          <stop offset="100%" stopColor="#30395c" stopOpacity="0" />
+          <stop offset="0%" style={{ stopColor: 'var(--color-navy)', stopOpacity: 0.28 }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-navy)', stopOpacity: 0 }} />
         </linearGradient>
       </defs>
       {graduations.map((v) => (
