@@ -23,6 +23,8 @@ const rendre = async () =>
 
 describe('page Sécurité du compte', () => {
   beforeEach(() => {
+    // Le .env de développement peut désactiver le double facteur (MFA_OBLIGATOIRE=0) : le test l'impose.
+    vi.stubEnv('MFA_OBLIGATOIRE', '1');
     session.acteur = {
       id: 'u1',
       roleGlobal: 'SIEGE_QUALITE',

@@ -1,17 +1,91 @@
+/* Bandeau de synthèse : part à jour à gauche, compteurs-filtres à droite. */
+.synthese {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.couverture {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.etiquette {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.grandChiffre {
+  font-family: var(--font-heading);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
 .compteurs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.compteurs li {
+.compteurs a {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 14px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.compteurs a:hover {
+  border-color: var(--color-border-strong);
+}
+.compteurs a.compteurActif {
+  border-color: var(--color-navy);
+}
+.compteurs strong {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.compteurs strong[data-statut='ECHU'] {
+  color: var(--color-danger);
+}
+.compteurs a > span {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+@media (max-width: 900px) {
+  .synthese {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compteurs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Barre empilée des statuts (à jour, bientôt, sans preuve, échu) sur fond « jamais vérifié ». */
+.barre {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
+}
+.barre > span {
+  display: block;
+  height: 100%;
 }
 .filtres {
   display: flex;
@@ -45,7 +119,7 @@
   font-size: 14px;
 }
 .defilement {
-  max-height: 70vh;
+  max-height: 75vh;
   overflow: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -58,50 +132,195 @@
 }
 .matrice th,
 .matrice td {
-  padding: 6px 8px;
   border-bottom: 1px solid var(--color-divider);
-  text-align: left;
   vertical-align: middle;
 }
 .matrice thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--color-surface-2);
-  font-size: 12px;
+  background: var(--color-surface);
+}
+/* Le nom des thèmes occupe la première ligne d'en-tête ; les engagements la seconde, collée sous elle. */
+.theme {
+  height: 34px;
+  padding: 0 10px;
+  border-left: 1px solid var(--color-border);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
   white-space: nowrap;
+  color: var(--color-muted);
 }
 .matrice thead tr:nth-child(2) th {
-  top: 33px;
+  top: 34px;
 }
-.matrice tbody th,
-.matrice thead tr:first-child th:first-child {
+.nomEngagement {
+  min-width: 88px;
+  max-width: 88px;
+  padding: 6px 6px 8px;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--color-border);
+}
+.nomEngagement span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--color-text-2);
+  hyphens: auto;
+}
+/* Colonne des centres figée à gauche pendant le défilement horizontal. */
+.colCentre {
   position: sticky;
   left: 0;
   z-index: 1;
+  min-width: 220px;
+  padding: 8px 14px;
   background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  text-align: left;
+}
+.matrice thead .colCentre {
+  z-index: 3;
+  vertical-align: bottom;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.matrice tbody .colCentre a {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
   white-space: nowrap;
 }
-.matrice thead tr:first-child th:first-child {
-  z-index: 3;
+.matrice tbody .colCentre a:hover {
+  text-decoration: underline;
+}
+.progression {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.miniBarre {
+  width: 96px;
+  height: 6px;
+}
+.urgent {
+  font-weight: 700;
+  color: var(--color-danger);
+}
+.matrice tbody tr:hover > * {
   background: var(--color-surface-2);
 }
 .cellule {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  text-decoration: none;
+  min-width: 88px;
+  padding: 8px 0;
+  text-align: center;
 }
-/* Marqueur texte (jamais la couleur seule) d'une dernière vérification sans preuve. */
-.sansPreuve {
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--color-orange-soft);
-  color: var(--color-orange-text);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
+.cellule a {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-xs);
+}
+.cellule a:hover .carre,
+.cellule a:focus-visible .carre {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+/* Un carré par statut ; un symbole double la couleur pour « sans preuve » (!) et « échu » (×). */
+.carre {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  vertical-align: middle;
+}
+.carreAJour {
+  background: var(--color-ok);
+}
+.carreBientot {
+  background: var(--color-warn-bar);
+}
+.carreSansPreuve {
+  background: var(--color-orange);
+}
+.carreEchu {
+  background: var(--color-danger);
+}
+.carreJamais {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+}
+.carreNonApplicable {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-border) 0 2px,
+    var(--color-surface) 2px 5px
+  );
+}
+.carre.carreSansPreuve::after,
+.carre.carreEchu::after {
+  position: absolute;
+  inset: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: var(--color-surface);
+}
+.carre.carreSansPreuve::after {
+  content: '!';
+}
+.carre.carreEchu::after {
+  content: '×';
+}
+/* Dernière vérification sans preuve alors que le statut est autre (bientôt, échu) : point blanc dans le coin. */
+.marqueSansPreuve {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-orange);
+}
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--color-muted);
+}
+.legende li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legende .carre {
+  width: 14px;
+  height: 14px;
+}
+.legende .carre::after {
+  content: none;
 }
 .vide {
   color: var(--color-muted);

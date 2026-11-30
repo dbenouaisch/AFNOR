@@ -14,8 +14,8 @@ import type { ParamsUrl } from '../centres/tri-filtres';
 import styles from '../coquille.module.css';
 import controles from './controles.module.css';
 import { Liste } from './liste';
-import { Matrice } from './matrice';
-import { PastilleStatut } from './pastille-statut';
+import { LegendeCarres, Matrice } from './matrice';
+import { Synthese } from './synthese';
 
 export const metadata = { title: 'Contrôles' };
 
@@ -86,8 +86,6 @@ export default async function PageControles({
 
   const criteres = [...new Set(lignes.map((l) => l.engagement.critere))];
   const parCritere = critere ? lignes.filter((l) => l.engagement.critere === critere) : lignes;
-  const compteurs = new Map<StatutControle, number>(STATUTS.map((s) => [s, 0]));
-  for (const l of parCritere) compteurs.set(l.statut, (compteurs.get(l.statut) ?? 0) + 1);
   const affichees = statut ? parCritere.filter((l) => l.statut === statut) : parCritere;
 
   // Droit de saisie : `peut` tranche centre par centre (région et type du centre).
@@ -126,13 +124,19 @@ export default async function PageControles({
           <Link href="/controles">Retour à la matrice</Link>
         </p>
       ) : null}
-      <ul className={controles.compteurs} aria-label="Nombre de contrôles par statut">
-        {STATUTS.map((s) => (
-          <li key={s}>
-            <PastilleStatut statut={s} /> {compteurs.get(s)}
-          </li>
-        ))}
-      </ul>
+      <Synthese
+        lignes={parCritere}
+        statutActif={statut}
+        parametres={Object.fromEntries(
+          Object.entries({
+            vue: vueDemandee,
+            centre: centreId,
+            engagement: engagementId,
+            region: regionFiltree,
+            critere,
+          }).filter((e): e is [string, string] => Boolean(e[1])),
+        )}
+      />
       <form method="get" className={controles.filtres}>
         <input type="hidden" name="vue" value={vue} />
         {centreCourant ? <input type="hidden" name="centre" value={centreCourant} /> : null}
@@ -184,7 +188,10 @@ export default async function PageControles({
         parCritere.length === 0 ? (
           <p className={styles.note}>Aucun contrôle à afficher.</p>
         ) : (
-          <Matrice lignes={parCritere} statutAffiche={statut} />
+          <>
+            <Matrice lignes={parCritere} statutAffiche={statut} />
+            <LegendeCarres />
+          </>
         )
       ) : (
         <Liste
