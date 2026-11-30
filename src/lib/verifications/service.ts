@@ -21,8 +21,11 @@ const debutDuJour = (d: Date) => new Date(Math.floor(d.getTime() / JOUR_MS) * JO
 /** Erreur de saisie qui ne correspond à aucun code métier (format, entité introuvable). */
 export class SaisieVerificationInvalide extends Error {}
 
+const Uuid = z.string().uuid();
+
 /** Charge le centre et vérifie le droit ; centre inconnu et droit absent donnent la même réponse `INTERDIT`. */
 async function centreAutorise(db: PrismaClient, acteur: Acteur, action: Action, centreId: string) {
+  if (!Uuid.safeParse(centreId).success) throw new ErreurVerification('INTERDIT');
   const centre = await db.centre.findUnique({ where: { id: centreId } });
   if (
     !centre ||
@@ -40,7 +43,6 @@ function transaction<T>(db: PrismaClient, f: (tx: PrismaClient) => Promise<T>): 
   return db.$transaction((tx) => f(tx as unknown as PrismaClient));
 }
 
-const Uuid = z.string().uuid();
 const Jour = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -286,7 +288,7 @@ async function seuilJours(db: PrismaClient): Promise<number> {
   return Number.isFinite(n) && n >= 0 ? n : SEUIL_PAR_DEFAUT_JOURS;
 }
 
-/** Requête commune : un état par couple centre actif × engagement (jamais vérifiés compris), sans contrôle de droit. */
+/** Requête commune : un état par couple centre actif × engagement du référentiel actif (jamais vérifiés compris), sans contrôle de droit. */
 async function etatsDetailles(
   db: PrismaClient,
   centreWhere: Prisma.CentreWhereInput,
@@ -300,7 +302,12 @@ async function etatsDetailles(
       orderBy: { nom: 'asc' },
     }),
     db.engagement.findMany({
-      where: engagementId ? { id: engagementId } : {},
+      where: {
+        AND: [
+          { critere: { referentiel: { actif: true } } },
+          engagementId ? { id: engagementId } : {},
+        ],
+      },
       include: { critere: { select: { libelle: true, ordre: true } } },
       orderBy: [{ critere: { ordre: 'asc' } }, { ordre: 'asc' }],
     }),
@@ -371,6 +378,12 @@ export async function lireRegistre(
   filtre: { centreId?: string; engagementId?: string },
   aujourdhui: Date = new Date(),
 ): Promise<LigneRegistre[]> {
+  if (
+    (filtre.centreId !== undefined && !Uuid.safeParse(filtre.centreId).success) ||
+    (filtre.engagementId !== undefined && !Uuid.safeParse(filtre.engagementId).success)
+  ) {
+    throw new ErreurVerification('INTERDIT');
+  }
   const where: Prisma.CentreWhereInput[] = [clauseCentres(perimetre(acteur, 'REGISTRE_LIRE'))];
   if (filtre.centreId) where.push({ id: filtre.centreId });
   const lignes = await etatsDetailles(db, { AND: where }, filtre.engagementId, aujourdhui);
@@ -421,7 +434,7 @@ export async function historique(
   engagementId: string,
 ): Promise<VerificationDetaillee[]> {
   await centreAutorise(db, acteur, 'REGISTRE_LIRE', centreId);
-  if (!Uuid.safeParse(engagementId).success) return [];
+  if (!Uuid.safeParse(engagementId).success) throw new ErreurVerification('INTERDIT');
   return db.verification.findMany({
     where: { centreId, engagementId },
     include: inclusionVerification,

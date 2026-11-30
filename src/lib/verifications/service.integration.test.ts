@@ -38,6 +38,8 @@ describe('registre des vérifications en base', () => {
   let eng1 = '';
   let eng2 = '';
   let eng3 = '';
+  let engInactif = '';
+  let referentielInactifId = '';
   let docOk = '';
   let docEch = '';
   let vOk = '';
@@ -108,7 +110,7 @@ describe('registre des vérifications en base', () => {
         revision: 'v',
         miseAJourLe: new Date('2026-01-01T00:00:00.000Z'),
         applicableDepuis: new Date('2026-01-01T00:00:00.000Z'),
-        actif: false,
+        actif: true,
       },
     });
     const critere = await db.critere.create({
@@ -124,6 +126,25 @@ describe('registre des vérifications en base', () => {
     eng1 = await mkEng(1);
     eng2 = await mkEng(2);
     eng3 = await mkEng(3);
+
+    const refInactif = await db.referentiel.create({
+      data: {
+        code: `Test-${s}-i`,
+        revision: 'v',
+        miseAJourLe: new Date('2026-01-01T00:00:00.000Z'),
+        applicableDepuis: new Date('2026-01-01T00:00:00.000Z'),
+        actif: false,
+      },
+    });
+    referentielInactifId = refInactif.id;
+    const critereInactif = await db.critere.create({
+      data: { referentielId: refInactif.id, code: `I${s}`, libelle: `Test-${s}-ci`, ordre: 901 },
+    });
+    engInactif = (
+      await db.engagement.create({
+        data: { critereId: critereInactif.id, libelle: `Test-${s}-ei`, ordre: 1 },
+      })
+    ).id;
 
     ({ doc: docOk, version: vOk } = await nouveauDoc(centreId, eng1, { statut: 'VALIDE' }));
     ({ doc: docEch, version: vEch } = await nouveauDoc(centreId, eng1, {
@@ -155,6 +176,9 @@ describe('registre des vérifications en base', () => {
     await db.journalActivite.deleteMany({
       where: { OR: [{ entiteId: { in: centres } }, { utilisateurId: userId }] },
     });
+    await db.engagement.deleteMany({ where: { critere: { referentielId: referentielInactifId } } });
+    await db.critere.deleteMany({ where: { referentielId: referentielInactifId } });
+    await db.referentiel.deleteMany({ where: { id: referentielInactifId } });
     await db.engagement.deleteMany({ where: { critereId } });
     const critere = await db.critere.findUnique({ where: { id: critereId } });
     await db.critere.deleteMany({ where: { id: critereId } });
@@ -345,7 +369,7 @@ describe('registre des vérifications en base', () => {
 
   it('le registre a une ligne par engagement, et etatsCouples couvre les mêmes couples', async () => {
     const lignes = await lireRegistre(db, gerant, { centreId }, AUJOURDHUI);
-    const n = await db.engagement.count();
+    const n = await db.engagement.count({ where: { critere: { referentiel: { actif: true } } } });
     expect(lignes).toHaveLength(n);
     expect(await lireRegistre(db, collabAutre, { centreId }, AUJOURDHUI)).toEqual([]);
     const etats = await etatsCouples(db, [centreId], AUJOURDHUI);
@@ -354,6 +378,20 @@ describe('registre des vérifications en base', () => {
     expect(e1.statut).toBe('A_JOUR');
     expect(jour(e1.echeance)).toBe('2026-09-15');
     expect(await etatsCouples(db, [], AUJOURDHUI)).toEqual([]);
+    expect(lignes.some((l) => l.engagement.id === engInactif)).toBe(false);
+    expect(etats.some((e) => e.engagementId === engInactif)).toBe(false);
+    expect(
+      await lireRegistre(db, siege, { centreId, engagementId: engInactif }, AUJOURDHUI),
+    ).toEqual([]);
+  });
+
+  it('un identifiant qui n’est pas un UUID est refusé sans interroger la base', async () => {
+    const e = { centreId: 'pas-un-uuid', engagementId: eng1, verifieLe: '2026-06-10' };
+    expect(await code(enregistrerVerification(db, collab, e, AUJOURDHUI))).toBe('INTERDIT');
+    expect(await code(lireRegistre(db, siege, { centreId: 'x' }, AUJOURDHUI))).toBe('INTERDIT');
+    expect(await code(historique(db, siege, 'x', eng1))).toBe('INTERDIT');
+    expect(await code(historique(db, siege, centreId, 'x'))).toBe('INTERDIT');
+    expect(await code(annulerVerification(db, gerant, 'x', 'm'))).toBe('INTERDIT');
   });
 
   it('chaque écriture est journalisée', async () => {
