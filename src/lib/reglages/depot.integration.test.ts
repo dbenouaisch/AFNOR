@@ -16,7 +16,8 @@ describe('dépôt des réglages', () => {
   });
 
   afterEach(() => {
-    process.env.SESSION_SECRET = secretSession;
+    if (secretSession === undefined) delete process.env.SESSION_SECRET;
+    else process.env.SESSION_SECRET = secretSession;
   });
 
   afterAll(async () => {
@@ -72,6 +73,12 @@ describe('dépôt des réglages', () => {
     expect(l.valeur).toEqual({ dossier: '/x' });
     expect(l.modifieLe).toBeInstanceOf(Date);
     expect(l).not.toHaveProperty('secret');
+  });
+
+  it("SESSION_SECRET absent : lireReglage échoue (erreur d'environnement), pas a_redefinir", async () => {
+    await ecrireReglage(db, 'dropbox', { dossier: '/x' }, 'jeton', acteurId);
+    delete process.env.SESSION_SECRET;
+    await expect(lireReglage(db, 'dropbox')).rejects.toThrow(/SESSION_SECRET/);
   });
 
   it('effacerReglage → absent', async () => {

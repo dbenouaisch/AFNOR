@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
-import { chiffrer, dechiffrer } from '../auth/chiffrement';
+import { chiffrer, dechiffrer, type UsageChiffrement } from '../auth/chiffrement';
 import { getSessionSecret } from '../env';
 
 // Dépôt des réglages d'administration. Le secret n'est jamais stocké ni renvoyé en clair hors de ce module :
@@ -13,7 +13,7 @@ export type LectureReglage<T> =
   // Le secret existe mais ne se déchiffre plus (SESSION_SECRET changé) : l'administrateur doit le ressaisir.
   | { etat: 'a_redefinir'; valeur: T; modifieLe: Date };
 
-const USAGE = 'reglages';
+const USAGE: UsageChiffrement = 'reglages';
 
 export async function lireReglage<T>(
   db: PrismaClient,
@@ -24,8 +24,10 @@ export async function lireReglage<T>(
   const valeur = ligne.valeur as T;
   const modifieLe = ligne.updatedAt;
   if (ligne.secretChiffre === null) return { etat: 'present', valeur, secret: null, modifieLe };
+  // Lu hors du try : une variable d'environnement absente ou invalide est une panne, pas un secret à redéfinir.
+  const secretSession = getSessionSecret();
   try {
-    const secret = dechiffrer(ligne.secretChiffre, getSessionSecret(), USAGE);
+    const secret = dechiffrer(ligne.secretChiffre, secretSession, USAGE);
     return { etat: 'present', valeur, secret, modifieLe };
   } catch {
     return { etat: 'a_redefinir', valeur, modifieLe };
