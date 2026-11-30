@@ -312,6 +312,8 @@ cmd_reinitialiser() {
       erreur "la sauvegarde de ce jour (${dump:-introuvable}) n'a pas été copiée dans $copie : réinitialisation abandonnée, rien n'a été effacé."
     echo "Sauvegarde copiée : $copie/$dump"
   fi
+  # Plus aucune écriture dans la base ni dans Dropbox pendant l'effacement (envois, tâches de nuit).
+  compose stop app worker
   compose run --rm --no-deps --build migrate pnpm stockage:vider "$client/$env"
   compose down -v
   compose up -d --build

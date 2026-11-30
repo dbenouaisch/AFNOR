@@ -239,6 +239,7 @@ describe('instance.sh', () => {
       ['ps', / ps --status running --services$/],
       ['sauvegarder', / exec -T sauvegarde sauvegarder\.sh$/],
       ['copier', / cp sauvegarde:\/sauvegardes\/\. /],
+      ['arreter', / stop app worker$/],
       ['vider', / run --rm --no-deps --build migrate pnpm stockage:vider ideal\/test$/],
       ['down', / down -v$/],
       ['up', / up -d --build$/],
@@ -255,6 +256,7 @@ describe('instance.sh', () => {
       'ps',
       'sauvegarder',
       'copier',
+      'arreter',
       'vider',
       'down',
       'up',
@@ -348,6 +350,7 @@ case " $* " in
     [ "$ECHEC" = cp-vide ] || head -c 2048 /dev/zero >"$dest/cockpit-20261130-120000.dump.enc"
     [ "$ECHEC" = cp-ancienne ] && mv "$dest/cockpit-20261130-120000.dump.enc" "$dest/cockpit-20261129-120000.dump.enc"
     ;;
+  *" stop "*) [ "$ECHEC" = stop ] && exit 1 ;;
   *" run "*) [ "$ECHEC" = run ] && exit 1 ;;
 esac
 exit 0
@@ -384,13 +387,13 @@ exit 0
     return { ...r, appels };
   }
 
-  it('enchaîne git, sauvegarde, copie vérifiée, vidage, down -v puis up', () => {
+  it('enchaîne git, sauvegarde, copie vérifiée, arrêt, vidage, down -v puis up', () => {
     const r = reinitialiser('');
     expect(r.code, r.sortie).toBe(0);
     const resume = r.appels.map((a) =>
-      a.startsWith('git ') ? 'git' : (/ (ps|exec|cp|run|down|up) /.exec(`${a} `)?.[1] ?? a),
+      a.startsWith('git ') ? 'git' : (/ (ps|exec|cp|stop|run|down|up) /.exec(`${a} `)?.[1] ?? a),
     );
-    expect(resume).toEqual(['git', 'git', 'git', 'ps', 'exec', 'cp', 'run', 'down', 'up']);
+    expect(resume).toEqual(['git', 'git', 'git', 'ps', 'exec', 'cp', 'stop', 'run', 'down', 'up']);
   });
 
   for (const [echec, attendu] of [
@@ -400,6 +403,7 @@ exit 0
     ['cp', /./],
     ['cp-vide', /n'a pas été copiée/],
     ['cp-ancienne', /n'a pas été copiée/],
+    ['stop', /./],
     ['run', /./],
   ] as const) {
     it(`s’arrête sans down -v si « ${echec} » échoue`, () => {
@@ -408,6 +412,9 @@ exit 0
       expect(r.sortie).toMatch(attendu);
       expect(r.appels.filter((a) => / down/.test(a))).toEqual([]);
       if (echec !== 'run') expect(r.appels.filter((a) => / run /.test(a))).toEqual([]);
+      // Les services ne sont arrêtés qu'après la copie vérifiée des sauvegardes.
+      if (!['stop', 'run'].includes(echec))
+        expect(r.appels.filter((a) => / stop /.test(a))).toEqual([]);
     });
   }
 });
