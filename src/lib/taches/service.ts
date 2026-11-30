@@ -4,7 +4,8 @@ import { invaliderCourrier } from '../courrier';
 import { evaluerAlertes } from '../alertes/service';
 import { surveillerImports } from '../imports/surveillance';
 import { espaceEffectif } from '../reglages/dropbox';
-import { espaceStockage, getStockage, invaliderStockage, resoudreStockage } from '../stockage';
+import { espaceStockage, getStockage, invaliderStockage } from '../stockage';
+import { stockageEffectif } from '../stockage/resolution';
 import { reconcilierStockage, sonderStockage } from '../stockage/sante';
 import { journaliser } from '../journal';
 import { notifier } from '../notifications/service';
@@ -32,7 +33,8 @@ export const TACHES: readonly DefinitionTache[] = [
 
 /** La sonde vise le dossier des dépôts (sous-dossier compris) et passe même quand les dépôts sont désactivés. */
 async function sonderEspaceEffectif(db: PrismaClient, jour: Date) {
-  const { service } = await resoudreStockage();
+  // Service brut (pas l'interrupteur Actif) mais erreurs expurgées : elles finissent dans le journal des tâches.
+  const service = await stockageEffectif();
   return sonderStockage(service, await espaceEffectif(db), jour.toISOString().slice(0, 10));
 }
 

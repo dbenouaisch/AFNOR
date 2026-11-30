@@ -39,10 +39,12 @@ export interface StockageResout {
   /** Jeton en base, pour l'expurger des messages d'erreur. */
   jeton: string | null;
 }
-let cache: Promise<StockageResout> | undefined;
+// Cache sur globalThis (comme le client Prisma, db.ts) : Next.js embarque une copie de ce module par bundle
+// (actions serveur, route handlers) ; une invalidation après enregistrement doit les atteindre toutes.
+const partage = globalThis as unknown as { cacheStockage?: Promise<StockageResout> };
 
 export function invaliderStockage(): void {
-  cache = undefined;
+  partage.cacheStockage = undefined;
 }
 
 const ADMIN = '(Administration > Intégrations et stockage)';
@@ -65,10 +67,10 @@ async function resoudre(): Promise<StockageResout> {
 
 /** Configuration courante (cache). Ne vérifie pas l'interrupteur Actif : la sonde l'utilise. */
 export function resoudreStockage(): Promise<StockageResout> {
-  const demande = (cache ??= resoudre());
+  const demande = (partage.cacheStockage ??= resoudre());
   // Une résolution en échec ne reste pas en cache : la correction par l'administrateur serait ignorée.
   demande.catch(() => {
-    if (cache === demande) invaliderStockage();
+    if (partage.cacheStockage === demande) invaliderStockage();
   });
   return demande;
 }
@@ -80,21 +82,31 @@ function verifierEspace(key: string): void {
   }
 }
 
+/** Toujours expurgé (jeton brut, base64, encodé URL) dès qu'un jeton en base est utilisé. */
+function expurgerErreur(e: unknown, jeton: string | null): unknown {
+  if (!jeton) return e;
+  if (e instanceof Error) {
+    const propre = expurger(e.message, jeton);
+    // Erreur intacte quand elle ne cite pas le jeton : ses classes (ObjetIntrouvable…) restent reconnaissables.
+    return propre !== e.message ? new Error(propre) : e;
+  }
+  return new Error(expurger(String(e), jeton));
+}
+
 async function executer<T>(op: (r: StockageResout) => Promise<T>): Promise<T> {
   const r = await resoudreStockage();
   try {
     return await op(r);
   } catch (e) {
-    // Toujours expurgé (jeton brut, base64, encodé URL) dès qu'un jeton en base est utilisé.
-    if (r.jeton) {
-      if (e instanceof Error) {
-        const propre = expurger(e.message, r.jeton);
-        if (propre !== e.message) throw new Error(propre);
-        throw e;
-      }
-      throw new Error(expurger(String(e), r.jeton));
-    }
-    throw e;
+    throw expurgerErreur(e, r.jeton);
+  }
+}
+
+async function* listerExpurge(r: StockageResout, prefix: string) {
+  try {
+    yield* r.service.list(prefix);
+  } catch (e) {
+    throw expurgerErreur(e, r.jeton);
   }
 }
 
@@ -125,9 +137,46 @@ class StockageResolu implements StorageService {
     });
   }
   async *list(prefix: string) {
-    const r = await resoudreStockage();
-    yield* r.service.list(prefix);
+    yield* listerExpurge(await resoudreStockage(), prefix);
   }
 }
 
 export const stockageResolu: StorageService = new StockageResolu();
+
+/** Service résolu une fois, sans l'interrupteur Actif ni contrôle d'espace, erreurs expurgées du jeton en base. */
+class StockageEffectif implements StorageService {
+  constructor(private readonly r: StockageResout) {}
+  private async op<T>(f: (s: StorageService) => Promise<T>): Promise<T> {
+    try {
+      return await f(this.r.service);
+    } catch (e) {
+      throw expurgerErreur(e, this.r.jeton);
+    }
+  }
+  put(key: string, body: Buffer, meta: MetaObjet) {
+    return this.op((s) => s.put(key, body, meta));
+  }
+  get(key: string) {
+    return this.op((s) => s.get(key));
+  }
+  exists(key: string) {
+    return this.op((s) => s.exists(key));
+  }
+  delete(key: string) {
+    return this.op((s) => s.delete(key));
+  }
+  move(from: string, to: string) {
+    return this.op((s) => s.move(from, to));
+  }
+  list(prefix: string) {
+    return listerExpurge(this.r, prefix);
+  }
+}
+
+/**
+ * Compte réellement utilisé (réglage en base d'abord, sinon instance.env), même quand les dépôts sont désactivés :
+ * sonde de nuit et scripts d'exploitation (stockage:verifier, stockage:vider).
+ */
+export async function stockageEffectif(): Promise<StorageService> {
+  return new StockageEffectif(await resoudreStockage());
+}
