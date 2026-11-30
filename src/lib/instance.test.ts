@@ -8,7 +8,8 @@ describe('parseIdentite', () => {
       clientNom: 'Idéal Audition',
       environnement: 'dev',
     });
-    expect(parseIdentite({ NODE_ENV: 'test' }).environnement).toBe('test');
+    // Les tests ne doivent jamais viser la vraie racine Dropbox ideal/test.
+    expect(parseIdentite({ NODE_ENV: 'test' }).environnement).toBe('dev');
   });
 
   it('lit les variables', () => {

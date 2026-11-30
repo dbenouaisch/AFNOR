@@ -16,7 +16,7 @@ describe('imports en base', () => {
     db,
     stockage,
     antivirus: new AntivirusSimule(),
-    espace: 'ideal/test',
+    espace: 'ideal/dev',
     clePseudonymisation: 'cle-de-test-pour-la-pseudonymisation-32+',
   };
   const debut = new Date();

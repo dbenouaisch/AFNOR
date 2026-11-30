@@ -54,7 +54,9 @@ export function parseIdentite(source: Record<string, string | undefined>): Ident
   return {
     clientId: CLIENT_ID ?? 'ideal',
     clientNom: CLIENT_NOM ?? 'Idéal Audition',
-    environnement: ENVIRONNEMENT ?? (NODE_ENV === 'test' ? 'test' : 'dev'),
+    // Hors production, sans ENVIRONNEMENT : « dev », y compris sous NODE_ENV=test, pour que les tests ne visent
+    // jamais la racine de stockage d'une vraie installation de test (ex. /cockpit-nf518/ideal/test/).
+    environnement: ENVIRONNEMENT ?? 'dev',
   };
 }
 

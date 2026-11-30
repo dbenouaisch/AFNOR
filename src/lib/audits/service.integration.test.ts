@@ -305,7 +305,7 @@ describe('audits en base', () => {
       db,
       stockage: new InMemoryStorageService(),
       antivirus: new AntivirusSimule(),
-      espace: 'ideal/test',
+      espace: 'ideal/dev',
     };
     const fichier = { nomFichier: 'rapport.pdf', contenu: Buffer.from('%PDF-1.7 rapport') };
     await expect(deposerRapportAudit(deps, gerant, auditId, fichier)).rejects.toBeInstanceOf(

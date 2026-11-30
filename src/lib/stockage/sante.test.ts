@@ -5,7 +5,7 @@ import { InMemoryStorageService } from './memoire';
 import { reconcilierStockage, sonderStockage } from './sante';
 import { verifierCle } from './types';
 
-const ENV = 'ideal/test';
+const ENV = 'ideal/dev';
 const meta = (b: Buffer) => ({ size: b.length, contentType: 'text/plain', sha256: 'x' });
 const dbFactice = (docs: string[], imports: (string | null)[]) =>
   ({
@@ -22,8 +22,8 @@ describe('clés de stockage', () => {
       cleImport(ENV, 'COSIUM', '2026-11-01', 'i1'),
       cleSonde(ENV, '2026-11-29'),
     ];
-    expect(cles[0]).toBe('/cockpit-nf518/ideal/test/documents/c1/d1/v2');
-    expect(cles[1]).toBe('/cockpit-nf518/ideal/test/imports/cosium/2026/11/i1');
+    expect(cles[0]).toBe('/cockpit-nf518/ideal/dev/documents/c1/d1/v2');
+    expect(cles[1]).toBe('/cockpit-nf518/ideal/dev/imports/cosium/2026/11/i1');
     for (const c of cles) expect(() => verifierCle(c)).not.toThrow();
   });
 });
