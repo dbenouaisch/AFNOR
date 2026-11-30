@@ -55,7 +55,11 @@ describe('registre des vérifications en base', () => {
   const nouveauDoc = async (
     cId: string,
     engId: string,
-    extra: { statut?: 'VALIDE' | 'REFUSE'; echeance?: Date } = {},
+    extra: {
+      statut?: 'VALIDE' | 'REFUSE';
+      echeance?: Date;
+      visibilite?: 'CENTRE' | 'PRIVE_QUALITE';
+    } = {},
   ) => {
     const d = await db.document.create({
       data: {
@@ -205,6 +209,7 @@ describe('registre des vérifications en base', () => {
     const l = await ligne(eng1, collab);
     expect(l.statut).toBe('A_JOUR');
     expect(l.derniere?.preuve).toEqual({
+      lisible: true,
       documentId: docOk,
       version: 1,
       titre: `Test-${s}-d`,
@@ -388,6 +393,86 @@ describe('registre des vérifications en base', () => {
     expect(
       await lireRegistre(db, siege, { centreId, engagementId: engInactif }, AUJOURDHUI),
     ).toEqual([]);
+  });
+
+  it('centre inactif et engagement hors du référentiel actif : refusés', async () => {
+    const e = { centreId, verifieLe: '2026-06-10', confirmeSansPreuve: true };
+    expect(
+      await code(
+        enregistrerVerification(db, collab, { ...e, engagementId: engInactif }, AUJOURDHUI),
+      ),
+    ).toBe('INTERDIT');
+    expect(
+      await code(
+        definirApplicabilite(db, siege, {
+          centreId,
+          engagementId: engInactif,
+          applicable: false,
+          motif: 'x',
+        }),
+      ),
+    ).toBe('INTERDIT');
+    expect(await code(reglerDureeValidite(db, siege, engInactif, 6))).toBe('INTERDIT');
+    expect(
+      (await db.engagement.findUniqueOrThrow({ where: { id: engInactif } })).dureeValiditeMois,
+    ).toBe(12);
+    await db.centre.update({ where: { id: centreId }, data: { actif: false } });
+    try {
+      expect(
+        await code(enregistrerVerification(db, collab, { ...e, engagementId: eng3 }, AUJOURDHUI)),
+      ).toBe('INTERDIT');
+    } finally {
+      await db.centre.update({ where: { id: centreId }, data: { actif: true } });
+    }
+  });
+
+  it('preuve que l’acteur ne peut pas lire : refusée à la saisie, masquée au registre et à l’historique', async () => {
+    const prive = await nouveauDoc(centreId, eng3, {
+      statut: 'VALIDE',
+      visibilite: 'PRIVE_QUALITE',
+    });
+    expect(
+      await code(
+        enregistrerVerification(
+          db,
+          collab,
+          {
+            centreId,
+            engagementId: eng3,
+            verifieLe: '2026-06-14',
+            documentVersionId: prive.version,
+          },
+          AUJOURDHUI,
+        ),
+      ),
+    ).toBe('PREUVE_INVALIDE');
+    // Une vérification existante (saisie avant un changement de visibilité) pointe vers ce document.
+    await db.verification.create({
+      data: {
+        centreId,
+        engagementId: eng3,
+        verifiePar: userId,
+        verifieLe: new Date('2026-06-14T00:00:00.000Z'),
+        echeance: new Date('2027-06-14T00:00:00.000Z'),
+        origineEcheance: 'DUREE_ENGAGEMENT',
+        documentVersionId: prive.version,
+        sansPreuve: false,
+      },
+    });
+    expect((await ligne(eng3, collab)).derniere?.preuve).toEqual({
+      lisible: false,
+      retiree: false,
+    });
+    expect((await ligne(eng3, siege)).derniere?.preuve).toEqual({
+      lisible: true,
+      documentId: prive.doc,
+      version: 1,
+      titre: `Test-${s}-d`,
+      retiree: false,
+    });
+    const h = await historique(db, collab, centreId, eng3);
+    expect(h[0]?.preuve).toEqual({ lisible: false, retiree: false });
+    expect(JSON.stringify(h)).not.toContain(`Test-${s}-d`);
   });
 
   it('un identifiant qui n’est pas un UUID est refusé sans interroger la base', async () => {

@@ -27,7 +27,8 @@ const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) |
 /**
  * Tableau de bord des vérifications NF518 : matrice centres × engagements pour le réseau, vue d'un centre
  * (un acteur limité à un seul centre y arrive directement) ou d'un engagement. Les droits sont appliqués par `lireRegistre`.
- * Le filtre `critere` porte sur le libellé du critère (le registre n'expose pas son code).
+ * Le filtre `critere` porte sur le libellé du critère (le registre n'expose pas son code) ; `region` sur l'id de la région,
+ * proposé parmi les régions des centres visibles (matrice et vue engagement).
  */
 export default async function PageControles({
   searchParams,
@@ -42,6 +43,7 @@ export default async function PageControles({
   const statut = STATUTS.find((s) => s === un(p.statut));
   // `critere` est le libellé du critère (LigneRegistre n'expose pas son code), pas un code.
   const critere = un(p.critere);
+  const region = un(p.region);
   const vueDemandee = un(p.vue);
 
   let vue: Vue = vueDemandee === 'centre' || vueDemandee === 'engagement' ? vueDemandee : 'matrice';
@@ -69,6 +71,18 @@ export default async function PageControles({
   const centreCourant = vue === 'centre' ? (centreId ?? centreUnique) : undefined;
   if (vue === 'centre') lignes = lignes.filter((l) => l.centre.id === centreCourant);
   if (vue !== 'matrice' && lignes.length === 0) notFound();
+
+  // Régions proposées : celles des centres du périmètre de l'acteur (avant filtrage).
+  const regions =
+    vue === 'centre'
+      ? []
+      : await db.region.findMany({
+          where: { id: { in: [...new Set(lignes.map((l) => l.centre.regionId))] } },
+          select: { id: true, nom: true },
+          orderBy: { nom: 'asc' },
+        });
+  const regionFiltree = vue !== 'centre' ? region : undefined;
+  if (regionFiltree) lignes = lignes.filter((l) => l.centre.regionId === regionFiltree);
 
   const criteres = [...new Set(lignes.map((l) => l.engagement.critere))];
   const parCritere = critere ? lignes.filter((l) => l.engagement.critere === critere) : lignes;
@@ -124,6 +138,19 @@ export default async function PageControles({
         {centreCourant ? <input type="hidden" name="centre" value={centreCourant} /> : null}
         {vue === 'engagement' && engagementId ? (
           <input type="hidden" name="engagement" value={engagementId} />
+        ) : null}
+        {vue !== 'centre' ? (
+          <label>
+            Région
+            <select name="region" defaultValue={regionFiltree ?? ''}>
+              <option value="">Toutes</option>
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.nom}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : null}
         {vue !== 'engagement' ? (
           <label>

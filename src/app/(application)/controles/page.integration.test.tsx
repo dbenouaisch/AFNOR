@@ -18,11 +18,18 @@ vi.mock('next/navigation', () => ({
 }));
 
 const { default: PageControles } = await import('./page');
+const { default: PageVerification } = await import('./[centreId]/[engagementId]/page');
 const { basculerApplicabilite } = await import('./actions');
 
 const rendre = async (params: Record<string, string> = {}, acteur?: Acteur) => {
   if (acteur) garde.acteur = acteur;
   return renderToStaticMarkup(await PageControles({ searchParams: Promise.resolve(params) }));
+};
+const rendreCouple = async (centreId: string, engagementId: string, acteur: Acteur) => {
+  garde.acteur = acteur;
+  return renderToStaticMarkup(
+    await PageVerification({ params: Promise.resolve({ centreId, engagementId }) }),
+  );
 };
 
 // Nécessite une base PostgreSQL migrée avec le référentiel actif (pnpm test:integration).
@@ -42,6 +49,7 @@ describe('page Contrôles', () => {
   let docRetire = '';
   let siege: Acteur;
   let collab: Acteur;
+  let gerant: Acteur;
   let directeur: Acteur;
 
   beforeAll(async () => {
@@ -91,15 +99,16 @@ describe('page Contrôles', () => {
     );
     const rel = (d: number) => new Date(auj.getTime() + d * 86_400_000);
     void jour;
-    const doc = async (engagementId: string, supprime: boolean) => {
+    const doc = async (engagementId: string, supprime: boolean, prive = false) => {
       const d = await db.document.create({
         data: {
           centreId: c1,
           engagementId,
-          titre: `Test-${s}-doc`,
+          titre: prive ? `Test-${s}-prive` : `Test-${s}-doc`,
           deposePar: userId,
           statut: 'VALIDE',
           supprimeLe: supprime ? new Date() : null,
+          visibilite: prive ? 'PRIVE_QUALITE' : 'CENTRE',
         },
       });
       const v = await db.documentVersion.create({
@@ -116,7 +125,10 @@ describe('page Contrôles', () => {
       });
       return { d: d.id, v: v.id };
     };
-    const verif = (engagementId: string, extra: { documentVersionId?: string; echeance: Date }) =>
+    const verif = (
+      engagementId: string,
+      extra: { documentVersionId?: string; echeance: Date; verifieLe?: Date; sansPreuve?: boolean },
+    ) =>
       db.verification.create({
         data: {
           centreId: c1,
@@ -131,6 +143,10 @@ describe('page Contrôles', () => {
     const ok = await doc(engs[0]!, false);
     docOk = ok.d;
     await verif(engs[0]!, { documentVersionId: ok.v, echeance: rel(300) });
+    // Historique de engs[0] : une preuve que le collaborateur ne peut pas lire, une version disparue.
+    const prive = await doc(engs[0]!, false, true);
+    await verif(engs[0]!, { documentVersionId: prive.v, echeance: rel(200), verifieLe: rel(-10) });
+    await verif(engs[0]!, { echeance: rel(100), verifieLe: rel(-20), sansPreuve: false });
     const retire = await doc(engs[1]!, true);
     docRetire = retire.d;
     await verif(engs[1]!, { documentVersionId: retire.v, echeance: rel(300) });
@@ -141,6 +157,7 @@ describe('page Contrôles', () => {
     });
     siege = { id: userId, actif: true, roleGlobal: 'SIEGE_QUALITE', affectations: [] };
     collab = { id: userId, actif: true, affectations: [{ centreId: c1, role: 'COLLABORATEUR' }] };
+    gerant = { id: userId, actif: true, affectations: [{ centreId: c1, role: 'GERANT' }] };
     directeur = {
       id: userId,
       actif: true,
@@ -279,5 +296,59 @@ describe('page Contrôles', () => {
     expect(fin.match(/>Rendre applicable</g)!.length).toBe(
       (avant.match(/>Rendre applicable</g) ?? []).length,
     );
+  });
+
+  it('filtre de région : matrice et vue engagement, régions du périmètre proposées', async () => {
+    const tout = await rendre({}, siege);
+    expect(tout).toContain(`<option value="${regionA}">Test-${s}-ra</option>`);
+    expect(tout).toContain(`<option value="${regionB}">Test-${s}-rb</option>`);
+    const b = await rendre({ region: regionB }, siege);
+    expect(b).toContain('Matrice des contrôles');
+    expect(b).toContain(`centre=${c3}`);
+    expect(b).not.toContain(`centre=${c1}`);
+    expect(b).not.toContain(`centre=${c2}`);
+    const a = await rendre({ vue: 'engagement', engagement: engs[0]!, region: regionA }, siege);
+    const corps = a.split('<tbody>')[1]!;
+    expect(corps).toContain(`centre=${c1}`);
+    expect(corps).toContain(`centre=${c2}`);
+    expect(corps).not.toContain(`centre=${c3}`);
+    // Le directeur régional ne se voit proposer que sa région.
+    const dir = await rendre({}, directeur);
+    expect(dir).toContain(`<option value="${regionA}">`);
+    expect(dir).not.toContain(`<option value="${regionB}">`);
+  });
+
+  it('matrice : une cellule ouvre la page du couple et signale « sans preuve » même échue', async () => {
+    const html = await rendre({ region: regionA }, siege);
+    expect(html).toContain(`href="/controles?vue=centre&amp;centre=${c1}"`);
+    const cellule = (e: string) =>
+      new RegExp(`href="/controles/${c1}/${e}"[^>]*>(.*?)</a>`).exec(html)?.[1] ?? '';
+    // engs[3] : dernière vérification sans preuve, échue.
+    expect(cellule(engs[3]!)).toContain('Échu');
+    expect(cellule(engs[3]!)).toMatch(/_sansPreuve_[a-zA-Z0-9]+">sans preuve</);
+    // engs[0] : avec preuve ; engs[2] : « Validé sans preuve » suffit.
+    expect(cellule(engs[0]!)).not.toContain('_sansPreuve_');
+    expect(cellule(engs[2]!)).toContain('Validé sans preuve');
+    expect(cellule(engs[2]!)).not.toContain('_sansPreuve_');
+  });
+
+  it('page du couple : preuves lisibles en lien, illisibles « preuve jointe », version absente « preuve retirée »', async () => {
+    const html = await rendreCouple(c1, engs[0]!, collab);
+    const historique = html.split('aria-label="Historique"')[1]!;
+    expect(historique).toContain(`href="/api/documents/${docOk}/view?v=3"`);
+    expect(historique).toContain('preuve jointe');
+    expect(historique).toContain('preuve retirée');
+    // Ni le sélecteur ni l'historique ne citent le document que le collaborateur ne peut pas lire.
+    expect(html).not.toContain(`Test-${s}-prive`);
+    const parSiege = await rendreCouple(c1, engs[0]!, siege);
+    expect(parSiege).toContain(`Test-${s}-prive (v3)`);
+    const retire = await rendreCouple(c1, engs[1]!, collab);
+    expect(retire).toContain('preuve retirée');
+    expect(retire).not.toContain(`/api/documents/${docRetire}/`);
+  });
+
+  it('lien « Déposer une preuve » : au gérant, pas au collaborateur', async () => {
+    expect(await rendreCouple(c1, engs[0]!, gerant)).toContain('Déposer une preuve');
+    expect(await rendreCouple(c1, engs[0]!, collab)).not.toContain('Déposer une preuve');
   });
 });

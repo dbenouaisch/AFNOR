@@ -1,28 +1,12 @@
 import Link from 'next/link';
 import type { LigneRegistre } from '@/lib/verifications/service';
-import { Pastille } from '@/ui/pastille';
 import { Tableau, type Colonne } from '@/ui/tableau';
 import { Applicabilite } from './applicabilite';
 import { PastilleStatut } from './pastille-statut';
+import { Preuve } from './preuve';
 import styles from './controles.module.css';
 
 const date = (d: Date) => d.toLocaleDateString('fr-FR', { timeZone: 'UTC' });
-
-function Preuve({ ligne }: { ligne: LigneRegistre }) {
-  const d = ligne.derniere;
-  if (!d) return <span className={styles.vide}>—</span>;
-  if (d.sansPreuve) return <Pastille variante="doux">sans preuve</Pastille>;
-  if (!d.preuve || d.preuve.retiree) return <span className={styles.vide}>preuve retirée</span>;
-  return (
-    <a
-      href={`/api/documents/${d.preuve.documentId}/view?v=${d.preuve.version}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {d.preuve.titre}
-    </a>
-  );
-}
 
 /** Une ligne par engagement (vue centre) ou par centre (vue engagement). `peutVerifier` : ids des centres où l'acteur peut saisir. */
 export function Liste({
@@ -68,7 +52,16 @@ export function Liste({
       titre: 'Échéance',
       rendu: (l) => (l.derniere ? date(l.derniere.echeance) : '—'),
     },
-    { cle: 'preuve', titre: 'Preuve', rendu: (l) => <Preuve ligne={l} /> },
+    {
+      cle: 'preuve',
+      titre: 'Preuve',
+      rendu: (l) =>
+        l.derniere ? (
+          <Preuve sansPreuve={l.derniere.sansPreuve} preuve={l.derniere.preuve} />
+        ) : (
+          <span className={styles.vide}>—</span>
+        ),
+    },
     {
       cle: 'action',
       titre: 'Action',

@@ -34,6 +34,7 @@ export function FormulaireVerification({
   centreId,
   engagementId,
   documents,
+  peutDeposer = false,
   dureeValiditeMois,
   aujourdhui,
   minimum,
@@ -41,6 +42,8 @@ export function FormulaireVerification({
   centreId: string;
   engagementId: string;
   documents: DocumentChoisissable[];
+  /** Droit de déposer un fichier dans ce centre : affiche le lien « Déposer une preuve ». */
+  peutDeposer?: boolean;
   dureeValiditeMois: number;
   /** Jours AAAA-MM-JJ calculés côté serveur (même valeur à l'hydratation). */
   aujourdhui: string;
@@ -87,9 +90,11 @@ export function FormulaireVerification({
           ))}
         </select>
       </label>
-      <p className={styles.note}>
-        <Link href={`/centres/${centreId}/documents`}>Déposer une preuve</Link>
-      </p>
+      {peutDeposer ? (
+        <p className={styles.note}>
+          <Link href={`/centres/${centreId}/documents`}>Déposer une preuve</Link>
+        </p>
+      ) : null}
       <label className={styles.champ}>
         Date du contrôle
         <input
@@ -125,6 +130,8 @@ export function FormulaireVerification({
           onClick={(e) => {
             if (!documentVersionId) {
               e.preventDefault();
+              // Validation native d'abord (date requise, bornes) : la boîte ne s'ouvre que sur un formulaire valide.
+              if (e.currentTarget.form?.reportValidity() === false) return;
               boite.current?.showModal();
             }
           }}
@@ -147,7 +154,12 @@ export function FormulaireVerification({
             name="confirmeSansPreuve"
             value="1"
             className={styles.bouton}
-            onClick={() => boite.current?.close()}
+            onClick={(e) => {
+              // Envoi par requestSubmit : la validation native s'applique et ce bouton porte confirmeSansPreuve=1.
+              e.preventDefault();
+              boite.current?.close();
+              e.currentTarget.form?.requestSubmit(e.currentTarget);
+            }}
           >
             Confirmer
           </button>

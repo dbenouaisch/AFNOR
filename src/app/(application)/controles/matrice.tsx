@@ -3,7 +3,15 @@ import type { LigneRegistre } from '@/lib/verifications/service';
 import { PastilleStatut } from './pastille-statut';
 import styles from './controles.module.css';
 
-/** Centres en lignes, engagements en colonnes groupés par critère. Une cellule ouvre la vue du centre. */
+/**
+ * Centres en lignes, engagements en colonnes groupés par critère. Une cellule ouvre la page du couple centre × engagement ;
+ * l'en-tête de ligne ouvre la vue du centre. Une dernière vérification sans preuve est signalée en texte (« sans preuve »),
+ * même quand le statut est « bientôt » ou « échu ».
+ */
+/** « Validé sans preuve » le dit déjà ; « non applicable » n'a plus de preuve à montrer. */
+const sansPreuveSignale = (l: LigneRegistre) =>
+  l.derniere?.sansPreuve === true && l.statut !== 'SANS_PREUVE' && l.statut !== 'NON_APPLICABLE';
+
 export function Matrice({
   lignes,
   statutAffiche,
@@ -78,11 +86,14 @@ export function Matrice({
                   <td key={e.id} className={debuts.has(e.id) ? styles.groupe : undefined}>
                     {visible ? (
                       <Link
-                        href={`/controles?vue=centre&centre=${centreId}`}
+                        href={`/controles/${centreId}/${e.id}`}
                         className={styles.cellule}
                         title={`${nom} : ${e.libelle}`}
                       >
                         <PastilleStatut statut={l.statut} />
+                        {sansPreuveSignale(l) ? (
+                          <span className={styles.sansPreuve}>sans preuve</span>
+                        ) : null}
                       </Link>
                     ) : (
                       <span className={styles.vide} aria-hidden="true">

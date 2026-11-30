@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Prisma, PrismaClient, Verification } from '@/generated/prisma/client';
 import { clauseCentres } from '../acces/perimetre';
+import { documentsLisibles } from '../documents/service';
 import { type Acteur, type Action, peut, perimetre } from '../droits';
 import { journaliser } from '../journal';
 import {
@@ -38,6 +39,17 @@ async function centreAutorise(db: PrismaClient, acteur: Acteur, action: Action, 
   return centre;
 }
 
+/** Charge l'engagement ; un engagement hors du référentiel actif ne se vérifie ni ne se règle (`INTERDIT`). */
+async function engagementActif(db: PrismaClient, engagementId: string) {
+  const engagement = await db.engagement.findUnique({
+    where: { id: engagementId },
+    include: { critere: { select: { referentiel: { select: { actif: true } } } } },
+  });
+  if (!engagement) throw new SaisieVerificationInvalide('Engagement introuvable.');
+  if (!engagement.critere.referentiel.actif) throw new ErreurVerification('INTERDIT');
+  return engagement;
+}
+
 /** Écriture + journal dans une même transaction. */
 function transaction<T>(db: PrismaClient, f: (tx: PrismaClient) => Promise<T>): Promise<T> {
   return db.$transaction((tx) => f(tx as unknown as PrismaClient));
@@ -71,14 +83,14 @@ export async function enregistrerVerification(
   aujourdhui: Date = new Date(),
 ): Promise<Verification> {
   const centre = await centreAutorise(db, acteur, 'VERIFICATION_ECRIRE', e.centreId);
+  if (!centre.actif) throw new ErreurVerification('INTERDIT');
   const p = EntreeEnregistrement.safeParse(e);
   if (!p.success) throw new SaisieVerificationInvalide('Saisie invalide.');
   const entree = p.data;
   const verifieLe = new Date(`${entree.verifieLe}T00:00:00.000Z`);
   verifierDateControle(verifieLe, aujourdhui);
 
-  const engagement = await db.engagement.findUnique({ where: { id: entree.engagementId } });
-  if (!engagement) throw new SaisieVerificationInvalide('Engagement introuvable.');
+  const engagement = await engagementActif(db, entree.engagementId);
   const nonApplicable = await db.applicabiliteEngagement.findUnique({
     where: { centreId_engagementId: { centreId: centre.id, engagementId: engagement.id } },
   });
@@ -96,7 +108,9 @@ export async function enregistrerVerification(
       doc.centreId !== centre.id ||
       doc.engagementId !== engagement.id ||
       doc.statut === 'REFUSE' ||
-      doc.supprimeLe
+      doc.supprimeLe ||
+      // Une preuve que l'acteur ne peut pas ouvrir ne peut pas être jointe (même réponse : rien n'est révélé).
+      !(await documentsLisibles(db, acteur, centre, [doc])).has(doc.id)
     ) {
       throw new ErreurVerification('PREUVE_INVALIDE');
     }
@@ -187,8 +201,7 @@ export async function definirApplicabilite(
     throw new SaisieVerificationInvalide('Saisie invalide.');
   const motif = (e.motif ?? '').trim();
   if (!e.applicable && !motif) throw new ErreurVerification('MOTIF_REQUIS');
-  const engagement = await db.engagement.findUnique({ where: { id: e.engagementId } });
-  if (!engagement) throw new SaisieVerificationInvalide('Engagement introuvable.');
+  const engagement = await engagementActif(db, e.engagementId);
   const cle = { centreId: centre.id, engagementId: engagement.id };
   await transaction(db, async (tx) => {
     const avant = await tx.applicabiliteEngagement.findUnique({
@@ -230,8 +243,7 @@ export async function reglerDureeValidite(
     throw new ErreurVerification('DUREE_INVALIDE');
   if (!Uuid.safeParse(engagementId).success)
     throw new SaisieVerificationInvalide('Saisie invalide.');
-  const engagement = await db.engagement.findUnique({ where: { id: engagementId } });
-  if (!engagement) throw new SaisieVerificationInvalide('Engagement introuvable.');
+  const engagement = await engagementActif(db, engagementId);
   await transaction(db, async (tx) => {
     await tx.engagement.update({ where: { id: engagementId }, data: { dureeValiditeMois: mois } });
     await journaliser(tx, {
@@ -256,8 +268,13 @@ export type EtatCouple = {
   echeance: Date | null;
 };
 
+/** Preuve citée par une vérification : titre et lien seulement si l'acteur peut ouvrir le document. */
+export type PreuveVerification =
+  | { lisible: true; documentId: string; version: number; titre: string; retiree: boolean }
+  | { lisible: false; retiree: boolean };
+
 export type LigneRegistre = {
-  centre: { id: string; nom: string };
+  centre: { id: string; nom: string; regionId: string };
   engagement: { id: string; libelle: string; critere: string; ordre: number };
   statut: StatutControle;
   derniere: {
@@ -267,7 +284,7 @@ export type LigneRegistre = {
     origineEcheance: Verification['origineEcheance'];
     sansPreuve: boolean;
     verifiePar: string;
-    preuve: { documentId: string; version: number; titre: string; retiree: boolean } | null;
+    preuve: PreuveVerification | null;
   } | null;
 };
 
@@ -276,7 +293,9 @@ const inclusionVerification = {
   documentVersion: {
     select: {
       numero: true,
-      document: { select: { id: true, titre: true, supprimeLe: true } },
+      document: {
+        select: { id: true, titre: true, supprimeLe: true, visibilite: true, deposePar: true },
+      },
     },
   },
 } satisfies Prisma.VerificationInclude;
@@ -284,6 +303,44 @@ const inclusionVerification = {
 export type VerificationDetaillee = Prisma.VerificationGetPayload<{
   include: typeof inclusionVerification;
 }>;
+
+/** Entrée d'historique : la preuve est réduite à ce que l'acteur peut voir (jamais le titre d'un document illisible). */
+export type EntreeHistorique = Omit<VerificationDetaillee, 'documentVersion'> & {
+  preuve: PreuveVerification | null;
+};
+
+/** Preuve d'une vérification telle que l'acteur peut la voir ; `null` si aucune version n'est rattachée. */
+function preuveVue(v: VerificationDetaillee, lisibles: ReadonlySet<string>) {
+  const version = v.documentVersion;
+  if (!version) return null;
+  const doc = version.document;
+  const retiree = doc.supprimeLe !== null;
+  return lisibles.has(doc.id)
+    ? ({
+        lisible: true,
+        documentId: doc.id,
+        version: version.numero,
+        titre: doc.titre,
+        retiree,
+      } as const)
+    : ({ lisible: false, retiree } as const);
+}
+
+/** Ids des documents cités par ces vérifications (d'un même centre) que l'acteur peut ouvrir. */
+function lisiblesParmi(
+  db: PrismaClient,
+  acteur: Acteur,
+  centre: { id: string; regionId: string; type: 'FRANCHISE' | 'SUCCURSALE' },
+  verifications: readonly (VerificationDetaillee | null)[],
+) {
+  const docs = new Map(
+    verifications.flatMap((v) => {
+      const d = v?.documentVersion?.document;
+      return d ? [[d.id, d] as const] : [];
+    }),
+  );
+  return documentsLisibles(db, acteur, centre, [...docs.values()]);
+}
 
 async function seuilJours(db: PrismaClient): Promise<number> {
   const p = await db.parametre.findUnique({ where: { cle: CLE_SEUIL } });
@@ -301,7 +358,7 @@ async function etatsDetailles(
   const [centres, engagements, seuil] = await Promise.all([
     db.centre.findMany({
       where: { AND: [centreWhere, { actif: true }] },
-      select: { id: true, nom: true },
+      select: { id: true, nom: true, regionId: true },
       orderBy: { nom: 'asc' },
     }),
     db.engagement.findMany({
@@ -395,43 +452,40 @@ export async function lireRegistre(
     where: { id: { in: [...new Set(lignes.map((l) => l.centre.id))] } },
     select: { id: true, regionId: true, type: true },
   });
-  const autorises = new Set(
-    centres.filter((c) => peut(acteur, 'REGISTRE_LIRE', { centre: c })).map((c) => c.id),
-  );
-  return lignes
-    .filter((l) => autorises.has(l.centre.id))
-    .map((l) => {
-      const d = l.derniere;
-      const doc = d?.documentVersion?.document;
-      return {
-        centre: l.centre,
-        engagement: {
-          id: l.engagement.id,
-          libelle: l.engagement.libelle,
-          critere: l.engagement.critere.libelle,
-          ordre: l.engagement.ordre,
-        },
-        statut: l.statut,
-        derniere: d
-          ? {
-              id: d.id,
-              verifieLe: d.verifieLe,
-              echeance: d.echeance,
-              origineEcheance: d.origineEcheance,
-              sansPreuve: d.sansPreuve,
-              verifiePar: nomComplet(d.verificateur),
-              preuve: doc
-                ? {
-                    documentId: doc.id,
-                    version: d.documentVersion!.numero,
-                    titre: doc.titre,
-                    retiree: doc.supprimeLe !== null,
-                  }
-                : null,
-            }
-          : null,
-      };
-    });
+  const autorises = centres.filter((c) => peut(acteur, 'REGISTRE_LIRE', { centre: c }));
+  const parCentre = new Map(autorises.map((c) => [c.id, [] as (typeof lignes)[number][]]));
+  for (const l of lignes) parCentre.get(l.centre.id)?.push(l);
+  const visibles = lignes.filter((l) => parCentre.has(l.centre.id));
+  // Preuves : titre et lien réservés aux documents que l'acteur peut ouvrir (même filtre que la GED).
+  const lisibles = new Set<string>();
+  for (const c of autorises) {
+    const derniers = parCentre.get(c.id)!.map((l) => l.derniere);
+    for (const id of await lisiblesParmi(db, acteur, c, derniers)) lisibles.add(id);
+  }
+  return visibles.map((l) => {
+    const d = l.derniere;
+    return {
+      centre: l.centre,
+      engagement: {
+        id: l.engagement.id,
+        libelle: l.engagement.libelle,
+        critere: l.engagement.critere.libelle,
+        ordre: l.engagement.ordre,
+      },
+      statut: l.statut,
+      derniere: d
+        ? {
+            id: d.id,
+            verifieLe: d.verifieLe,
+            echeance: d.echeance,
+            origineEcheance: d.origineEcheance,
+            sansPreuve: d.sansPreuve,
+            verifiePar: nomComplet(d.verificateur),
+            preuve: preuveVue(d, lisibles),
+          }
+        : null,
+    };
+  });
 }
 
 /** Toutes les vérifications d'un couple, annulées comprises, la plus récente en tête. */
@@ -440,12 +494,17 @@ export async function historique(
   acteur: Acteur,
   centreId: string,
   engagementId: string,
-): Promise<VerificationDetaillee[]> {
-  await centreAutorise(db, acteur, 'REGISTRE_LIRE', centreId);
+): Promise<EntreeHistorique[]> {
+  const centre = await centreAutorise(db, acteur, 'REGISTRE_LIRE', centreId);
   if (!Uuid.safeParse(engagementId).success) throw new ErreurVerification('INTERDIT');
-  return db.verification.findMany({
+  const entrees = await db.verification.findMany({
     where: { centreId, engagementId },
     include: inclusionVerification,
     orderBy: [{ verifieLe: 'desc' }, { createdAt: 'desc' }],
   });
+  const lisibles = await lisiblesParmi(db, acteur, centre, entrees);
+  return entrees.map(({ documentVersion, ...v }) => ({
+    ...v,
+    preuve: preuveVue({ ...v, documentVersion }, lisibles),
+  }));
 }

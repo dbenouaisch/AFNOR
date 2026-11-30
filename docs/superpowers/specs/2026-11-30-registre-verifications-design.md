@@ -59,8 +59,8 @@ Le registre devient l'écran principal de suivi. Les scores calculés restent un
 
 ### Données (Prisma)
 
-- `Engagement.dureeValiditeMois Int?` : durée par défaut, réglée par le siège. `null` = non réglée
-  (voir « Échéance » ci-dessous).
+- `Engagement.dureeValiditeMois Int @default(12)` : durée par défaut, jamais nulle (12 mois amorcés pour chaque
+  engagement), ajustée par le siège entre 1 et 60 mois.
 - Nouveau modèle `Verification` (immuable, ajout seul) :
   - `centreId`, `engagementId`
   - `verifiePar` (utilisateur), `verifieLe` (date du contrôle, jour UTC), `createdAt`
@@ -75,9 +75,8 @@ Le registre devient l'écran principal de suivi. Les scores calculés restent un
 ### Échéance
 
 - Si le document joint a une `echeance` → elle prime (`origineEcheance = DOCUMENT`).
-- Sinon `verifieLe + dureeValiditeMois` (`DUREE_ENGAGEMENT`).
-- Si aucune des deux n'existe, l'enregistrement est refusé avec le message « Le siège n'a pas encore fixé la
-  durée de validité de cet engagement. » _(appel du concepteur : éviter une vérification sans fin.)_
+- Sinon `verifieLe + dureeValiditeMois` (`DUREE_ENGAGEMENT`). La durée existe toujours (12 mois par défaut) :
+  aucune vérification n'est sans fin.
 
 ### Statut dérivé (par couple centre × engagement, sur la dernière vérification)
 
@@ -150,6 +149,10 @@ Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famil
 - **Alertes** : une seule alerte par couple centre × engagement, qui monte de niveau (ALERTE à J-30, ESCALADE
   à l'échéance). Destinataires : centre (GERANT, RESPONSABLE) ; à l'échéance, en plus REFERENT_QUALITE du
   centre et SIEGE_QUALITE.
+- **Visibilité des preuves (règle provisoire, en attente de la décision du demandeur)** : on ne montre et ne
+  propose que les documents que l'acteur peut ouvrir (`canAccessDocument`) ; une preuve illisible s'affiche
+  « preuve jointe », sans titre ni lien, et ne peut pas être jointe à une vérification. Le lien « Déposer une
+  preuve » n'apparaît qu'avec le droit `FICHIER_DEPOSER` hors tâche assignée (donc pas au collaborateur).
 
 ## Laissé au constructeur
 

@@ -355,6 +355,35 @@ export async function listerDocuments(
   );
 }
 
+/**
+ * Ids, parmi des documents d'un même centre, de ceux que l'acteur peut ouvrir : même filtre que `listerDocuments`
+ * (`canAccessDocument` et contexte d'audit calculé en base). Sert aux écrans qui citent un document (preuves).
+ */
+export async function documentsLisibles(
+  db: PrismaClient,
+  acteur: Acteur,
+  centre: { id: string; regionId: string; type: 'FRANCHISE' | 'SUCCURSALE' },
+  documents: readonly {
+    id: string;
+    visibilite: 'CENTRE' | 'RESEAU_QUALITE' | 'PRIVE_QUALITE';
+    deposePar: string;
+  }[],
+): Promise<Set<string>> {
+  if (documents.length === 0) return new Set();
+  const ctx = await contexteAudit(db, acteur, centre.id, {});
+  return new Set(
+    documents
+      .filter((d) =>
+        canAccessDocument(
+          acteur,
+          lectureDroits({ centre, visibilite: d.visibilite, deposePar: d.deposePar }),
+          ctx,
+        ),
+      )
+      .map((d) => d.id),
+  );
+}
+
 /** Complète le contexte de lecture : le contrôleur d'un audit en cours lit les fichiers « Centre » (calculé en base, jamais fourni par l'appelant). */
 async function contexteAudit(
   db: PrismaClient,

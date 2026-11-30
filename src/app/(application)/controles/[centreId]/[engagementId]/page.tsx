@@ -9,6 +9,7 @@ import { historique, lireRegistre } from '@/lib/verifications/service';
 import styles from '../../../coquille.module.css';
 import controles from '../../controles.module.css';
 import { PastilleStatut } from '../../pastille-statut';
+import { Preuve } from '../../preuve';
 import {
   type DocumentChoisissable,
   FormulaireAnnulation,
@@ -48,11 +49,14 @@ export default async function PageVerification({
   const ref = { id: centre.id, regionId: centre.regionId, type: centre.type };
   const peutEcrire = peut(acteur, 'VERIFICATION_ECRIRE', { centre: ref });
   const peutAnnuler = peut(acteur, 'VERIFICATION_ANNULER', { centre: ref });
+  // Contexte simple (sans tâche assignée) : un collaborateur, qui ne dépose que pour ses tâches, n'a pas le lien.
+  const peutDeposer = peut(acteur, 'FICHIER_DEPOSER', { centre: ref });
 
   const maintenant = new Date();
   const aujourdhui = jour(maintenant);
   const minimum = jour(new Date(maintenant.getTime() - 30 * JOUR_MS));
 
+  // `listerDocuments` ne rend que les documents que l'acteur peut ouvrir (`canAccessDocument`).
   const documents: DocumentChoisissable[] = [];
   if (peutEcrire) {
     for (const d of await listerDocuments(db, acteur, ref)) {
@@ -103,6 +107,7 @@ export default async function PageVerification({
             centreId={centre.id}
             engagementId={engagement.id}
             documents={documents}
+            peutDeposer={peutDeposer}
             dureeValiditeMois={engagement.dureeValiditeMois}
             aujourdhui={aujourdhui}
             minimum={minimum}
@@ -120,11 +125,7 @@ export default async function PageVerification({
               <li key={v.id}>
                 <div className={v.annuleeLe ? controles.annulee : undefined}>
                   {date(v.verifieLe)} · {nom(v.verificateur)} · échéance {date(v.echeance)} ·{' '}
-                  {v.sansPreuve
-                    ? 'sans preuve'
-                    : v.documentVersion
-                      ? `${v.documentVersion.document.titre} (v${v.documentVersion.numero})${v.documentVersion.document.supprimeLe ? ' — preuve retirée' : ''}`
-                      : ''}
+                  <Preuve sansPreuve={v.sansPreuve} preuve={v.preuve} avecVersion />
                   {v.commentaire ? ` · ${v.commentaire}` : ''}
                 </div>
                 {v.annuleeLe ? (

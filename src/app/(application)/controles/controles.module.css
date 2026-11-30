@@ -87,8 +87,21 @@
   background: var(--color-surface-2);
 }
 .cellule {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   text-decoration: none;
+}
+/* Marqueur texte (jamais la couleur seule) d'une dernière vérification sans preuve. */
+.sansPreuve {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-orange-soft);
+  color: var(--color-orange-text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .vide {
   color: var(--color-muted);
