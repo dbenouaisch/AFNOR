@@ -917,3 +917,14 @@ model Possession {
   @@index([franchiseId])
   @@index([centreId])
 }
+
+// Réglages d'administration (messagerie, Dropbox), une ligne par clé. La partie non sensible vit dans `valeur` ;
+// le secret éventuel (mot de passe SMTP, jeton) est chiffré AES-GCM (usage HKDF « reglages ») dans `secretChiffre`.
+model Reglage {
+  cle           String   @id
+  valeur        Json
+  secretChiffre String?
+  // Identifiant de l'administrateur auteur de la dernière modification (sans clé étrangère : trace simple).
+  modifiePar    String?
+  updatedAt     DateTime @updatedAt
+}
