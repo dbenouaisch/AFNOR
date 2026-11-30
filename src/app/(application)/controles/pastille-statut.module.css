@@ -1,0 +1,11 @@
+/* « Non applicable » : fond neutre rayé, en plus du texte, pour ne pas dépendre de la seule couleur. */
+.hachure > span {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-bg),
+    var(--color-bg) 4px,
+    var(--color-divider) 4px,
+    var(--color-divider) 8px
+  );
+  border: 1px dashed var(--color-border-strong);
+}
