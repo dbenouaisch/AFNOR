@@ -165,6 +165,9 @@ const Connexion = z.object({
   compteEmail: z.string().max(254),
 });
 
+/** Refus de connecter un autre compte Dropbox alors que des documents existent (verrouillage). */
+export class CompteDropboxVerrouille extends Error {}
+
 /** Enregistre le jeton obtenu par le flux OAuth. Refusé si des documents existent et que le compte change. */
 export async function enregistrerConnexionDropbox(
   db: PrismaClient,
@@ -179,7 +182,7 @@ export async function enregistrerConnexionDropbox(
   const ancien = l.etat === 'absent' ? null : ancienReglage(l.valeur);
   const compteEnregistre = ancien?.accountId ?? '';
   if (compteEnregistre !== accountId && (await stockageUtilise(db))) {
-    throw new Error(
+    throw new CompteDropboxVerrouille(
       compteEnregistre
         ? `Des documents sont déjà enregistrés dans le Dropbox ${ancien?.compteEmail || 'actuel'} : seul ce compte peut être reconnecté, pas un autre compte.`
         : 'Des documents sont déjà enregistrés et le compte Dropbox qui les contient n’est pas encore connu : lancez « Tester la connexion » avec la configuration actuelle avant de reconnecter. Connexion d’un autre compte refusée.',
