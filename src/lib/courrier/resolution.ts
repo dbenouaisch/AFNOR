@@ -44,7 +44,7 @@ async function resoudre(): Promise<Resolu> {
   if (l.etat === 'absent') return { service: creerCourrier(), motDePasse: null };
   if (l.etat === 'a_redefinir') {
     throw new Error(
-      'Le mot de passe de la messagerie doit être saisi à nouveau (Administration > Messagerie).',
+      'Le mot de passe de la messagerie doit être saisi à nouveau (Administration > E-mails et notifications).',
     );
   }
   let r;
@@ -52,11 +52,13 @@ async function resoudre(): Promise<Resolu> {
     r = validerMessagerie(l.valeur);
   } catch {
     throw new Error(
-      'Les réglages de messagerie enregistrés sont invalides (Administration > Messagerie).',
+      'Les réglages de messagerie enregistrés sont invalides (Administration > E-mails et notifications).',
     );
   }
   if (r.identifiant && !l.secret) {
-    throw new Error('Le mot de passe de la messagerie est manquant (Administration > Messagerie).');
+    throw new Error(
+      'Le mot de passe de la messagerie est manquant (Administration > E-mails et notifications).',
+    );
   }
   return { service: fabriqueSmtp(configSmtp(r, l.secret)), motDePasse: l.secret };
 }

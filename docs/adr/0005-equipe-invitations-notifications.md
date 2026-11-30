@@ -1,6 +1,6 @@
 # ADR 0005 — Équipe, invitations et notifications
 
-Date : 28/11/2026. Statut : accepté.
+Date : 28/11/2026. Statut : accepté. **Remplacée en partie par l'ADR 0013** (30/11/2026) : la messagerie se règle aussi depuis l'écran Administration (base d'abord, puis `instance.env`) ; l'application ne refuse plus de démarrer sans messagerie, mais Docker Compose exige toujours `MAIL_SMTP_URL` et `MAIL_EXPEDITEUR`.
 
 ## Décisions
 
