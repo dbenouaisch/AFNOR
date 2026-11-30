@@ -18,7 +18,7 @@ const date = (d: Date) => d.toLocaleDateString('fr-FR', { timeZone: 'UTC' });
 
 /** Notification de changement de niveau. Aucun texte ne contient de donnée de patient. */
 async function prevenir(db: PrismaClient, c: EtatCouple, niveau: Niveau) {
-  const lien = `/controles?centre=${c.centreId}`;
+  const lien = `/controles/${c.centreId}/${c.engagementId}`;
   const echeance = c.echeance ? date(c.echeance) : '';
   const responsables = await responsablesCentre(db, c.centreId);
   if (niveau === 'ALERTE') {

@@ -89,7 +89,7 @@ describe('alertes d’échéance des vérifications', () => {
   });
 
   afterAll(async () => {
-    await db.notification.deleteMany({ where: { lien: `/controles?centre=${centreId}` } });
+    await db.notification.deleteMany({ where: { lien: `/controles/${centreId}/${engagementId}` } });
     await db.alerte.deleteMany({ where: { centreId } });
     await db.verification.deleteMany({ where: { centreId } });
     await db.applicabiliteEngagement.deleteMany({ where: { centreId } });
@@ -120,7 +120,7 @@ describe('alertes d’échéance des vérifications', () => {
     expect(a[0]).toMatchObject({ niveau: 'ALERTE', statut: 'OUVERTE' });
     const n = await notifs(gerantId, 'VERIFICATION_ECHEANCE');
     expect(n).toHaveLength(1);
-    expect(n[0]!.lien).toBe(`/controles?centre=${centreId}`);
+    expect(n[0]!.lien).toBe(`/controles/${centreId}/${engagementId}`);
     expect(n[0]!.message).toBe(`« Test-${s}-e » arrive à échéance le 10/06/2027.`);
     expect(await notifs(siegeId, 'VERIFICATION_ECHEANCE')).toHaveLength(0);
     expect(await notifs(referentId, 'VERIFICATION_ECHEANCE')).toHaveLength(0);
@@ -197,7 +197,7 @@ describe('alertes d’échéance des vérifications', () => {
     const actives = await db.verification.findMany({ where: { centreId, annuleeLe: null } });
     for (const v of actives) await annulerVerification(db, gerant, v.id, 'Saisie erronée');
     const nbNotifs = await db.notification.count({
-      where: { lien: `/controles?centre=${centreId}` },
+      where: { lien: `/controles/${centreId}/${engagementId}` },
     });
     expect(await evaluerAlertesVerifications(db, jour, portee())).toEqual({
       ouvertes: 0,
@@ -207,8 +207,8 @@ describe('alertes d’échéance des vérifications', () => {
     const apres = (await alertes()).filter((x) => x.statut === 'OUVERTE');
     expect(apres).toHaveLength(1);
     expect(apres[0]).toMatchObject({ id: avant[0]!.id, niveau: 'ALERTE', resolueLe: null });
-    expect(await db.notification.count({ where: { lien: `/controles?centre=${centreId}` } })).toBe(
-      nbNotifs,
-    );
+    expect(
+      await db.notification.count({ where: { lien: `/controles/${centreId}/${engagementId}` } }),
+    ).toBe(nbNotifs);
   });
 });
