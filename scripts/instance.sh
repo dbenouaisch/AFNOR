@@ -11,7 +11,8 @@
 #
 # <instance> = <client>-<dev|test|prod>, ex. ideal-test.
 # Variables : COCKPIT_INSTANCES (défaut ~/cockpit-instances), COCKPIT_DEPOT (défaut : ce dépôt),
-# COCKPIT_BRANCHE (défaut test), DRY_RUN=1 (affiche les commandes git/docker au lieu de les lancer),
+# COCKPIT_BRANCHE (défaut : prod pour une instance -prod, test pour -dev et -test),
+# DRY_RUN=1 (affiche les commandes git/docker au lieu de les lancer),
 # COCKPIT_FILEVAULT_CMD (commande de contrôle du chiffrement du disque, défaut « fdesetup status » sur macOS).
 #
 # Garde-fous : chaque commande docker porte -p cockpit-<instance> et --env-file de cette seule instance ;
@@ -20,7 +21,7 @@ set -euo pipefail
 
 INSTANCES="${COCKPIT_INSTANCES:-$HOME/cockpit-instances}"
 DEPOT="${COCKPIT_DEPOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
-BRANCHE="${COCKPIT_BRANCHE:-test}"
+BRANCHE_IMPOSEE="${COCKPIT_BRANCHE:-}"
 DRY_RUN="${DRY_RUN:-0}"
 MOTIF_NOM='^[a-z][a-z0-9-]{1,29}-(dev|test|prod)$'
 
@@ -111,7 +112,7 @@ charger_instance() {
   for cle in $(grep -oE '^[A-Z_][A-Z0-9_]*=' "$ENV_FICHIER" | tr -d '='); do
     case "$cle" in
       PATH | HOME | USER | SHELL | DOCKER_HOST | DOCKER_CONTEXT) ;;
-      INSTANCES | DEPOT | BRANCHE | DRY_RUN | MOTIF_NOM | INSTANCE | DOSSIER | ENV_FICHIER) ;;
+      INSTANCES | DEPOT | BRANCHE_IMPOSEE | DRY_RUN | MOTIF_NOM | INSTANCE | DOSSIER | ENV_FICHIER) ;;
       *) unset "$cle" ;;
     esac
   done
@@ -239,9 +240,20 @@ deployer() {
   compose up -d --build
 }
 
+# Branche déployée : COCKPIT_BRANCHE si défini, sinon prod pour une instance -prod et test pour -dev et -test.
+branche_instance() {
+  if [ -n "$BRANCHE_IMPOSEE" ]; then
+    printf '%s' "$BRANCHE_IMPOSEE"
+  elif [ "${INSTANCE##*-}" = prod ]; then
+    printf 'prod'
+  else
+    printf 'test'
+  fi
+}
+
 mettre_a_jour_depot() {
   lancer git -C "$DEPOT" fetch
-  lancer git -C "$DEPOT" checkout "$BRANCHE"
+  lancer git -C "$DEPOT" checkout "$(branche_instance)"
   lancer git -C "$DEPOT" pull --ff-only
 }
 

@@ -212,6 +212,19 @@ describe('instance.sh', () => {
     expect(r.lignesDocker.at(-1)).toMatch(/ up -d --build$/);
   });
 
+  it('deployer choisit la branche selon l’environnement de l’instance', () => {
+    for (const [nom, branche] of [
+      ['ideal-prod', 'prod'],
+      ['ideal-test', 'test'],
+      ['ideal-dev', 'test'],
+    ] as const) {
+      creer(nom);
+      const r = lancer(['deployer', nom]);
+      expect(r.code, r.sortie).toBe(0);
+      expect(r.sortie).toMatch(new RegExp(`git -C \\S+ checkout ${branche}\\n`));
+    }
+  });
+
   it('admin et réinitialisation passent par le conteneur migrate éphémère', () => {
     creer('ideal-test');
     const a = lancer(['admin', 'ideal-test', 'a.b@exemple.fr', 'Anne', 'De Bois']);
