@@ -233,7 +233,12 @@ export async function enregistrerMessagerie(
   const nouveau = motDePasse !== undefined && motDePasse !== '';
   if (nouveau) champs.push('motDePasse');
   // Un mot de passe enregistré ne suit jamais un autre serveur ou un autre identifiant : il est effacé.
-  const secret = nouveau ? motDePasse : !ancien || !memeConnexion(ancien, r) ? null : undefined;
+  // Un secret indéchiffrable (a_redefinir) n'est jamais conservé : il est effacé faute d'en saisir un nouveau.
+  const secret = nouveau
+    ? motDePasse
+    : l.etat === 'a_redefinir' || !ancien || !memeConnexion(ancien, r)
+      ? null
+      : undefined;
   // Un identifiant sans mot de passe stocké rendrait l'envoi impossible (cas typique : premier enregistrement
   // de réglages repris de MAIL_SMTP_URL, dont le mot de passe n'est jamais recopié).
   const secretStocke = secret === undefined ? l.etat === 'present' && !!l.secret : secret !== null;

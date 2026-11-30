@@ -189,6 +189,19 @@ describe('réglages de messagerie en base', () => {
     });
   });
 
+  it('secret indéchiffrable sans identifiant ni nouveau mot de passe : le secret est effacé', async () => {
+    await enregistrerMessagerie(db, acteur, { ...base, identifiant: '' }, mdp);
+    await db.reglage.update({ where: { cle: 'messagerie' }, data: { secretChiffre: 'abimé' } });
+    expect(await lireEtatMessagerie(db)).toMatchObject({ aRedefinir: true });
+    await enregistrerMessagerie(db, acteur, { ...base, identifiant: '' }, undefined);
+    const ligne = await db.reglage.findUnique({ where: { cle: 'messagerie' } });
+    expect(ligne?.secretChiffre).toBeNull();
+    expect(await lireEtatMessagerie(db)).toMatchObject({
+      motDePasseDefini: false,
+      aRedefinir: false,
+    });
+  });
+
   it('changer le chiffrement exige de ressaisir le mot de passe', async () => {
     await enregistrerMessagerie(db, acteur, base, mdp);
     const r = await envoyerTest(db, acteur, { ...base, chiffrement: 'TLS' }, undefined, () => {
