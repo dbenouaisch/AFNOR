@@ -185,7 +185,7 @@ describe('imports en base', () => {
       expect(d.refHash).not.toMatch(/D10\d/);
     }
     const imp = await db.import.findUniqueOrThrow({ where: { id: r.id } });
-    expect(imp.cleStockage).toMatch(/^\/cockpit-nf518\/ideal\/test\/imports\/cosium\//);
+    expect(imp.cleStockage).toMatch(/^\/cockpit-nf518\/ideal\/dev\/imports\/cosium\//);
     const copie = await (async () => {
       const o = await stockage.get(imp.cleStockage!);
       const morceaux: Buffer[] = [];

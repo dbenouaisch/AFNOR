@@ -80,7 +80,9 @@ verifier_dossier_instances() {
 }
 
 droits() {
-  stat -f %Lp "$1" 2>/dev/null || stat -c %a "$1"
+  # GNU et busybox (Linux) d'abord : sous Linux, « stat -f » vise le système de fichiers et
+  # affiche autre chose. Sous macOS, « stat -c » est refusé et l'on passe à la syntaxe BSD.
+  stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"
 }
 
 # Valeur d'une variable d'un instance.env (sans l'exécuter), guillemets simples retirés.
@@ -173,7 +175,10 @@ cmd_creer() {
   mkdir -m 700 "$dossier" || erreur "impossible de créer $dossier."
   local temporaire="$dossier/instance.env.partiel"
   # En cas d'échec (réponse manquante…), on ne laisse pas de dossier à moitié créé.
-  trap 'rm -f "$temporaire"; rmdir "$dossier" 2>/dev/null || true' EXIT
+  # Chemins figés dans le piège au moment où il est posé : sous bash 5, le piège EXIT s'exécute
+  # après la sortie de la fonction, quand ses variables locales n'existent plus.
+  # shellcheck disable=SC2064
+  trap "rm -f $(printf '%q' "$temporaire"); rmdir $(printf '%q' "$dossier") 2>/dev/null || true" EXIT
 
   local client="${nom%-*}" environnement="${nom##*-}"
   local client_nom app_url dbx_cle dbx_secret dbx_jeton smtp expediteur tunnel
