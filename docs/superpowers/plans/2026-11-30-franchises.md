@@ -37,18 +37,22 @@
 ### Task 1: Droits FRANCHISE_LIRE et FRANCHISE_GERER
 
 **Files:**
+
 - Modify: `src/lib/droits/types.ts` (liste `ACTIONS`)
 - Modify: `src/lib/droits/matrice.ts`
 - Test: `src/lib/droits/droits.test.ts` (objet `GRILLE`, colonnes GER RESP COLL SIEG REF CTRL DIR ADM)
 
 **Interfaces:**
+
 - Produces: actions `'FRANCHISE_LIRE'` et `'FRANCHISE_GERER'` utilisables avec `peut(acteur, action)`.
 
 - [ ] **Step 1: Ajouter à `GRILLE`**
+
 ```ts
 FRANCHISE_LIRE: '-  -  -  R  R  R  -  R',
 FRANCHISE_GERER: '-  -  -  R  -  -  -  R',
 ```
+
 - [ ] **Step 2: Ajouter les deux actions à `ACTIONS`, lancer `pnpm vitest run src/lib/droits`** — Expected: FAIL (cases attendues absentes de `MATRICE`).
 - [ ] **Step 3: Ajouter à `MATRICE`** : `FRANCHISE_LIRE` = SIEGE_QUALITE, REFERENT_QUALITE, CONTROLEUR, ADMIN en `RESEAU` ; `FRANCHISE_GERER` = SIEGE_QUALITE, ADMIN en `RESEAU`. Commentaire d'une ligne : « Référentiel des franchisés : le siège qualité et l'administrateur le tiennent à jour ».
 - [ ] **Step 4: `pnpm vitest run src/lib/droits`** — Expected: PASS.
@@ -57,13 +61,16 @@ FRANCHISE_GERER: '-  -  -  R  -  -  -  R',
 ### Task 2: Normalisation du téléphone
 
 **Files:**
+
 - Create: `src/lib/franchises/telephone.ts`
 - Test: `src/lib/franchises/telephone.test.ts`
 
 **Interfaces:**
+
 - Produces: `normaliserTelephone(saisie: string): string | null` (E.164 ou `null` si invalide) ; `afficherTelephone(e164: string): string` (format français lisible).
 
 - [ ] **Step 1: Tests**
+
 ```ts
 expect(normaliserTelephone('06 12 34 56 78')).toBe('+33612345678');
 expect(normaliserTelephone('06.12.34.56.78')).toBe('+33612345678');
@@ -76,6 +83,7 @@ expect(normaliserTelephone('abc')).toBeNull();
 expect(afficherTelephone('+33612345678')).toBe('06 12 34 56 78');
 expect(afficherTelephone('+32470123456')).toBe('+32 470123456');
 ```
+
 - [ ] **Step 2: `pnpm vitest run src/lib/franchises/telephone`** — Expected: FAIL (module absent).
 - [ ] **Step 3: Implémenter.** Retirer espaces, points, tirets, parenthèses ; `00` initial → `+` ; `0` + 9 chiffres → `+33` + 9 chiffres ; accepter `+` suivi de 8 à 15 chiffres ; sinon `null`. Affichage : `+33XXXXXXXXX` → `0X XX XX XX XX`, autre indicatif → `+CC reste` (indicatif = 2 premiers chiffres).
 - [ ] **Step 4: Relancer** — Expected: PASS.
@@ -84,10 +92,12 @@ expect(afficherTelephone('+32470123456')).toBe('+32 470123456');
 ### Task 3: Schéma et migration
 
 **Files:**
+
 - Modify: `prisma/schema.prisma`
 - Create: `prisma/migrations/20261130140000_franchises/migration.sql`
 
 **Interfaces:**
+
 - Produces: modèles Prisma `Franchise`, `Possession` ; champs `Centre.code`, `adresse`, `codePostal`, `telephone`.
 
 - [ ] **Step 1: Schéma.**
@@ -95,20 +105,24 @@ expect(afficherTelephone('+32470123456')).toBe('+32 470123456');
   - `Possession` : `id` uuid(7) ; `franchiseId` (relation `Franchise`, `onDelete: Cascade`) ; `centreId` (relation `Centre`, `onDelete: Cascade`) ; `debut DateTime @db.Date` ; `fin DateTime? @db.Date` ; `createdAt` ; `@@index([franchiseId])`, `@@index([centreId])`.
   - `Centre` : `code String? @unique`, `adresse String?`, `codePostal String?`, `telephone String?`, `possessions Possession[]`. `Utilisateur` : `franchise Franchise?`.
 - [ ] **Step 2: Écrire la migration à la main** (la base de dev refuse `migrate dev` à cause d'une ancienne migration modifiée — ne jamais faire `migrate reset`). SQL des tables, index, clés étrangères, colonnes de `Centre`, puis :
+
 ```sql
 CREATE UNIQUE INDEX "Possession_centre_ouverte_key" ON "Possession"("centreId") WHERE "fin" IS NULL;
 ```
+
 - [ ] **Step 3: `pnpm prisma migrate deploy && pnpm prisma generate && pnpm prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url "$DATABASE_URL" --script`** — Expected: migrations appliquées ; le diff ne contient que l'absence de l'index partiel (Prisma ne le modélise pas), rien d'autre. Si le diff ne peut pas tourner sans base fantôme, vérifier à la place `pnpm lint` (types générés).
 - [ ] **Step 4: Commit** `Schéma : franchisés, possessions datées, centres enrichis`.
 
 ### Task 4: Service des franchisés
 
 **Files:**
+
 - Create: `src/lib/franchises/service.ts`
 - Create: `src/lib/franchises/erreurs.ts`
 - Test: `src/lib/franchises/service.integration.test.ts`
 
 **Interfaces:**
+
 - Consumes: `peut` (tâche 1), `normaliserTelephone` (tâche 2), modèles (tâche 3), `creerInvitation` existant (`src/lib/equipe/invitations.ts`), `envoyerCourrierInvitation`, `journaliser`, `normaliserEmail`.
 - Produces :
   - `class ErreurFranchise extends Error { code: 'DROIT_REFUSE' | 'DONNEES_INVALIDES' | 'DOUBLON' | 'INTROUVABLE' | 'CONFLIT' }`
@@ -150,10 +164,12 @@ Règles (toutes vérifiées par le serveur) : écriture = `FRANCHISE_GERER`, lec
 ### Task 5: Lien avec l'acceptation d'invitation
 
 **Files:**
+
 - Modify: `src/lib/equipe/invitations.ts` (`accepterInvitation`, dans la transaction, après création des affectations)
 - Test: `src/lib/franchises/service.integration.test.ts`
 
 **Interfaces:**
+
 - Consumes: `lierFicheALaConnexion(tx, utilisateurId, email)` (tâche 4).
 
 - [ ] **Step 1: Écrire le test** `à l'acceptation, la fiche est liée au compte et l'e-mail provisoire disparaît` (créer un franchisé, extraire le jeton du `CourrierMemoire`, appeler `accepterInvitation`).
@@ -165,12 +181,14 @@ Règles (toutes vérifiées par le serveur) : écriture = `FRANCHISE_GERER`, lec
 ### Task 6: Initialisation depuis les gérants existants
 
 **Files:**
+
 - Create: `src/lib/franchises/initialisation.ts`
 - Create: `scripts/initialiser-franchises.ts` ; Modify: `package.json` (script `franchises:initialiser`)
 - Modify: `docs/exploitation.md` (une ligne dans la section mise en production)
 - Test: `src/lib/franchises/initialisation.integration.test.ts`
 
 **Interfaces:**
+
 - Produces: `initialiserPossessions(db: PrismaClient, le: Date): Promise<{ crees: number; sansProprietaire: number }>`
 
 Ruling vis-à-vis du spec : la reprise des données se fait par une commande idempotente plutôt que dans le SQL de migration, pour être testable et rejouable.
@@ -184,12 +202,14 @@ Ruling vis-à-vis du spec : la reprise des données se fait par une commande ide
 ### Task 7: Écran Franchisés et fiche
 
 **Files:**
+
 - Create: `src/app/(application)/franchises/page.tsx`, `franchises.module.css`, `actions.ts`, `formulaires.tsx`
 - Create: `src/app/(application)/franchises/[id]/page.tsx`
 - Modify: `src/app/(application)/layout.tsx` (groupe « Réseau » : item `{ href: '/franchises', libelle: 'Franchisés' }` si `peut(acteur, 'FRANCHISE_LIRE')`, placé avant « Imports »)
 - Modify: `src/lib/administration/acces.ts` + son test (entrée `franchises` pour `FRANCHISE_LIRE`, portée « Réseau »)
 
 **Interfaces:**
+
 - Consumes: toutes les fonctions de la tâche 4 ; `afficherTelephone` (tâche 2) ; `LIBELLES` existants ; `CarteKpi`, `Pastille`.
 
 Liste : hero « Franchisés » ; cartes KPI « Franchisés actifs », « Centres franchisés », « Sans propriétaire » (ton `attention` si > 0), « Invitations en attente » ; recherche côté client (nom, e-mail, centre) ; tableau Franchisé / Contact / Centres / Compte ; bouton « Nouveau franchisé » (formulaire : prénom, nom, e-mail, téléphone, centres à cocher parmi `centresSansProprietaire`) visible seulement avec `FRANCHISE_GERER`. Fiche `/franchises/[id]` : contact modifiable, e-mail modifiable avec avertissement « la personne devra se reconnecter », centres actuels (Détacher, Transférer vers…, « Coordonnées » : code, adresse, code postal, téléphone du centre), « Rattacher un centre », historique, Désactiver/Réactiver. Lecture seule sans `FRANCHISE_GERER`. `notFound()` si `FRANCHISE_LIRE` refusé ou fiche absente. Libellés client importés d'un module sans dépendance serveur (piège déjà rencontré avec argon2).
