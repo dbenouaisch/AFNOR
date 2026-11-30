@@ -21,7 +21,6 @@ function enEchec(message: string): StorageService {
   return Object.assign(s, {
     put: echoue,
     get: echoue,
-    // eslint-disable-next-line require-yield
     async *list() {
       throw new Error(message);
     },
