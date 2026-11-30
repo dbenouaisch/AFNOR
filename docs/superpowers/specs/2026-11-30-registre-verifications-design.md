@@ -77,17 +77,17 @@ Le registre devient l'écran principal de suivi. Les scores calculés restent un
 - Si le document joint a une `echeance` → elle prime (`origineEcheance = DOCUMENT`).
 - Sinon `verifieLe + dureeValiditeMois` (`DUREE_ENGAGEMENT`).
 - Si aucune des deux n'existe, l'enregistrement est refusé avec le message « Le siège n'a pas encore fixé la
-  durée de validité de cet engagement. » *(appel du concepteur : éviter une vérification sans fin.)*
+  durée de validité de cet engagement. » _(appel du concepteur : éviter une vérification sans fin.)_
 
 ### Statut dérivé (par couple centre × engagement, sur la dernière vérification)
 
-| Statut | Règle | Couleur |
-|---|---|---|
-| Jamais vérifié | aucune vérification | gris |
-| Échu | `echeance < aujourd'hui` | rouge |
-| Bientôt échu | `echeance` dans moins de 30 jours | jaune |
-| Validé sans preuve | `sansPreuve` et non échu | orange |
-| À jour | sinon | vert |
+| Statut             | Règle                             | Couleur |
+| ------------------ | --------------------------------- | ------- |
+| Jamais vérifié     | aucune vérification               | gris    |
+| Échu               | `echeance < aujourd'hui`          | rouge   |
+| Bientôt échu       | `echeance` dans moins de 30 jours | jaune   |
+| Validé sans preuve | `sansPreuve` et non échu          | orange  |
+| À jour             | sinon                             | vert    |
 
 Le seuil de 30 jours est un `Parametre` (table existante) pour pouvoir l'ajuster sans déploiement.
 
@@ -119,6 +119,7 @@ La preuve s'ouvre par la visualisation existante des documents (sans télécharg
 ### Alertes
 
 Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famille `VERIFICATION` :
+
 - passage en **bientôt échu** → notification au centre ;
 - passage en **échu** → notification au centre + responsable du site + siège qualité (niveau ESCALADE) ;
 - l'alerte se **résout** d'elle-même à la vérification suivante.

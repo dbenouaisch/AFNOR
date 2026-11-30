@@ -39,11 +39,13 @@ Chaque point a son test dans la tâche qui possède le code (marqué **[RF n]**)
 ### Task 1: Schéma, migration et amorçage
 
 **Files:**
+
 - Modify: `prisma/schema.prisma` (modèles `Engagement`, `Centre`, `Utilisateur`, `DocumentVersion`, enums `FamilleAlerte`, `TypeNotification`)
 - Create: `prisma/migrations/20261130120000_registre-verifications/migration.sql` (généré)
 - Modify: `prisma/seed.ts`
 
 **Interfaces:**
+
 - Produces:
   - `Engagement.dureeValiditeMois Int @default(12)`
   - `enum OrigineEcheance { DUREE_ENGAGEMENT DOCUMENT }`
@@ -63,12 +65,15 @@ Chaque point a son test dans la tâche qui possède le code (marqué **[RF n]**)
 ### Task 2: Droits
 
 **Files:**
+
 - Modify: `src/lib/droits/types.ts` (`ACTIONS`), `src/lib/droits/matrice.ts`, `src/lib/droits/droits.test.ts` (`GRILLE`)
 
 **Interfaces:**
+
 - Produces: actions `REGISTRE_LIRE`, `VERIFICATION_ECRIRE`, `VERIFICATION_ANNULER`, `VALIDITE_REGLER`, `APPLICABILITE_GERER`.
 
 - [ ] **Step 1: Test** — ajouter à `GRILLE` (colonnes GER RESP COLL SIEG REF CTRL DIR ADM) :
+
 ```ts
 REGISTRE_LIRE:        'C  C  C  R  R  R  G  R',
 VERIFICATION_ECRIRE:  'C  C  C  -  -  -  -  -',
@@ -76,6 +81,7 @@ VERIFICATION_ANNULER: 'C  C  -  -  -  -  -  -',
 VALIDITE_REGLER:      '-  -  -  R  -  -  -  R',
 APPLICABILITE_GERER:  '-  -  -  R  -  -  -  R',
 ```
+
 - [ ] **Step 2:** `pnpm test src/lib/droits` — Expected: FAIL (actions inconnues).
 - [ ] **Step 3:** Ajouter les actions à `ACTIONS` et les entrées à `MATRICE` (commentaire : « Registre des vérifications, conception du 30/11/2026 »).
 - [ ] **Step 4:** `pnpm test src/lib/droits` — PASS. Commit `feat(droits): droits du registre des vérifications`.
@@ -85,9 +91,11 @@ APPLICABILITE_GERER:  '-  -  -  R  -  -  -  R',
 ### Task 3: Règles pures (échéance, statut, contrôles)
 
 **Files:**
+
 - Create: `src/lib/verifications/regles.ts`, `src/lib/verifications/regles.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type StatutControle = 'NON_APPLICABLE' | 'JAMAIS' | 'ECHU' | 'BIENTOT' | 'SANS_PREUVE' | 'A_JOUR'`
   - `LIBELLE_STATUT_CONTROLE: Record<StatutControle, string>` (« Non applicable », « Jamais vérifié », « Échu », « Bientôt échu », « Validé sans preuve », « À jour »)
@@ -112,9 +120,11 @@ APPLICABILITE_GERER:  '-  -  -  R  -  -  -  R',
 ### Task 4: Service (écritures, lecture du registre)
 
 **Files:**
+
 - Create: `src/lib/verifications/service.ts`, `src/lib/verifications/service.integration.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2 (actions), Task 3 (règles), `peut`/`perimetre` (`@/lib/droits`), `clauseCentres` (`@/lib/acces/perimetre`), `journaliser` (`@/lib/journal`).
 - Produces:
   - `enregistrerVerification(db, acteur, e: { centreId: string; engagementId: string; verifieLe: string /* AAAA-MM-JJ */; documentVersionId?: string; confirmeSansPreuve?: boolean; commentaire?: string }, aujourdhui?: Date): Promise<Verification>`
@@ -127,6 +137,7 @@ APPLICABILITE_GERER:  '-  -  -  R  -  -  -  R',
   - Erreurs : `ErreurVerification` (Task 3) ; refus de droit → `ErreurVerification` code `INTERDIT` (ajouter `INTERDIT` à l'union).
 
 Comportements :
+
 - `enregistrerVerification` : droit `VERIFICATION_ECRIRE` sur le centre ; refuse si non applicable (`NON_APPLICABLE`) ; sans version et sans `confirmeSansPreuve` → `CONFIRMATION_REQUISE` ; version d'un autre centre/engagement, document `REFUSE` ou supprimé → `PREUVE_INVALIDE` ; `Document.echeance < aujourd'hui` → `PREUVE_ECHUE` ; journal `verification.enregistree`.
 - `annulerVerification` : droit `VERIFICATION_ANNULER` ; motif non vide (`MOTIF_REQUIS`) ; déjà annulée → no-op ; journal `verification.annulee`.
 - `definirApplicabilite` : droit `APPLICABILITE_GERER` ; non applicable exige un motif ; journal `verification.applicabilite`.
@@ -152,10 +163,12 @@ Comportements :
 ### Task 5: Alertes d'échéance
 
 **Files:**
+
 - Create: `src/lib/verifications/alertes.ts`, `src/lib/verifications/alertes.integration.test.ts`
 - Modify: `src/lib/taches/service.ts` (nouvelle tâche `verifications.alertes`, ordre 4)
 
 **Interfaces:**
+
 - Consumes: `lireRegistre` logique (réutiliser une fonction interne `etatsCouples(db, centreIds?, aujourdhui)` exportée par `service.ts` sans contrôle de droits), `notifier` (`@/lib/notifications/service`), `responsablesCentre` (`@/lib/actions/service`).
 - Produces: `evaluerAlertesVerifications(db: PrismaClient, jour?: Date): Promise<{ ouvertes: number; escaladees: number; resolues: number }>`
 
@@ -170,14 +183,17 @@ Règles : une alerte `famille = VERIFICATION` par couple. `BIENTOT` → alerte n
 ### Task 6: Tableau de bord « Contrôles »
 
 **Files:**
+
 - Create: `src/app/(application)/controles/page.tsx`, `controles.module.css`, `matrice.tsx`, `liste.tsx`, `pastille-statut.tsx`, `page.integration.test.tsx`
 - Modify: `src/app/(application)/layout.tsx` (entrée de menu « Contrôles », visible si `peut(acteur, 'REGISTRE_LIRE')`, placée en tête du groupe de pilotage)
 
 **Interfaces:**
+
 - Consumes: `lireRegistre`, `LIBELLE_STATUT_CONTROLE`, `StatutControle`.
 - Produces: route `/controles` avec paramètres `?vue=matrice|centre|engagement&centre=<id>&engagement=<id>&statut=<StatutControle>&critere=<code>`. `PastilleStatut({ statut })` réutilisée par la Task 7.
 
 Comportement :
+
 - **Matrice** (défaut pour le siège) : lignes = centres, colonnes = engagements groupés par critère, cellule = `PastilleStatut` cliquable vers la vue centre ; compteurs par statut en tête ; filtres critère / statut. Un acteur limité à un centre arrive directement sur la vue centre.
 - **Vue centre** : 31 lignes, colonnes Engagement, Statut, Vérifié le, Par, Échéance, Preuve (lien vers la visualisation existante du document ; « preuve retirée » sinon ; « sans preuve » en orange), bouton « Vérifier » si `VERIFICATION_ECRIRE`.
 - **Vue engagement** : une ligne par centre, mêmes colonnes.
@@ -193,13 +209,16 @@ Comportement :
 ### Task 7: Vérifier, historique, annuler
 
 **Files:**
+
 - Create: `src/app/(application)/controles/[centreId]/[engagementId]/page.tsx`, `formulaire-verification.tsx` (client), `actions.ts`, `formulaire-verification.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `enregistrerVerification`, `annulerVerification`, `historique`, `listerDocuments` (`@/lib/documents/service`, filtrés sur centre + engagement, hors refusés/supprimés), `PastilleStatut`.
 - Produces: server actions `enregistrer(formData)` et `annuler(formData)` renvoyant `{ erreur?: string }`, puis `revalidatePath('/controles')`.
 
 Comportement :
+
 - Page : statut courant, formulaire, historique (plus récente en tête ; annulées barrées avec motif, auteur et date).
 - Formulaire : choix du document (dernière version), date du contrôle (défaut aujourd'hui, `max` = aujourd'hui, `min` = J-30), commentaire, échéance prévue affichée avant envoi. Lien « Déposer une preuve » vers le dépôt existant.
 - Sans document : `<dialog>` modale avec le texte exact des contraintes globales, boutons « Annuler » / « Confirmer » ; « Confirmer » envoie `confirmeSansPreuve=1`.
@@ -216,11 +235,13 @@ Comportement :
 ### Task 8: Administration — durées et applicabilité
 
 **Files:**
+
 - Create: `src/app/(application)/administration/validite/page.tsx`, `actions.ts`, `page.integration.test.tsx`
 - Modify: `src/app/(application)/controles/liste.tsx` (bouton « Non applicable » / « Rendre applicable » si `APPLICABILITE_GERER`, motif demandé)
 - Modify: `src/app/(application)/layout.tsx` (entrée « Durées de validité » dans le groupe administration, si `VALIDITE_REGLER`)
 
 **Interfaces:**
+
 - Consumes: `reglerDureeValidite`, `definirApplicabilite`.
 
 - [ ] **Step 1: Test** : le siège voit les 31 engagements groupés par critère avec leur durée (12 par défaut) et la modifie (1 à 60 mois, sinon erreur) ; un gérant reçoit l'écran d'accès refusé ; le siège marque un couple non applicable depuis la vue centre et la pastille change.
