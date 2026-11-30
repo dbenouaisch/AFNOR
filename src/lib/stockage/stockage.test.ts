@@ -139,9 +139,7 @@ describe.each(cas)('contrat StorageService : %s', (_nom, creer) => {
   it('signale un objet absent', async () => {
     const s = await nouveau();
     expect(await s.exists('/cockpit-nf518/ideal/dev/absent')).toBe(false);
-    await expect(s.get('/cockpit-nf518/ideal/dev/absent')).rejects.toBeInstanceOf(
-      ObjetIntrouvable,
-    );
+    await expect(s.get('/cockpit-nf518/ideal/dev/absent')).rejects.toBeInstanceOf(ObjetIntrouvable);
   });
 
   it('déplace, liste et supprime', async () => {
