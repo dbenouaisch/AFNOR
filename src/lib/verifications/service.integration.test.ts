@@ -204,7 +204,12 @@ describe('registre des vérifications en base', () => {
     expect(jour(v.echeance)).toBe('2027-06-10');
     const l = await ligne(eng1, collab);
     expect(l.statut).toBe('A_JOUR');
-    expect(l.derniere?.preuve).toEqual({ documentId: docOk, titre: `Test-${s}-d`, retiree: false });
+    expect(l.derniere?.preuve).toEqual({
+      documentId: docOk,
+      version: 1,
+      titre: `Test-${s}-d`,
+      retiree: false,
+    });
     expect(l.derniere?.verifiePar).toBe('V V');
   });
 

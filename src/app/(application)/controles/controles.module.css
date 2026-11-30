@@ -75,14 +75,14 @@
   top: 33px;
 }
 .matrice tbody th,
-.matrice thead th:first-child {
+.matrice thead tr:first-child th:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   background: var(--color-surface);
   white-space: nowrap;
 }
-.matrice thead th:first-child {
+.matrice thead tr:first-child th:first-child {
   z-index: 3;
   background: var(--color-surface-2);
 }

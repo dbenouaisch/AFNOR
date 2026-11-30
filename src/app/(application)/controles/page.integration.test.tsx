@@ -32,6 +32,9 @@ describe('page Contrôles', () => {
   let c3 = '';
   let userId = '';
   let nbEngagements = 0;
+  let engs: string[] = [];
+  let docOk = '';
+  let docRetire = '';
   let siege: Acteur;
   let collab: Acteur;
   let directeur: Acteur;
@@ -68,6 +71,69 @@ describe('page Contrôles', () => {
     nbEngagements = await db.engagement.count({
       where: { critere: { referentiel: { actif: true } } },
     });
+    engs = (
+      await db.engagement.findMany({
+        where: { critere: { referentiel: { actif: true } } },
+        orderBy: [{ critere: { ordre: 'asc' } }, { ordre: 'asc' }],
+        select: { id: true },
+        take: 5,
+      })
+    ).map((e) => e.id);
+    const jour = (d: number) => new Date(Date.UTC(2026, 10, 30) + d * 86_400_000);
+    const maintenant = new Date();
+    const auj = new Date(
+      Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), maintenant.getUTCDate()),
+    );
+    const rel = (d: number) => new Date(auj.getTime() + d * 86_400_000);
+    void jour;
+    const doc = async (engagementId: string, supprime: boolean) => {
+      const d = await db.document.create({
+        data: {
+          centreId: c1,
+          engagementId,
+          titre: `Test-${s}-doc`,
+          deposePar: userId,
+          statut: 'VALIDE',
+          supprimeLe: supprime ? new Date() : null,
+        },
+      });
+      const v = await db.documentVersion.create({
+        data: {
+          documentId: d.id,
+          numero: 3,
+          nomFichier: 'a.pdf',
+          typeMime: 'application/pdf',
+          tailleOctets: 1,
+          sha256: 'x',
+          cleStockage: `test-${s}-${d.id}`,
+          deposePar: userId,
+        },
+      });
+      return { d: d.id, v: v.id };
+    };
+    const verif = (engagementId: string, extra: { documentVersionId?: string; echeance: Date }) =>
+      db.verification.create({
+        data: {
+          centreId: c1,
+          engagementId,
+          verifiePar: userId,
+          verifieLe: rel(-2),
+          origineEcheance: 'DUREE_ENGAGEMENT',
+          sansPreuve: !extra.documentVersionId,
+          ...extra,
+        },
+      });
+    const ok = await doc(engs[0]!, false);
+    docOk = ok.d;
+    await verif(engs[0]!, { documentVersionId: ok.v, echeance: rel(300) });
+    const retire = await doc(engs[1]!, true);
+    docRetire = retire.d;
+    await verif(engs[1]!, { documentVersionId: retire.v, echeance: rel(300) });
+    await verif(engs[2]!, { echeance: rel(300) });
+    await verif(engs[3]!, { echeance: rel(-5) });
+    await db.applicabiliteEngagement.create({
+      data: { centreId: c1, engagementId: engs[4]!, decidePar: userId, motif: 'test' },
+    });
     siege = { id: userId, actif: true, roleGlobal: 'SIEGE_QUALITE', affectations: [] };
     collab = { id: userId, actif: true, affectations: [{ centreId: c1, role: 'COLLABORATEUR' }] };
     directeur = {
@@ -80,6 +146,11 @@ describe('page Contrôles', () => {
   });
 
   afterAll(async () => {
+    const where = { centreId: { in: [c1, c2, c3] } };
+    await db.verification.deleteMany({ where });
+    await db.applicabiliteEngagement.deleteMany({ where });
+    await db.documentVersion.deleteMany({ where: { document: where } });
+    await db.document.deleteMany({ where });
     await db.centre.deleteMany({ where: { id: { in: [c1, c2, c3] } } });
     await db.societe.delete({ where: { id: societeId } });
     await db.region.deleteMany({ where: { id: { in: [regionA, regionB] } } });
@@ -105,7 +176,8 @@ describe('page Contrôles', () => {
     expect(html).not.toContain('Matrice des contrôles');
     expect(html).toContain(`Test-${s}-c1`);
     expect(html).not.toContain(`Test-${s}-c2`);
-    expect(html.match(/>Vérifier</g)).toHaveLength(nbEngagements);
+    // Une ligne par engagement ; la ligne « non applicable » n'a pas de bouton.
+    expect(html.match(/>Vérifier</g)).toHaveLength(nbEngagements - 1);
     expect(html).toContain(`href="/controles/${c1}/`);
   });
 
@@ -125,5 +197,45 @@ describe('page Contrôles', () => {
     expect(html).toContain(`centre=${c1}`);
     expect(html).toContain(`centre=${c2}`);
     expect(html).not.toContain(`centre=${c3}`);
+  });
+
+  it('colonne Preuve : version vérifiée, preuve retirée, sans preuve', async () => {
+    const html = await rendre({ vue: 'centre', centre: c1 }, collab);
+    expect(html).toContain(`href="/api/documents/${docOk}/view?v=3"`);
+    expect(html).not.toContain(`/api/documents/${docRetire}/`);
+    expect(html).toContain('preuve retirée');
+    expect(html).toMatch(/_doux_[a-z0-9]+">sans preuve</);
+  });
+
+  it('compteurs avec des statuts autres que « jamais vérifié »', async () => {
+    const html = await rendre({ vue: 'centre', centre: c1 }, collab);
+    const n = (libelle: string) =>
+      Number(new RegExp(`${libelle}</span>(?:</span>)? (\\d+)</li>`).exec(html)?.[1]);
+    expect(n('À jour')).toBe(2);
+    expect(n('Validé sans preuve')).toBe(1);
+    expect(n('Échu')).toBe(1);
+    expect(n('Non applicable')).toBe(1);
+    expect(n('Jamais vérifié')).toBe(nbEngagements - 5);
+  });
+
+  it('NON_APPLICABLE : libellé affiché et pas de bouton Vérifier sur cette ligne', async () => {
+    const html = await rendre({ vue: 'centre', centre: c1, statut: 'NON_APPLICABLE' }, collab);
+    expect(html).toContain('Non applicable');
+    expect(html).not.toContain('>Vérifier<');
+    expect(html).not.toContain(`/controles/${c1}/${engs[4]}`);
+  });
+
+  it('filtre de statut : seules les lignes du statut restent', async () => {
+    const html = await rendre({ vue: 'centre', centre: c1, statut: 'ECHU' }, collab);
+    expect(html.match(/>Vérifier</g)).toHaveLength(1);
+    expect(html).toContain(`href="/controles/${c1}/${engs[3]}"`);
+  });
+
+  it('vue engagement : une ligne par centre', async () => {
+    const html = await rendre({ vue: 'engagement', engagement: engs[0]! }, siege);
+    const corps = html.split('<tbody>')[1]!;
+    for (const c of [c1, c2, c3]) expect(corps).toContain(`centre=${c}`);
+    expect(corps.match(/<tr>/g)!.length).toBeGreaterThanOrEqual(3);
+    expect(corps).toContain('À jour');
   });
 });

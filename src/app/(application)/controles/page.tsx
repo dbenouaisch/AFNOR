@@ -40,6 +40,7 @@ export default async function PageControles({
   const centreId = un(p.centre);
   const engagementId = un(p.engagement);
   const statut = STATUTS.find((s) => s === un(p.statut));
+  // `critere` est le libellé du critère (LigneRegistre n'expose pas son code), pas un code.
   const critere = un(p.critere);
   const vueDemandee = un(p.vue);
 

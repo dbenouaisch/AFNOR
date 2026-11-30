@@ -267,14 +267,17 @@ export type LigneRegistre = {
     origineEcheance: Verification['origineEcheance'];
     sansPreuve: boolean;
     verifiePar: string;
-    preuve: { documentId: string; titre: string; retiree: boolean } | null;
+    preuve: { documentId: string; version: number; titre: string; retiree: boolean } | null;
   } | null;
 };
 
 const inclusionVerification = {
   verificateur: { select: { nom: true, prenom: true } },
   documentVersion: {
-    select: { document: { select: { id: true, titre: true, supprimeLe: true } } },
+    select: {
+      numero: true,
+      document: { select: { id: true, titre: true, supprimeLe: true } },
+    },
   },
 } satisfies Prisma.VerificationInclude;
 
@@ -418,7 +421,12 @@ export async function lireRegistre(
               sansPreuve: d.sansPreuve,
               verifiePar: nomComplet(d.verificateur),
               preuve: doc
-                ? { documentId: doc.id, titre: doc.titre, retiree: doc.supprimeLe !== null }
+                ? {
+                    documentId: doc.id,
+                    version: d.documentVersion!.numero,
+                    titre: doc.titre,
+                    retiree: doc.supprimeLe !== null,
+                  }
                 : null,
             }
           : null,

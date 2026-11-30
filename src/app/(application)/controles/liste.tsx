@@ -14,7 +14,7 @@ function Preuve({ ligne }: { ligne: LigneRegistre }) {
   if (!d.preuve || d.preuve.retiree) return <span className={styles.vide}>preuve retirée</span>;
   return (
     <a
-      href={`/api/documents/${d.preuve.documentId}/view`}
+      href={`/api/documents/${d.preuve.documentId}/view?v=${d.preuve.version}`}
       target="_blank"
       rel="noopener noreferrer"
     >
