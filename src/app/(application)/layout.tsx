@@ -58,6 +58,10 @@ function groupesMenu(acteur: Acteur, accueil: string): GroupeMenu[] {
           href: '/administration',
           libelle: 'Administration',
         }),
+        ...si(peut(acteur, 'VALIDITE_REGLER'), {
+          href: '/administration/validite',
+          libelle: 'Durées de validité',
+        }),
       ],
     },
     {

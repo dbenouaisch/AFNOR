@@ -5,7 +5,11 @@ import type { Acteur } from '@/lib/droits';
 
 // La garde est doublée (l'acteur vient normalement du cookie de session) ; la base et le registre sont réels.
 const garde = vi.hoisted(() => ({ acteur: null as unknown }));
-vi.mock('@/lib/acces/garde', () => ({ exigerDroit: async () => garde.acteur }));
+vi.mock('@/lib/acces/garde', () => ({
+  exigerDroit: async () => garde.acteur,
+  exigerSession: async () => garde.acteur,
+}));
+vi.mock('next/cache', () => ({ revalidatePath: () => {} }));
 // notFound() lève une erreur que Next intercepte ; ici on la laisse remonter.
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -14,6 +18,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const { default: PageControles } = await import('./page');
+const { basculerApplicabilite } = await import('./actions');
 
 const rendre = async (params: Record<string, string> = {}, acteur?: Acteur) => {
   if (acteur) garde.acteur = acteur;
@@ -237,5 +242,42 @@ describe('page Contrôles', () => {
     for (const c of [c1, c2, c3]) expect(corps).toContain(`centre=${c}`);
     expect(corps.match(/<tr>/g)!.length).toBeGreaterThanOrEqual(3);
     expect(corps).toContain('À jour');
+  });
+
+  it('applicabilité : proposée au siège, pas au collaborateur', async () => {
+    const siegeHtml = await rendre({ vue: 'centre', centre: c1 }, siege);
+    expect(siegeHtml).toContain('<summary>Non applicable</summary>');
+    expect(siegeHtml).toContain('Rendre applicable');
+    const collabHtml = await rendre({ vue: 'centre', centre: c1 }, collab);
+    expect(collabHtml).not.toContain('<summary>Non applicable</summary>');
+    expect(collabHtml).not.toContain('Rendre applicable');
+  });
+
+  it('le siège marque un couple non applicable (motif requis) puis le rend applicable', async () => {
+    garde.acteur = siege;
+    const f = (o: Record<string, string>) => {
+      const d = new FormData();
+      for (const [k, v] of Object.entries({ centreId: c1, engagementId: engs[2]!, ...o })) {
+        d.set(k, v);
+      }
+      return d;
+    };
+    const filtre = { vue: 'centre', centre: c1, statut: 'NON_APPLICABLE' };
+    const avant = await rendre(filtre, siege);
+    expect(await basculerApplicabilite({}, f({ applicable: '0' }))).toEqual({
+      erreur: 'Indiquez un motif.',
+    });
+    expect(await basculerApplicabilite({}, f({ applicable: '0', motif: 'Pas de salle' }))).toEqual(
+      {},
+    );
+    const apres = await rendre(filtre, siege);
+    expect(apres.match(/>Rendre applicable</g)!.length).toBe(
+      (avant.match(/>Rendre applicable</g) ?? []).length + 1,
+    );
+    expect(await basculerApplicabilite({}, f({ applicable: '1' }))).toEqual({});
+    const fin = await rendre(filtre, siege);
+    expect(fin.match(/>Rendre applicable</g)!.length).toBe(
+      (avant.match(/>Rendre applicable</g) ?? []).length,
+    );
   });
 });

@@ -88,6 +88,10 @@ export default async function PageControles({
     refs.filter((c) => peut(acteur, 'VERIFICATION_ECRIRE', { centre: c })).map((c) => c.id),
   );
 
+  const peutGererApplicabilite = new Set(
+    refs.filter((c) => peut(acteur, 'APPLICABILITE_GERER', { centre: c })).map((c) => c.id),
+  );
+
   const titre =
     vue === 'centre'
       ? `Contrôles de ${lignes[0]?.centre.nom}`
@@ -156,7 +160,12 @@ export default async function PageControles({
           <Matrice lignes={parCritere} statutAffiche={statut} />
         )
       ) : (
-        <Liste lignes={affichees} parCentre={vue === 'engagement'} peutVerifier={peutVerifier} />
+        <Liste
+          lignes={affichees}
+          parCentre={vue === 'engagement'}
+          peutVerifier={peutVerifier}
+          peutGererApplicabilite={peutGererApplicabilite}
+        />
       )}
       {vue === 'matrice' ? null : (
         <p className={styles.note}>

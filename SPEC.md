@@ -58,8 +58,17 @@ L = lecture · É = écriture · — = aucun accès · (c) = limité à ses cent
 | Faire avancer le parcours de certification (4) | — | — | — | É [?] | É [?] | — | — | É [?] |
 | Utilisateurs siège, référentiel, seuils | — | — | — | — | — | — | — | É |
 | Journal des ouvertures de ses fichiers | L (c) | L (c) | — | L | L | L | — | L |
+| Voir le registre des vérifications | L (c) | L (c) | L (c) | L | L | L | L (r) | L |
+| Enregistrer une vérification d'engagement | É (c) | É (c) | É (c) | — | — | — | — | — |
+| Annuler une vérification | É (c) | É (c) | — | — | — | — | — | — |
+| Régler la durée de validité d'un engagement | — | — | — | É | — | — | — | É |
+| Déclarer un engagement non applicable à un centre | — | — | — | É | — | — | — | É |
 
 **Règles transversales [P]** : un centre ne voit jamais un autre centre ; un franchisé ne voit que les centres de sa société ; un collaborateur ne voit ni le score ni les autres preuves ; une note privée n'est jamais visible du centre ; l'accès du siège aux fichiers « Centre » s'ouvre à l'audit et se referme tout seul à sa clôture, avec notification à chaque changement. Tous les droits doivent être appliqués **côté serveur**, jamais seulement dans l'interface (mention reprise dans les pieds de page des écrans 9 et 13).
+
+### Registre des vérifications
+
+Le registre prouve, centre par centre, que chaque engagement NF518 a été vérifié et jusqu'à quelle date (statuts : à jour, échu, validé sans preuve, non applicable, jamais vérifié). Les centres saisissent et annulent leurs vérifications ; le siège qualité et l'administrateur règlent les durées de validité (`/administration/validite`) et déclarent un engagement non applicable à un centre (motif obligatoire, depuis le tableau de bord `/controles`). Conception et règles : `docs/superpowers/specs/2026-11-30-registre-verifications-design.md`.
 
 ### 2.3 Parcours de connexion [P]
 
