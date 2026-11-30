@@ -495,4 +495,19 @@ describe('registre des vérifications en base', () => {
     expect(n['verification.annulee']).toBe(1);
     expect(n['verification.applicabilite']).toBe(2);
   });
+
+  // En dernier : ajoute une écriture au journal que les tests précédents comptent.
+  it('droits : le siège peut enregistrer une vérification, pas l’annuler', async () => {
+    const engSiege = (
+      await db.engagement.create({ data: { critereId, libelle: `Test-${s}-e-siege`, ordre: 50 } })
+    ).id;
+    const v = await enregistrerVerification(
+      db,
+      siege,
+      { centreId, engagementId: engSiege, verifieLe: '2026-06-10', confirmeSansPreuve: true },
+      AUJOURDHUI,
+    );
+    expect(v.verifiePar).toBe(siege.id);
+    expect(await code(annulerVerification(db, siege, v.id, 'erreur'))).toBe('INTERDIT');
+  });
 });
