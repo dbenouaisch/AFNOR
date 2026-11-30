@@ -14,6 +14,9 @@ import { racineEspace } from '../stockage/cles';
 import { DropboxStorageService } from '../stockage/dropbox';
 import { InMemoryStorageService } from '../stockage/memoire';
 import type { StorageService } from '../stockage/types';
+import { TACHES } from '../taches/service';
+import { verifierStockage } from '../../../scripts/verifier-stockage';
+import { viderInstallation } from '../../../scripts/vider-stockage';
 import { ecrireReglage, lireReglage } from './depot';
 import {
   deconnecterDropbox,
@@ -358,5 +361,37 @@ describe('réglages Dropbox en base', () => {
       where: { utilisateurId: acteur.id, action: 'DROPBOX_REVENU_SERVEUR' },
     });
     expect(j?.apres).toEqual({ champs: ['reglage'] });
+  });
+
+  it('sonde de nuit : compte du réglage en base, même désactivé, erreurs expurgées', async () => {
+    const sonde = TACHES.find((t) => t.nom === 'stockage.sonde')!;
+    await ecrireReglage(db, 'dropbox', { ...base, actif: false }, jeton, acteur.id);
+    await expect(sonde.executer(db, new Date())).resolves.toMatchObject({ ok: true });
+    expect(jetonsVus).toContain(jeton);
+    const b64 = Buffer.from(jeton).toString('base64');
+    remplacerFabriqueStockage(() =>
+      Object.assign(new InMemoryStorageService(), {
+        put: async () => {
+          throw new Error(`refusé : Basic ${b64} / ${jeton}`);
+        },
+      }),
+    );
+    const e = (await sonde.executer(db, new Date()).catch((x: unknown) => x)) as Error;
+    expect(e.message).toContain('***');
+    expect(e.message).not.toContain(jeton);
+    expect(e.message).not.toContain(b64);
+  });
+
+  it('stockage:vider et stockage:verifier utilisent le compte du réglage en base', async () => {
+    await ecrireReglage(db, 'dropbox', { ...base, actif: false }, jeton, acteur.id);
+    const racine = racineEspace(espaceStockage());
+    await memoire.put(`${racine}documents/a`, contenu, meta);
+    await memoire.put('/cockpit-nf518/autre/test/b', contenu, meta);
+    expect(await verifierStockage()).toBe(0);
+    expect(await viderInstallation(espaceStockage())).toBe(1);
+    expect(jetonsVus.every((j) => j === jeton)).toBe(true);
+    expect(await memoire.exists(`${racine}documents/a`)).toBe(false);
+    expect(await memoire.exists('/cockpit-nf518/autre/test/b')).toBe(true);
+    await expect(viderInstallation('autre/test')).rejects.toThrow(/ne correspond pas/);
   });
 });

@@ -7,10 +7,13 @@
 # Dans Cloudflare, le nom d'hôte public de l'instance pointe vers http://caddy:80.
 services:
   # Scripts d'exploitation (admin:creer, stockage:vider) lancés par scripts/instance.sh dans un conteneur
-  # migrate éphémère (seule cible avec sources et tsx) : identité de l'installation et accès Dropbox.
+  # migrate éphémère (seule cible avec sources et tsx) : identité de l'installation et accès Dropbox. Comme
+  # l'application, stockage:vider lit d'abord le réglage Dropbox en base (jeton chiffré avec SESSION_SECRET).
   migrate:
     environment:
       NODE_ENV: production
+      DATABASE_URL: postgresql://cockpit:${POSTGRES_PASSWORD}@db:5432/cockpit
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET est obligatoire}
       CLIENT_ID: ${CLIENT_ID:?CLIENT_ID est obligatoire}
       CLIENT_NOM: ${CLIENT_NOM:?CLIENT_NOM est obligatoire}
       ENVIRONNEMENT: ${ENVIRONNEMENT:?ENVIRONNEMENT est obligatoire}

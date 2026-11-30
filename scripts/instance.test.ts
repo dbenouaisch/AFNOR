@@ -302,6 +302,21 @@ describe('instance.sh', () => {
   });
 });
 
+describe('conteneur migrate de l’instance', () => {
+  // stockage:vider et stockage:verifier lisent le réglage Dropbox en base (jeton chiffré avec SESSION_SECRET).
+  it('reçoit DATABASE_URL et SESSION_SECRET (obligatoire)', () => {
+    const yml = readFileSync(
+      join(__dirname, '..', 'docker', 'docker-compose.instance.yml'),
+      'utf8',
+    );
+    const migrate = /\n {2}migrate:\n([\s\S]*?)\n {2}\S/.exec(yml)?.[1] ?? '';
+    expect(migrate).toMatch(
+      /DATABASE_URL: postgresql:\/\/cockpit:\$\{POSTGRES_PASSWORD\}@db:5432\/cockpit/,
+    );
+    expect(migrate).toMatch(/SESSION_SECRET: \$\{SESSION_SECRET:\?/);
+  });
+});
+
 describe('vider-stockage', () => {
   const meta = { size: 1, contentType: 'text/plain', sha256: 'x' };
 
