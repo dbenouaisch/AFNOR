@@ -2,7 +2,7 @@
 // RAPPROCHEMENT À VALIDER avec la direction qualité (SPEC section 9, question 22) : le prototype visait des
 // engagements « reconstitués ». Trois règles ne correspondent à aucun engagement du tableau officiel mais aux
 // exigences d'organisation 2.1.2 à 2.1.4 (personnel, réclamations, satisfaction), pas encore modélisées :
-// diplôme et formation continue, réclamation clôturée sous 15 jours, enquête de satisfaction. Elles sont donc
+// diplôme et formation continue, réponse aux réclamations sous 5 jours ouvrables, enquête de satisfaction. Elles sont donc
 // absentes ici et ne comptent dans aucun score.
 
 export interface ReglePrototype {

@@ -15,7 +15,8 @@ export interface Indicateur {
 }
 
 const JOUR_MS = 86_400_000;
-export const DELAI_RECLAMATION_JOURS = 15;
+/** § 2.1.3.2 des règles NF 518 r6 : répondre au patient « dans les 5 jours ouvrables ». */
+export const DELAI_RECLAMATION_JOURS_OUVRABLES = 5;
 const FENETRE_JOURS = 365;
 
 export interface ReclamationLue {
@@ -24,9 +25,25 @@ export interface ReclamationLue {
   statut: 'OUVERTE' | 'EN_COURS' | 'CLOTUREE' | 'ANNULEE';
 }
 
-const jours = (a: Date, b: Date) => Math.floor((b.getTime() - a.getTime()) / JOUR_MS);
+const jourUtc = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 
-/** Réclamations : part clôturée sous 15 jours, et réclamations encore ouvertes au-delà de 15 jours. */
+/**
+ * Jours ouvrables (lundi au vendredi) écoulés après le jour `a`, jusqu'au jour `b` inclus. Les jours fériés ne sont pas
+ * retirés : le délai calculé peut donc être d'un jour plus sévère que le délai réel une semaine de jour férié.
+ */
+export function joursOuvrables(a: Date, b: Date): number {
+  let n = 0;
+  for (let t = jourUtc(a) + JOUR_MS; t <= jourUtc(b); t += JOUR_MS) {
+    const j = new Date(t).getUTCDay();
+    if (j !== 0 && j !== 6) n += 1;
+  }
+  return n;
+}
+
+/**
+ * Réclamations : part clôturée sous 5 jours ouvrables, et réclamations encore ouvertes au-delà. L'application ne
+ * connaît que la date de clôture, pas celle de la première réponse : l'indicateur est donc plus strict que la norme.
+ */
 export function indicateurReclamations(
   rs: readonly ReclamationLue[],
   aujourdhui: Date,
@@ -34,10 +51,12 @@ export function indicateurReclamations(
   const utiles = rs.filter((r) => r.statut !== 'ANNULEE');
   const cloturees = utiles.filter((r) => r.statut === 'CLOTUREE' && r.clotureeLe);
   const dansLeDelai = cloturees.filter(
-    (r) => jours(r.creeLe, r.clotureeLe!) <= DELAI_RECLAMATION_JOURS,
+    (r) => joursOuvrables(r.creeLe, r.clotureeLe!) <= DELAI_RECLAMATION_JOURS_OUVRABLES,
   ).length;
   const enRetard = utiles.filter(
-    (r) => r.statut !== 'CLOTUREE' && jours(r.creeLe, aujourdhui) > DELAI_RECLAMATION_JOURS,
+    (r) =>
+      r.statut !== 'CLOTUREE' &&
+      joursOuvrables(r.creeLe, aujourdhui) > DELAI_RECLAMATION_JOURS_OUVRABLES,
   ).length;
   if (utiles.length === 0)
     return {
@@ -48,12 +67,12 @@ export function indicateurReclamations(
     };
   const pct = cloturees.length ? Math.round((100 * dansLeDelai) / cloturees.length) : 0;
   return {
-    libelle: 'Réclamations clôturées sous 15 jours (12 mois)',
+    libelle: 'Réclamations clôturées sous 5 jours ouvrables (12 mois)',
     valeur: cloturees.length ? `${pct} %` : '—',
     detail:
       `${dansLeDelai} sur ${cloturees.length} clôturée${cloturees.length > 1 ? 's' : ''}` +
       (enRetard
-        ? ` · ${enRetard} encore ouverte${enRetard > 1 ? 's' : ''} depuis plus de 15 jours`
+        ? ` · ${enRetard} encore ouverte${enRetard > 1 ? 's' : ''} depuis plus de 5 jours ouvrables`
         : ''),
     ecart: enRetard > 0 || dansLeDelai < cloturees.length,
   };

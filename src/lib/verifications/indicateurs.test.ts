@@ -1,36 +1,45 @@
 import { describe, expect, it } from 'vitest';
 import { cleExigence, EXIGENCES_COMPLEMENTAIRES } from '../referentiel/exigences-complementaires';
-import { indicateurReclamations, indicateurSatisfaction } from './indicateurs';
+import { indicateurReclamations, indicateurSatisfaction, joursOuvrables } from './indicateurs';
 
 const AUJ = new Date(Date.UTC(2026, 10, 30));
 const il_y_a = (j: number) => new Date(AUJ.getTime() - j * 86_400_000);
 
-describe('indicateur des réclamations', () => {
-  it('compte les clôtures sous 15 jours (15 inclus) et ignore les annulées', () => {
+describe('indicateur des réclamations (5 jours ouvrables, § 2.1.3.2)', () => {
+  // AUJ = lundi 30/11/2026.
+  it('compte les jours ouvrables : le week-end ne compte pas', () => {
+    expect(joursOuvrables(il_y_a(10), il_y_a(3))).toBe(5); // vendredi 20 → vendredi 27
+    expect(joursOuvrables(il_y_a(14), il_y_a(6))).toBe(6); // lundi 16 → mardi 24
+    expect(joursOuvrables(AUJ, AUJ)).toBe(0);
+  });
+
+  it('5 jours ouvrables inclus dans le délai, 6 hors délai ; les annulées sont ignorées', () => {
     const i = indicateurReclamations(
       [
-        { creeLe: il_y_a(40), clotureeLe: il_y_a(25), statut: 'CLOTUREE' }, // 15 j : dans le délai
-        { creeLe: il_y_a(40), clotureeLe: il_y_a(24), statut: 'CLOTUREE' }, // 16 j : hors délai
+        { creeLe: il_y_a(14), clotureeLe: il_y_a(7), statut: 'CLOTUREE' }, // 5 j ouvrables
+        { creeLe: il_y_a(14), clotureeLe: il_y_a(6), statut: 'CLOTUREE' }, // 6 j ouvrables
+        { creeLe: il_y_a(10), clotureeLe: il_y_a(3), statut: 'CLOTUREE' }, // 7 j calendaires, 5 ouvrables
         { creeLe: il_y_a(40), clotureeLe: null, statut: 'ANNULEE' },
       ],
       AUJ,
     );
-    expect(i.valeur).toBe('50 %');
-    expect(i.detail).toBe('1 sur 2 clôturées');
+    expect(i.libelle).toBe('Réclamations clôturées sous 5 jours ouvrables (12 mois)');
+    expect(i.valeur).toBe('67 %');
+    expect(i.detail).toBe('2 sur 3 clôturées');
     expect(i.ecart).toBe(true);
   });
 
-  it('signale une réclamation ouverte depuis plus de 15 jours, pas une récente', () => {
+  it('signale une réclamation ouverte depuis plus de 5 jours ouvrables, pas une récente', () => {
     const i = indicateurReclamations(
       [
-        { creeLe: il_y_a(20), clotureeLe: il_y_a(18), statut: 'CLOTUREE' },
-        { creeLe: il_y_a(16), clotureeLe: null, statut: 'EN_COURS' },
-        { creeLe: il_y_a(3), clotureeLe: null, statut: 'OUVERTE' },
+        { creeLe: il_y_a(14), clotureeLe: il_y_a(9), statut: 'CLOTUREE' },
+        { creeLe: il_y_a(10), clotureeLe: null, statut: 'EN_COURS' }, // 6 j ouvrables
+        { creeLe: il_y_a(7), clotureeLe: null, statut: 'OUVERTE' }, // 5 j ouvrables
       ],
       AUJ,
     );
     expect(i.valeur).toBe('100 %');
-    expect(i.detail).toBe('1 sur 1 clôturée · 1 encore ouverte depuis plus de 15 jours');
+    expect(i.detail).toBe('1 sur 1 clôturée · 1 encore ouverte depuis plus de 5 jours ouvrables');
     expect(i.ecart).toBe(true);
   });
 
@@ -53,9 +62,10 @@ describe('indicateur de satisfaction', () => {
 });
 
 describe('exigences complémentaires', () => {
-  it('cinq exigences, reconnues par leur libellé', () => {
-    expect(EXIGENCES_COMPLEMENTAIRES).toHaveLength(5);
-    expect(cleExigence('Réclamations traitées sous 15 jours')).toBe('RECLAMATIONS');
+  it('trois exigences, reconnues par leur libellé', () => {
+    expect(EXIGENCES_COMPLEMENTAIRES).toHaveLength(3);
+    expect(cleExigence('Réponse aux réclamations sous 5 jours ouvrables')).toBe('RECLAMATIONS');
+    expect(cleExigence('Réclamations traitées sous 15 jours')).toBeNull();
     expect(cleExigence('Hygiène')).toBeNull();
   });
 });
