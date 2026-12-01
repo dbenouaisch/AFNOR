@@ -39,8 +39,8 @@ describe('indicateurs calculés des exigences complémentaires', () => {
           clotureeLe,
         },
       });
-    await reclamation(il_y_a(40), il_y_a(30)); // 10 j
-    await reclamation(il_y_a(40), il_y_a(20)); // 20 j
+    await reclamation(il_y_a(14), il_y_a(7)); // 5 jours ouvrables : dans le délai
+    await reclamation(il_y_a(14), il_y_a(6)); // 6 jours ouvrables : hors délai
     await reclamation(il_y_a(400), il_y_a(390)); // hors fenêtre de 12 mois
     const dossier = await db.dossier.create({
       data: { centreId, code: `Test-${s}-d`, refHash: `Test-${s}-h` },
@@ -74,7 +74,7 @@ describe('indicateurs calculés des exigences complémentaires', () => {
     await db.region.delete({ where: { id: regionId } });
   });
 
-  it('réclamations : part clôturée sous 15 jours sur 12 mois', async () => {
+  it('réclamations : part clôturée sous 5 jours ouvrables sur 12 mois', async () => {
     const [i] = await indicateursExigence(db, centreId, 'RECLAMATIONS', AUJ);
     expect(i).toMatchObject({ valeur: '50 %', detail: '1 sur 2 clôturées', ecart: true });
   });

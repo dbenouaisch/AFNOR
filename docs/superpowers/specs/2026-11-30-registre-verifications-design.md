@@ -161,17 +161,22 @@ Réutilise `src/lib/alertes` (tâche nocturne existante) avec une nouvelle famil
   « preuve jointe », sans titre ni lien, et ne peut pas être jointe à une vérification. Le lien « Déposer une
   preuve » n'apparaît qu'avec le droit `FICHIER_DEPOSER` hors tâche assignée (donc pas au collaborateur).
 
-## Exigences complémentaires (décision du 30/11/2026, option C)
+## Exigences complémentaires (décision du 30/11/2026, option C ; corrigé le 01/12/2026 d'après les règles NF 518 r6)
 
-- Critère `ORGANISATION_SUIVI` « Organisation et suivi » dans le référentiel actif, avec 5 engagements : personnel
-  diplômé et formation continue ; réclamations traitées sous 15 jours ; mesure de la satisfaction des patients ;
-  période d'essai proposée avant l'achat ; suivi tous les 6 mois après la première année. Vérifiés comme les autres
-  (preuve, échéance, alertes). Rapprochement des intitulés avec le référentiel à valider par la direction qualité.
+- Critère `ORGANISATION_SUIVI` « Organisation et suivi » dans le référentiel actif, avec 3 engagements : personnel
+  diplômé et formation continue (§ 2.1.2.3) ; réponse aux réclamations sous 5 jours ouvrables (§ 2.1.3.2) ; mesure de
+  la satisfaction des patients (§ 2.1.3.3). Vérifiés comme les autres (preuve, échéance, alertes).
+- Correction du 01/12/2026 : « réclamations sous 15 jours » renommé en « réponse sous 5 jours ouvrables » (les
+  15 jours concernent les demandes de renseignements de l'engagement « Accueil ») ; « période d'essai » retirée (absente
+  des règles) ; « suivi semestriel » retiré (couvert par l'engagement officiel « Suivi prothétique » : au moins
+  3 séances la 1re année, puis au moins 2 par an). La mise à jour du référentiel renomme la ligne existante (les
+  vérifications restent) et ne supprime un intitulé retiré que s'il n'a aucune donnée rattachée.
 - Indicateurs calculés, affichés dans « Vérifier » sans changer le statut (`src/lib/verifications/indicateurs.ts`,
-  fenêtre de 12 mois) : part des réclamations clôturées sous 15 jours et réclamations ouvertes depuis plus de 15 jours ;
-  part des patients satisfaits ou très satisfaits aux séances de suivi réalisées (aucune mesure = écart).
-- Pas encore calculés : personnel (aucune donnée), période d'essai (aucune donnée), suivi semestriel (le calendrier des
-  séances ne connaît que M3, M6, M12).
+  fenêtre de 12 mois) : part des réclamations clôturées sous 5 jours ouvrables (lundi au vendredi, jours fériés non
+  retirés ; l'application ne connaît que la date de clôture, pas la première réponse) et réclamations ouvertes au-delà ;
+  part des patients satisfaits ou très satisfaits aux séances de suivi réalisées (aucune mesure = écart). Ce dernier
+  indicateur ne remplace pas l'enquête de satisfaction du § 2.1.3.3 (3 à 6 mois après facturation, 8 thèmes).
+- Pas encore calculé : personnel (aucune donnée).
 
 ## Laissé au constructeur
 

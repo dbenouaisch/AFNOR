@@ -11,6 +11,12 @@ async function main() {
       `Référentiel à jour : ${b.criteres} critères, ${b.engagements} engagements` +
         (b.engagementsAjoutes ? ` (${b.engagementsAjoutes} ajoutés).` : ' (aucun ajout).'),
     );
+    if (b.engagementsRenommes) console.log(`${b.engagementsRenommes} intitulé(s) renommé(s).`);
+    if (b.engagementsRetires) console.log(`${b.engagementsRetires} intitulé(s) retiré(s).`);
+    for (const l of b.retraitsBloques)
+      console.warn(
+        `À traiter à la main : « ${l} » est retiré du référentiel mais a des données rattachées.`,
+      );
   } finally {
     await db.$disconnect();
   }
